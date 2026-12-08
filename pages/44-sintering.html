@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sintering Stages</title>
+<meta name="claude:search" content="Interactive sintering lesson. Scrub through time to watch powder particles form necks, then continuous pore channels, then isolated pores, alongside a densification curve with initial, intermediate and final stages. Change temperature and particle size. A second slide compares neck-growth laws (x/a)ⁿ ∝ t/aᵐ for viscous flow, evaporation–condensation, volume, grain-boundary and surface diffusion, with Herring's scaling law. Includes exam traps and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA an engineering wall chart you can point at, one diagram per page
+   PICTURE the live diagram itself, drawn to scale, driven by sliders and drags
+   COLOUR plain ground, carbon ink, molten orange for what you control; blue, red, green, violet for curves
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);
+--lb:light-dark(#2F6FB0,#7FB2EA);--lr:light-dark(#C23B30,#FF8A80);--lg:light-dark(#2E8B57,#6FD39B);--lv:light-dark(#7A4FB5,#B79BEA);--ly:light-dark(#A87A00,#E8C25A);
+--b:light-dark(#B5D0EA,#2A4B69);--r:light-dark(#F0ABA2,#70312D);--y:light-dark(#EEDB86,#695A1F);--o:light-dark(#F6BE8A,#7E4721);--s:light-dark(#CFD0D6,#4C4D55);--g:light-dark(#B9E0C6,#24553A);--v:light-dark(#D6C6EE,#47386A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 17px/1.1 Archivo,sans-serif;max-width:16em}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig.short{height:clamp(260px,42vh,400px)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg text.t{font-size:15px;font-weight:600}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig svg .dash{stroke-dasharray:5 4}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 96px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:96px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+.ctl select{padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;padding:0 14px}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tr,ul.tr{padding-left:20px;margin:0}ol.tr li,ul.tr li{margin-bottom:6px}
+.eq{font-size:17px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+</style>
+<header class="bar">
+<div class="brand">Powder metallurgy · sintering stages</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide" id="stages" data-t="Three stages">
+<div class="wrap">
+<div class="head"><h2>Necks → pore channels → isolated pores</h2><p>Surface energy drives sintering. Atoms move to the necks; if they come from grain boundaries or the bulk, the particle centres approach and the compact shrinks.</p></div>
+<div class="two"><div><div class="fig" id="cFig" style="height:clamp(360px,58vh,560px)"></div></div>
+<div><div class="fig short" id="dFig"></div>
+<div class="ctl"><label for="lt">Time, log₁₀ min</label><input type="range" id="lt" min="-1" max="3" step="0.02"><span class="k" id="ltv" style="font-weight:600"></span>
+<label for="th">Temperature T/T<sub>m</sub></label><input type="range" id="th" min="0.5" max="0.9" step="0.01"><input type="number" id="thn" min="0.5" max="0.9" step="0.01">
+<label for="a">Particle size, µm</label><input type="range" id="a" min="0.5" max="50" step="0.5"><input type="number" id="an" min="0.5" max="50" step="0.5"></div>
+<div class="card" id="sOut" aria-live="polite" style="margin-top:10px"></div></div></div>
+<p class="note" style="margin-top:14px">The particle picture is a 2-D schematic. Densification uses an illustrative kinetic law with time constant ∝ a³·exp(Q/RT) (lattice-diffusion-like), starting at 60 % green density; stage boundaries at ~65 % and ~92 % relative density are the usual textbook values.</p>
+</div>
+</section>
+
+<section class="slide" id="neck" data-t="Neck growth laws">
+<div class="wrap">
+<div class="head"><h2>Initial stage: (x/a)ⁿ = B t / aᵐ</h2><p>The exponents identify the mass-transport mechanism. Only some mechanisms move particle centres together and so densify.</p></div>
+<div class="two"><div class="fig" id="nFig"></div><div class="card" id="nOut" aria-live="polite"></div></div>
+<p class="note" style="margin-top:14px">Exponents from the classic Kuczynski-type analyses (values vary slightly between sources). Rate constants B are set so the curves are visible together; compare slopes, not absolute times.</p>
+</div>
+</section>
+
+<section class="slide" id="traps" data-t="Traps">
+<div class="wrap">
+<div class="head"><h2>Stage summary and where marks are lost</h2><p>Know what defines each stage, and which mechanisms shrink the part.</p></div>
+<div class="two"><div class="card"><table><thead><tr><th>Stage</th><th>Relative density</th><th>Features</th></tr></thead><tbody>
+<tr><td>Initial</td><td>~60 → 65 %</td><td>Necks form (x/a &lt; ~0.3), little shrinkage (≤ 3–5 %)</td></tr>
+<tr><td>Intermediate</td><td>~65 → 92 %</td><td>Continuous cylindrical pore channels along grain edges; most densification</td></tr>
+<tr><td>Final</td><td>&gt; ~92 %</td><td>Isolated spherical pores at grain corners; grain growth; pores may break away and get trapped</td></tr>
+</tbody></table>
+<div class="eq" style="margin-top:12px">Driving force: reduction of surface energy; Laplace stress σ ≈ γ(1/x − 1/ρ<sub>neck</sub>)</div></div>
+<div class="card"><h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3><ol class="tr">
+<li><b>Surface diffusion and evaporation–condensation</b> grow necks but do <b>not</b> densify (no centre approach). They coarsen instead.</li>
+<li><b>Grain-boundary and volume diffusion from the boundary</b>, plus viscous flow, densify.</li>
+<li><b>Herring scaling</b>: t ∝ aᵐ. Halving particle size speeds volume diffusion (m = 3) by 8× and boundary diffusion (m = 4) by 16×.</li>
+<li><b>Gases in closed pores</b> stop final densification; sinter in vacuum or H₂ (fast-diffusing gas).</li>
+<li><b>Abnormal grain growth</b> traps pores inside grains, where they are hard to remove: add grain-growth inhibitors (e.g. MgO in Al₂O₃).</li>
+<li><b>Liquid-phase sintering</b> (WC–Co) adds rearrangement and solution–reprecipitation stages; much faster.</li>
+</ol></div></div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button class="btn" id="qReset">Reset quiz</button></p>
+</div>
+</section>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDRAW=[];
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function segSet(el,k){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===String(k)))}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{const v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;if(n)n.value=dp==null?v:(+v).toFixed(dp)}
+function bind(id,cb,dp){const r=$(id),n=$(id+'n');if(n)link(r,n,cb);else r.addEventListener('input',cb);return{get:()=>+r.value,set:v=>setPair(r,n,v,dp)}}
+/* fig: svg in a .fig box, redraw on resize; draw(svg,W,H) returns markup */
+function fig(el,draw,label){const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');if(label)sv.setAttribute('aria-label',label);el.append(sv);
+ const api={sv,W:0,H:0,redraw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;api.W=W;api.H=H;sv.innerHTML=draw(W,H)}};
+ const ro=new ResizeObserver(()=>api.redraw());ro.observe(el);REDRAW.push(api.redraw);return api}
+/* axes helper: returns {X,Y,iX,iY,grid} for linear or log scales */
+function niceTicks(a,b,n){const span=b-a,raw=span/Math.max(2,n);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999);const r=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9*s;t+=s)r.push(+t.toFixed(10));return r}
+function axes(o){const{W,H}=o;const m=Object.assign({l:58,r:20,t:16,b:46},o.m||{});const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=!!o.xlog,ly=!!o.ylog;const fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;
+ const x0=fx(o.x[0]),x1=fx(o.x[1]),y0=fy(o.y[0]),y1=fy(o.y[1]);
+ const X=v=>m.l+(fx(v)-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-fy(v))/(y1-y0)*ph;
+ const iX=px=>{const u=x0+(px-m.l)/pw*(x1-x0);return lx?10**u:u},iY=py=>{const u=y1-(py-m.t)/ph*(y1-y0);return ly?10**u:u};
+ let s='';const xt=o.xt||(lx?decades(o.x):niceTicks(o.x[0],o.x[1],pw/90)),yt=o.yt||(ly?decades(o.y):niceTicks(o.y[0],o.y[1],ph/60));
+ const xf=o.xf||(v=>lx?sup10(v):+v.toFixed(6)),yf=o.yf||(v=>ly?sup10(v):+v.toFixed(6));
+ if(o.grid!==false){for(const t of xt)s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ph}" opacity=".6"/>`;for(const t of yt)s+=`<line class="grid" x1="${m.l}" x2="${m.l+pw}" y1="${Y(t)}" y2="${Y(t)}" opacity=".6"/>`}
+ const skip=W<520?2:1;xt.forEach((t,i)=>{if(i%skip===0)s+=`<text class="m" x="${X(t)}" y="${m.t+ph+17}" text-anchor="middle">${xf(t)}</text>`});
+ for(const t of yt)s+=`<text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+ if(o.xl)s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+ if(o.yl)s+=`<text class="m" transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ const clip=`<clipPath id="${o.id||'cp'}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>`;
+ return{X,Y,iX,iY,m,pw,ph,s,clip,cid:o.id||'cp'}}
+function decades([a,b]){const r=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)r.push(10**e);return r}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup10(v){const e=Math.round(Math.log10(v));if(e===0)return '1';if(e===1)return '10';return '10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[d]).join('')}
+const path=(pts,X,Y)=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function drag(sv,cb){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();cb(e.clientX-r.left,e.clientY-r.top)};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+/* flowsheet: nodes {id,x,y,w?,h?,t,s?,k?('in'|'out'|'unit'|'cell')}, edges [from,to,label?,opts{via?:[[x,y]],side?}] in a 100 x VH grid */
+function flowsheet(el,o){let cur=o.start||o.nodes[0].id;const N=Object.fromEntries(o.nodes.map(n=>[n.id,n]));const VH=o.vh||60;
+ const F=fig(el,(W,H)=>{const sc=Math.min(W/100,H/VH);const ox=(W-100*sc)/2,oy=(H-VH*sc)/2;const P=(x,y)=>[ox+x*sc,oy+y*sc];
+  const box=n=>{const w=(n.w||16)*sc,h=(n.h||7)*sc;const[cx,cy]=P(n.x,n.y);return{l:cx-w/2,r:cx+w/2,t:cy-h/2,b:cy+h/2,cx,cy,w,h}};
+  let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--mute)"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--hot)"/></marker></defs>`;
+  for(const e of o.edges){const a=box(N[e[0]]),b=box(N[e[1]]);const op=e[3]||{};const on=e[0]===cur||e[1]===cur;let pts;
+   if(op.via){const v=op.via.map(q=>P(q[0],q[1]));const f=v[0],l=v[v.length-1];const st=Math.abs(f[0]-a.cx)<1?[a.cx,f[1]>a.cy?a.b:a.t]:[f[0]>a.cx?a.r:a.l,a.cy];const en=Math.abs(l[0]-b.cx)<1?[b.cx,l[1]>b.cy?b.b:b.t]:[l[0]>b.cx?b.r:b.l,b.cy];pts=[op.from?P(...op.from):st,...v,op.to?P(...op.to):en]}
+   else if(Math.abs(a.cy-b.cy)<a.h/2)pts=[[b.cx>a.cx?a.r:a.l,(a.cy+b.cy)/2],[b.cx>a.cx?b.l:b.r,(a.cy+b.cy)/2]];
+   else if(Math.abs(a.cx-b.cx)<a.w/2)pts=[[(a.cx+b.cx)/2,b.cy>a.cy?a.b:a.t],[(a.cx+b.cx)/2,b.cy>a.cy?b.t:b.b]];
+   else pts=[[a.cx,b.cy>a.cy?a.b:a.t],[a.cx,b.cy],[b.cx>a.cx?b.l:b.r,b.cy]];
+   s+=`<path d="M${pts.map(q=>q.map(n=>n.toFixed(1)).join(',')).join('L')}" fill="none" stroke="${on?'var(--hot)':'var(--mute)'}" stroke-width="${on?3:1.6}" marker-end="url(#${on?'ah2':'ah'})"/>`;
+   if(e[2]){const i=Math.floor((pts.length-1)/2);const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;const hz=Math.abs(pts[i][1]-pts[i+1][1])<1;s+=`<text class="m" x="${mx+(hz?0:6)+(op.dx||0)*sc}" y="${my+(hz?-6:4)+(op.dy||0)*sc}" text-anchor="${hz?'middle':'start'}" style="${on?'fill:var(--ink);font-weight:600':''}">${e[2]}</text>`}}
+  for(const n of o.nodes){const b=box(n);const k=n.k||'unit';const fill=k==='in'?'var(--b)':k==='out'?'var(--g)':k==='waste'?'var(--r)':k==='cell'?'var(--o)':'var(--panel)';const on=n.id===cur;
+   s+=`<g data-n="${n.id}" style="cursor:pointer" tabindex="0" role="button" aria-label="${n.t}"><rect x="${b.l}" y="${b.t}" width="${b.w}" height="${b.h}" rx="${k==='unit'||k==='cell'?8:b.h/2}" fill="${fill}" stroke="${on?'var(--hot)':'var(--ink)'}" stroke-width="${on?3.5:1.2}"/><text class="f" x="${b.cx}" y="${b.cy+(n.s?-2:5)}" text-anchor="middle">${n.t}</text>${n.s?`<text class="m" x="${b.cx}" y="${b.cy+13}" text-anchor="middle">${n.s}</text>`:''}</g>`}
+  return s},o.label||'Process flowsheet');
+ const pick=id=>{cur=id;F.redraw();o.on&&o.on(N[id],o.order?o.order.indexOf(id):-1)};
+ F.sv.addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g)pick(g.dataset.n)});
+ F.sv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-n]');if(g){e.preventDefault();pick(g.dataset.n)}}});
+ const step=d=>{const ord=o.order||o.nodes.map(n=>n.id);let i=ord.indexOf(cur);i=Math.max(0,Math.min(ord.length-1,(i<0?0:i)+d));pick(ord[i])};
+ setTimeout(()=>pick(cur),0);return{F,pick,step,get cur(){return cur}}}
+const f2=(v,d=2)=>(+v).toFixed(d);
+const sig=(v,n=3)=>{if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e5||a<1e-3)return v.toExponential(n-1).replace('e',' × 10^').replace(/\^\+?(-?)(\d+)/,(m,s,d)=>'^'+s+d).replace(/\^(-?\d+)/,(m,e)=>(e.startsWith('-')?'⁻':'')+e.replace('-','').split('').map(d=>SUP[d]).join(''));return (+v.toPrecision(n)).toLocaleString('en-US',{maximumSignificantDigits:n})};
+const lt=bind('lt',u,2),thb=bind('th',u,2),ab=bind('a',u,1);const rho0=0.6;
+const tau=(th,a)=>8*(a/5)**3*Math.exp(18*(0.75/th-1));
+const rho=(t,th,a)=>rho0+(0.995-rho0)*(1-Math.exp(-((t/tau(th,a))**0.5)));
+const stage=r=>r<0.65?['Initial','var(--lb)']:r<0.92?['Intermediate','var(--lg)']:['Final','var(--hot)'];
+const cv=document.createElement('canvas');$('cFig').append(cv);
+const css=document.createElement('i');css.style.display='none';document.body.append(css);const rgb=v=>{css.style.color=v;return getComputedStyle(css).color.match(/[\d.]+/g).slice(0,3).map(Number)};
+const cF=fig($('cFig'),(W,H)=>{const r=rho(10**lt.get(),thb.get(),ab.get());const k=clamp((r-rho0)/(0.995-rho0),0,1);
+ cv.width=W;cv.height=H;const ctx=cv.getContext('2d');const img=ctx.createImageData(W,H),D=img.data;const S=rgb('var(--s)'),P=rgb('var(--panel)'),Pk=rgb('var(--ink)');
+ const sp=Math.min(W,H)/10.5;const d=2*(1-0.15*k);const bl=0.01+0.12*k;
+ const cx=W/2,cy=H/2;
+ for(let py=0;py<H;py+=1)for(let px=0;px<W;px+=1){const X=(px-cx)/sp,Y=(py-cy)/sp;let sum=0;const i0=Math.round(X/d),j0=Math.round(Y/d);for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const dx=X-(i0+di)*d,dy=Y-(j0+dj)*d;sum+=Math.exp(-(Math.sqrt(dx*dx+dy*dy)-1)/bl)}const f=-bl*Math.log(sum);const i=(py*W+px)*4;const col=f<0?S:P;D[i]=col[0];D[i+1]=col[1];D[i+2]=col[2];D[i+3]=255}
+ ctx.putImageData(img,0,0);const st=stage(r);return `<rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="var(--line)"/><text class="f" x="20" y="34" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${st[0]} stage · ${(r*100).toFixed(1)} % dense</text><text class="m" x="20" y="${H-20}" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">grey = solid, white = pore (2-D schematic)</text>`},'Particles sintering');
+$('cFig').insertBefore(cv,cF.sv);
+const dF=fig($('dFig'),(W,H)=>{const a=axes({W,H,x:[-1,3],y:[0.55,1],xl:'log₁₀ time, min',yl:'Relative density',id:'d1',xf:v=>v});const{X,Y,m,pw}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ s+=`<rect x="${m.l}" y="${Y(0.65)}" width="${pw}" height="${Y(0.55)-Y(0.65)}" fill="var(--b)" opacity=".35"/><rect x="${m.l}" y="${Y(0.92)}" width="${pw}" height="${Y(0.65)-Y(0.92)}" fill="var(--g)" opacity=".3"/><rect x="${m.l}" y="${Y(1)}" width="${pw}" height="${Y(0.92)-Y(1)}" fill="var(--o)" opacity=".35"/>`;
+ for(const th of [0.6,0.7,0.8]){const P=[];for(let l=-1;l<=3;l+=0.02)P.push([l,rho(10**l,th,ab.get())]);s+=`<path d="${path(P,X,Y)}" fill="none" stroke="var(--mute)" stroke-width="1.2"/><text class="m" x="${X(2.95)}" y="${Y(P[P.length-1][1])+(th===0.8?12:-4)}" text-anchor="end">${th} T<tspan baseline-shift="sub" font-size="8">m</tspan></text>`}
+ const P=[];for(let l=-1;l<=3;l+=0.02)P.push([l,rho(10**l,thb.get(),ab.get())]);s+=`<path d="${path(P,X,Y)}" fill="none" stroke="var(--hot)" stroke-width="3.5"/><circle cx="${X(lt.get())}" cy="${Y(rho(10**lt.get(),thb.get(),ab.get()))}" r="7" fill="var(--hot)" stroke="var(--panel)" stroke-width="2"/>`;dF.a=a;return s+'</g>'},'Densification curve');
+drag(dF.sv,px=>{if(!dF.a)return;lt.set(clamp(dF.a.iX(px),-1,3));u()});
+function u(){cF.redraw();dF.redraw();const t=10**lt.get();$('ltv').textContent=sig(t,3)+' min';const r=rho(t,thb.get(),ab.get());const st=stage(r);
+ const txt={Initial:'Necks grow between touching particles; pores are still the original interparticle spaces. Shrinkage is small.',Intermediate:'Pores form a connected network of channels along grain edges. Most of the densification happens here.',Final:'Pore channels pinch off into isolated pores at grain corners. Densification slows; grains grow and can trap pores.'};
+ $('sOut').innerHTML=`<div class="big" style="color:${st[1]}">${st[0]} stage</div><p style="margin:6px 0">${txt[st[0]]}</p><table><tbody><tr><td>Relative density</td><td class="n">${(r*100).toFixed(1)} %</td></tr><tr><td>Porosity</td><td class="n">${((1-r)*100).toFixed(1)} %</td></tr><tr><td>Linear shrinkage</td><td class="n">${((1-Math.cbrt(rho0/r))*100).toFixed(1)} %</td></tr><tr><td>Time to 92 % (final stage)</td><td class="n">${(()=>{const x=-Math.log(1-(0.92-rho0)/(0.995-rho0));return sig(tau(thb.get(),ab.get())*x*x,3)})()} min</td></tr></tbody></table>`}
+lt.set(0.8);thb.set(0.75);ab.set(5);u();
+/* neck growth */
+const MX=[['Viscous flow',2,1,'var(--lv)',true],['Evaporation–condensation',3,2,'var(--ly)',false],['Volume diffusion',5,3,'var(--lb)',true],['Grain-boundary diffusion',6,4,'var(--lg)',true],['Surface diffusion',7,4,'var(--hot)',false]];
+let on=new Set(MX.map(m=>m[0]));
+const nF=fig($('nFig'),(W,H)=>{const a=axes({W,H,x:[0.01,1000],y:[0.01,1],xlog:true,ylog:true,xl:'Time (arbitrary units)',yl:'Neck ratio x/a',id:'n1'});const{X,Y,m,pw}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ s+=`<line x1="${m.l}" x2="${m.l+pw}" y1="${Y(0.3)}" y2="${Y(0.3)}" stroke="var(--ink)" stroke-dasharray="5 4"/><text class="m" x="${m.l+6}" y="${Y(0.3)-6}">x/a ≈ 0.3: end of initial stage</text>`;
+ for(const[nm,n,mm,c,dens]of MX){const P=[];for(let l=-2;l<=3;l+=0.05){const t=10**l;P.push([t,0.3*(t/10)**(1/n)])}s+=`<path d="${path(P,X,Y)}" fill="none" stroke="${c}" stroke-width="${dens?3.2:2.2}" ${dens?'':'stroke-dasharray="7 4"'}/>`;const q=P[P.length-1];s+=`<text class="m" x="${X(q[0])-4}" y="${Y(q[1])-4}" text-anchor="end" style="fill:${c}">${nm} (n = ${n})</text>`}
+ return s+'</g>'},'Neck growth laws');
+$('nOut').innerHTML=`<table><thead><tr><th>Mechanism</th><th class="n">n</th><th class="n">m</th><th>Densifies?</th></tr></thead><tbody>${MX.map(r=>`<tr><td><span class="sw" style="background:${r[3]}"></span>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td>${r[4]?'Yes':'No'}</td></tr>`).join('')}</tbody></table><div class="hl">On a log–log plot the slope is 1/n, so the steepest line is viscous flow and the flattest is surface diffusion. Dashed lines are non-densifying. Herring: time to reach the same x/a scales as aᵐ.</div><p class="note">Volume diffusion here means transport from the grain boundary (densifying); volume diffusion from the surface does not densify.</p>`;
+
+const Q=[
+ ['The driving force for sintering is:',['Reduction of total surface (interfacial) energy','Applied pressure only','Chemical reaction','Magnetic energy'],0,'Curvature-driven.'],
+ ['The intermediate stage is characterised by:',['Continuous pore channels along grain edges','Isolated spherical pores','Neck formation only','Full density'],0,'~65–92 % density.'],
+ ['Pores become isolated at about:',['92 % relative density','60 %','75 %','99.9 %'],0,'Start of final stage.'],
+ ['Which mechanism does NOT cause densification?',['Surface diffusion','Grain-boundary diffusion','Viscous flow','Volume diffusion from the grain boundary'],0,'No centre approach.'],
+ ['In (x/a)ⁿ = Bt/aᵐ, grain-boundary diffusion has n =',['6','2','3','5'],0,'With m = 4.'],
+ ['By Herring\'s scaling law, halving particle size for volume diffusion (m = 3) changes sintering time by:',['÷8','÷2','×8','÷16'],0,'t ∝ a³.'],
+ ['Viscous flow sintering (glasses) has neck growth exponent:',['n = 2','n = 7','n = 5','n = 3'],0,'Frenkel.'],
+ ['Trapped gas in closed pores:',['Limits final densification','Speeds sintering','Has no effect','Removes oxides'],0,'Pressure balances surface tension.'],
+ ['MgO is added to Al₂O₃ to:',['Suppress abnormal grain growth and pore breakaway','Increase grain growth','Lower melting point drastically','Act as a binder'],0,'Lucalox.'],
+ ['Shrinkage in the initial stage is typically:',['Small, a few percent','Over 20 %','Zero always','Negative'],0,'Mostly neck growth.']];
+
+/* ---------- quiz ---------- */
+if(typeof Q!=='undefined'&&$('qs')){
+ const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length+7;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+ let done={};
+ const qRender=()=>{$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+  const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'};
+ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+ $('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+}
+/* ---------- deck navigation ---------- */
+{const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${i+1} · ${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+const mark=i=>{cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}};
+const go=(i,smooth=true)=>{i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);}
+const retheme=()=>{REDRAW.forEach(f=>f());if(typeof onTheme==='function')onTheme()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>

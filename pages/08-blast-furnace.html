@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blast Furnace & Baur–Glaessner</title>
+<meta name="claude:search" content="Interactive lesson on the iron blast furnace and the Baur–Glaessner diagram. Move down the furnace to see each zone's gas and solid temperatures and reactions, then explore the Fe–O–C equilibrium chart of %CO against temperature with the wüstite field, the 570 °C triple point and the Boudouard curve at any pressure. Includes exam traps and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA an engineering wall chart you can point at, one diagram per page
+   PICTURE the live diagram itself, drawn to scale, driven by sliders and drags
+   COLOUR plain ground, carbon ink, molten orange for what you control; blue, red, green, violet for curves
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);
+--lb:light-dark(#2F6FB0,#7FB2EA);--lr:light-dark(#C23B30,#FF8A80);--lg:light-dark(#2E8B57,#6FD39B);--lv:light-dark(#7A4FB5,#B79BEA);--ly:light-dark(#A87A00,#E8C25A);
+--b:light-dark(#B5D0EA,#2A4B69);--r:light-dark(#F0ABA2,#70312D);--y:light-dark(#EEDB86,#695A1F);--o:light-dark(#F6BE8A,#7E4721);--s:light-dark(#CFD0D6,#4C4D55);--g:light-dark(#B9E0C6,#24553A);--v:light-dark(#D6C6EE,#47386A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 17px/1.1 Archivo,sans-serif;max-width:16em}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig.short{height:clamp(260px,42vh,400px)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg text.t{font-size:15px;font-weight:600}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig svg .dash{stroke-dasharray:5 4}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 96px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:96px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+.ctl select{padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;padding:0 14px}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tr,ul.tr{padding-left:20px;margin:0}ol.tr li,ul.tr li{margin-bottom:6px}
+.eq{font-size:17px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+</style>
+<header class="bar">
+<div class="brand">Blast furnace · Baur–Glaessner</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide" id="zones" data-t="Furnace zones">
+<div class="wrap">
+<div class="head"><h2>Zones of the blast furnace</h2><p>Burden goes down, gas goes up. Drag up and down the furnace to follow the solid and gas temperatures and the reactions at each level.</p></div>
+<div class="half">
+<div class="fig" id="bfFig" style="height:clamp(420px,70vh,660px)"></div>
+<div class="fig" id="tpFig" style="height:clamp(420px,70vh,660px)"></div>
+</div>
+<div class="card" style="margin-top:14px" id="zOut" aria-live="polite"></div>
+<p class="note" style="margin-top:10px">Temperature profiles are schematic (after the classic Reichardt diagram); exact values depend on the furnace, coke rate and blast conditions.</p>
+</div>
+</section>
+
+<section class="slide" id="bg" data-t="Baur–Glaessner">
+<div class="wrap">
+<div class="head"><h2>Baur–Glaessner diagram</h2><p>Which iron oxide is stable in a CO–CO₂ gas, by temperature. Drag a point to test a gas; the Boudouard curve shows when that gas would deposit or gasify carbon.</p></div>
+<div class="two">
+<div><div class="fig" id="bgFig"></div>
+<div class="ctl"><label for="P">Total pressure, atm</label><input type="range" id="P" min="0.1" max="5" step="0.1"><input type="number" id="Pn" min="0.1" max="5" step="0.1"></div></div>
+<div class="card" id="bgOut" aria-live="polite"></div>
+</div>
+<p class="note" style="margin-top:14px">Lines from ΔG° fits: FeO + CO → Fe + CO₂, ΔG° ≈ −17.9 + 0.0211T kJ; Fe₃O₄ + CO → 3FeO + CO₂, fitted through the 570 °C triple point; C + CO₂ → 2CO, ΔG° = 170.7 − 0.1745T kJ. Wüstite is treated as stoichiometric FeO. Values are approximate (±2–3 % CO).</p>
+</div>
+</section>
+
+<section class="slide" id="learn" data-t="Concepts & traps">
+<div class="wrap">
+<div class="head"><h2>Reading the furnace through the diagram</h2><p>The gas leaving the thermal reserve zone sits close to the FeO/Fe line; that line limits how much CO can be turned into CO₂.</p></div>
+<div class="two">
+<div class="card"><table><tbody>
+<tr><td><b>Indirect reduction</b></td><td>FeO + CO → Fe + CO₂ (gas–solid), mainly in the stack below ≈1000 °C. Slightly exothermic.</td></tr>
+<tr><td><b>Direct reduction</b></td><td>FeO + C → Fe + CO, effectively FeO + CO → Fe + CO₂ followed by CO₂ + C → 2CO (solution loss) above ≈1000 °C. Strongly endothermic.</td></tr>
+<tr><td><b>Thermal reserve zone</b></td><td>≈900–1000 °C, gas and solid nearly the same temperature; the gas is close to FeO/Fe equilibrium (the W point in the Rist diagram).</td></tr>
+<tr><td><b>Wüstite</b></td><td>Fe₁₋ₓO, unstable below 570 °C (it breaks down to Fe + Fe₃O₄), so below 570 °C magnetite reduces straight to iron.</td></tr>
+<tr><td><b>Top gas</b></td><td>Utilisation η<sub>CO</sub> = CO₂/(CO + CO₂) ≈ 45–50 %. The FeO/Fe line sets the limit.</td></tr>
+</tbody></table></div>
+<div class="card"><h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3><ol class="tr">
+<li><b>Fe₂O₃ → Fe₃O₄</b> needs almost no CO: its line lies near 0 % CO at all temperatures.</li>
+<li><b>FeO/Fe line rises with T</b> (exothermic reduction), <b>Fe₃O₄/FeO line falls</b> (endothermic).</li>
+<li><b>Above the Boudouard curve</b> the gas is supersaturated in carbon: 2CO → C + CO₂ deposits soot (≈450–600 °C in the upper stack). Below it, carbon is gasified.</li>
+<li><b>Raising pressure</b> moves the Boudouard curve to higher temperature (Le Chatelier: 1 mol gas → 2 mol).</li>
+<li><b>Direct reduction costs heat and coke</b>; good indirect reduction in the stack lowers coke rate.</li>
+<li><b>Raceway flame temperature</b> (≈2000–2300 °C) is set by blast temperature, O₂ enrichment, moisture and injectants.</li>
+</ol></div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button class="btn" id="qReset">Reset quiz</button></p>
+</div>
+</section>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDRAW=[];
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function segSet(el,k){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===String(k)))}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{const v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;if(n)n.value=dp==null?v:(+v).toFixed(dp)}
+function bind(id,cb,dp){const r=$(id),n=$(id+'n');if(n)link(r,n,cb);else r.addEventListener('input',cb);return{get:()=>+r.value,set:v=>setPair(r,n,v,dp)}}
+/* fig: svg in a .fig box, redraw on resize; draw(svg,W,H) returns markup */
+function fig(el,draw,label){const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');if(label)sv.setAttribute('aria-label',label);el.append(sv);
+ const api={sv,W:0,H:0,redraw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;api.W=W;api.H=H;sv.innerHTML=draw(W,H)}};
+ const ro=new ResizeObserver(()=>api.redraw());ro.observe(el);REDRAW.push(api.redraw);return api}
+/* axes helper: returns {X,Y,iX,iY,grid} for linear or log scales */
+function niceTicks(a,b,n){const span=b-a,raw=span/Math.max(2,n);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999);const r=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9*s;t+=s)r.push(+t.toFixed(10));return r}
+function axes(o){const{W,H}=o;const m=Object.assign({l:58,r:20,t:16,b:46},o.m||{});const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=!!o.xlog,ly=!!o.ylog;const fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;
+ const x0=fx(o.x[0]),x1=fx(o.x[1]),y0=fy(o.y[0]),y1=fy(o.y[1]);
+ const X=v=>m.l+(fx(v)-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-fy(v))/(y1-y0)*ph;
+ const iX=px=>{const u=x0+(px-m.l)/pw*(x1-x0);return lx?10**u:u},iY=py=>{const u=y1-(py-m.t)/ph*(y1-y0);return ly?10**u:u};
+ let s='';const xt=o.xt||(lx?decades(o.x):niceTicks(o.x[0],o.x[1],pw/90)),yt=o.yt||(ly?decades(o.y):niceTicks(o.y[0],o.y[1],ph/60));
+ const xf=o.xf||(v=>lx?sup10(v):+v.toFixed(6)),yf=o.yf||(v=>ly?sup10(v):+v.toFixed(6));
+ if(o.grid!==false){for(const t of xt)s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ph}" opacity=".6"/>`;for(const t of yt)s+=`<line class="grid" x1="${m.l}" x2="${m.l+pw}" y1="${Y(t)}" y2="${Y(t)}" opacity=".6"/>`}
+ const skip=W<520?2:1;xt.forEach((t,i)=>{if(i%skip===0)s+=`<text class="m" x="${X(t)}" y="${m.t+ph+17}" text-anchor="middle">${xf(t)}</text>`});
+ for(const t of yt)s+=`<text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+ if(o.xl)s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+ if(o.yl)s+=`<text class="m" transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ const clip=`<clipPath id="${o.id||'cp'}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>`;
+ return{X,Y,iX,iY,m,pw,ph,s,clip,cid:o.id||'cp'}}
+function decades([a,b]){const r=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)r.push(10**e);return r}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup10(v){const e=Math.round(Math.log10(v));if(e===0)return '1';if(e===1)return '10';return '10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[d]).join('')}
+const path=(pts,X,Y)=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function drag(sv,cb){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();cb(e.clientX-r.left,e.clientY-r.top)};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+const f2=(v,d=2)=>(+v).toFixed(d);
+const sig=(v,n=3)=>{if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e5||a<1e-3)return v.toExponential(n-1).replace('e',' × 10^').replace(/\^\+?(-?)(\d+)/,(m,s,d)=>'^'+s+d).replace(/\^(-?\d+)/,(m,e)=>(e.startsWith('-')?'⁻':'')+e.replace('-','').split('').map(d=>SUP[d]).join(''));return (+v.toPrecision(n)).toLocaleString('en-US',{maximumSignificantDigits:n})};
+/* ---------- slide 1 ---------- */
+const ZONES=[
+ [1.00,0.88,'Throat and upper stack','Burden charged at the stock line. Moisture is driven off; Fe₂O₃ → Fe₃O₄ by CO; carbon deposition 2CO → C + CO₂ around 450–600 °C.','var(--y)'],
+ [0.88,0.66,'Middle stack: indirect reduction','Fe₃O₄ → FeO → Fe by CO. Carbonates decompose around 800–900 °C.','var(--o)'],
+ [0.66,0.38,'Thermal reserve zone','Gas and solids at ≈900–1000 °C with little heat exchange. Gas near FeO/Fe equilibrium; most indirect reduction is completed here.','var(--g)'],
+ [0.38,0.20,'Cohesive zone (bosh)','Ore layers soften and melt (≈1100–1400 °C), forming an inverted-V of impermeable layers; gas passes only through coke slits. Direct reduction and solution loss: CO₂ + C → 2CO.','var(--r)'],
+ [0.20,0.10,'Dripping zone and raceway','Liquid iron and slag trickle through the coke. At the tuyeres, hot blast burns coke: C + O₂ → CO₂ → 2CO, flame temperature ≈2000–2300 °C.','var(--lr)'],
+ [0.10,0.00,'Hearth','Hot metal (≈1450–1500 °C) and slag separate. Si, Mn and P are partly reduced; slag desulphurises the metal. Tapped through the taphole.','var(--lv)']];
+let hh=0.5;
+const sol=h=>h>0.66?25+(900-25)*Math.pow((1-h)/0.34,0.8):h>0.38?900+60*(0.66-h)/0.28:h>0.05?960+(1500-960)*Math.pow((0.38-h)/0.33,1.2):1500;
+const gas=h=>h>0.66?150+(1000-150)*Math.pow((1-h)/0.34,0.75):h>0.38?1000+40*(0.66-h)/0.28:h>0.12?1040+(2100-1040)*Math.pow((0.38-h)/0.26,1.6):2100-600*(0.12-h)/0.12;
+const zoneAt=h=>ZONES.find(z=>h<=z[0]&&h>=z[1])||ZONES[5];
+const bf=fig($('bfFig'),(W,H)=>{const m={t:16,b:20};const Y=h=>m.t+(1-h)*(H-m.t-m.b);const cx=W/2;const sc=Math.min(W*0.42,(H-36)*0.32);
+ const prof=[[1,0.42],[0.9,0.45],[0.45,0.72],[0.38,0.75],[0.2,0.62],[0.14,0.6],[0.0,0.6]];
+ const half=h=>{for(let i=1;i<prof.length;i++)if(h>=prof[i][0]){const[a,wa]=prof[i-1],[b,wb]=prof[i];return(wb+(wa-wb)*(h-b)/(a-b))*sc}return prof[prof.length-1][1]*sc};
+ let s='';for(const z of ZONES){const pts=[];for(let h=z[0];h>=z[1]-1e-9;h-=0.01)pts.push([cx-half(h),Y(h)]);for(let h=z[1];h<=z[0]+1e-9;h+=0.01)pts.push([cx+half(h),Y(h)]);s+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${z[4]}" opacity="${hh<=z[0]&&hh>=z[1]?0.95:0.45}"/>`}
+ const out=[];for(let h=1;h>=0;h-=0.01)out.push([cx-half(h),Y(h)]);const out2=[];for(let h=0;h<=1;h+=0.01)out2.push([cx+half(h),Y(h)]);s+=`<polyline points="${out.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="5"/><polyline points="${out2.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="5"/>`;
+ const yc=Y(0.36),yb=Y(0.22);s+=`<path d="M${cx-half(0.22)*0.95},${yb} L${cx},${Y(0.38)} L${cx+half(0.22)*0.95},${yb}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`;
+ for(const d of [-1,1]){const x=cx+d*half(0.13);s+=`<rect x="${d<0?x-26:x}" y="${Y(0.13)-5}" width="26" height="10" fill="var(--ink)"/><ellipse cx="${cx+d*(half(0.13)-18)}" cy="${Y(0.13)}" rx="18" ry="11" fill="var(--hot)" opacity=".8"/>`}
+ s+=`<text class="m" x="${cx+half(0.13)+30}" y="${Y(0.13)+4}">tuyeres</text><text class="m" x="${cx}" y="${Y(0.985)}" text-anchor="middle">stock line ↓ burden</text><text class="m" x="${cx}" y="${Y(0.02)}" text-anchor="middle">hearth: metal + slag</text>`;
+ s+=`<line x1="${cx-half(hh)-20}" x2="${cx+half(hh)+20}" y1="${Y(hh)}" y2="${Y(hh)}" stroke="var(--hot)" stroke-width="3"/><circle cx="${cx-half(hh)-20}" cy="${Y(hh)}" r="7" fill="var(--hot)"/>`;
+ bf.Y=Y;bf.H=H;bf.m=m;return s},'Blast furnace cross-section with zones');
+const tp=fig($('tpFig'),(W,H)=>{const a=axes({W,H,x:[0,2200],y:[0,1],xl:'Temperature, °C',yl:'Height (hearth → stock line)',yf:()=>'',id:'tp',m:{t:16,b:46,l:30,r:16}});const{X,Y,m,pw}=a;let s=a.s;
+ const S=[],G=[];for(let h=0;h<=1.0001;h+=0.005){S.push([sol(h),h]);G.push([gas(h),h])}
+ s+=`<rect x="${m.l}" y="${Y(0.66)}" width="${pw}" height="${Y(0.38)-Y(0.66)}" fill="var(--g)" opacity=".35"/><text class="m" x="${X(1300)}" y="${Y(0.52)}">thermal reserve zone</text>`;
+ s+=`<path d="${path(S,X,Y)}" fill="none" stroke="var(--lb)" stroke-width="3"/><path d="${path(G,X,Y)}" fill="none" stroke="var(--hot)" stroke-width="3"/><text class="f" x="${X(sol(0.85))+8}" y="${Y(0.85)}" style="fill:var(--lb)">solids</text><text class="f" x="${X(gas(0.8))+8}" y="${Y(0.8)}" style="fill:var(--hot)">gas</text>`;
+ s+=`<line x1="${m.l}" x2="${m.l+pw}" y1="${Y(hh)}" y2="${Y(hh)}" stroke="var(--hot)" stroke-dasharray="4 4"/><circle cx="${X(sol(hh))}" cy="${Y(hh)}" r="6" fill="var(--lb)"/><circle cx="${X(gas(hh))}" cy="${Y(hh)}" r="6" fill="var(--hot)"/>`;tp.a=a;return s},'Gas and solid temperature against height');
+drag(bf.sv,(px,py)=>{if(!bf.Y)return;hh=clamp(1-(py-bf.m.t)/(bf.H-bf.m.t-bf.m.b),0,1);u1()});drag(tp.sv,(px,py)=>{if(!tp.a)return;hh=clamp(tp.a.iY(py),0,1);u1()});
+function u1(){bf.redraw();tp.redraw();const z=zoneAt(hh);$('zOut').innerHTML=`<div class="half"><div><div class="sub">Height ${(hh*100).toFixed(0)} % of the way from hearth to stock line</div><div class="big">${z[2]}</div><p>${z[3]}</p></div><table><tbody><tr><td>Solids</td><td class="n">≈${Math.round(sol(hh)/10)*10} °C</td></tr><tr><td>Gas</td><td class="n">≈${Math.round(gas(hh)/10)*10} °C</td></tr><tr><td>Residence time</td><td class="n">solids ≈6–8 h, gas a few seconds</td></tr></tbody></table></div>`}
+u1();
+
+/* ---------- slide 2: Baur–Glaessner ---------- */
+const R=8.314;
+const co=(A,B)=>t=>{const T=t+273,K=Math.exp(-(A+B*T)/(R*T));return 100/(1+K)};
+const L1=co(-17900,21.1),L2=co(23113,-27.55),L3=co(-7647,8.94);
+const bou=(t,P)=>{const T=t+273,K=Math.exp(-(170700-174.5*T)/(R*T))/P;return 100*(-K+Math.sqrt(K*K+4*K))/2};
+const Pr=bind('P',u2,1);let pt=[800,40];
+function phaseAt(t,c){if(c<0.5)return 'Fe₂O₃';if(t<570)return c<L3(t)?'Fe₃O₄':'Fe';if(c<L2(t))return 'Fe₃O₄';if(c<L1(t))return 'FeO (wüstite)';return 'Fe'}
+const PC={'Fe₂O₃':'var(--r)','Fe₃O₄':'var(--s)','FeO (wüstite)':'var(--o)','Fe':'var(--b)'};
+const bgF=fig($('bgFig'),(W,H)=>{const P=Pr.get();const a=axes({W,H,x:[400,1200],y:[0,100],xl:'Temperature, °C',yl:'% CO in CO + CO₂',id:'bg'});const{X,Y,m,pw,ph}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ const ln=(f,t0,t1)=>{const p=[];for(let t=t0;t<=t1;t+=2)p.push([t,f(t)]);return p};
+ const top=ln(L1,570,1200),mid=ln(L2,570,1200),low=ln(L3,400,570);
+ s+=`<path d="M${X(400)},${Y(100)} L${X(1200)},${Y(100)} ${path(top.slice().reverse(),X,Y).replace('M','L')} ${path(low.slice().reverse(),X,Y).replace('M','L')} Z" fill="var(--b)" opacity=".55"/>`;
+ s+=`<path d="${path(top,X,Y)} ${path(mid.slice().reverse(),X,Y).replace('M','L')} Z" fill="var(--o)" opacity=".55"/>`;
+ s+=`<path d="M${X(400)},${Y(0.6)} ${path(low,X,Y).replace('M','L')} ${path(mid,X,Y).replace('M','L')} L${X(1200)},${Y(0.6)} Z" fill="var(--s)" opacity=".6"/>`;
+ s+=`<path class="ln" d="${path(top,X,Y)}" style="stroke-width:2.5"/><path class="ln" d="${path(mid,X,Y)}" style="stroke-width:2.5"/><path class="ln" d="${path(low,X,Y)}" style="stroke-width:2.5"/><line x1="${m.l}" x2="${m.l+pw}" y1="${Y(0.6)}" y2="${Y(0.6)}" stroke="var(--ink)" stroke-width="2"/>`;
+ const B=ln(t=>bou(t,P),400,1200);s+=`<path d="${path(B,X,Y)}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="8 5"/>`;
+ s+=`<text class="f" x="${X(1000)}" y="${Y(88)}">Fe</text><text class="f" x="${X(1000)}" y="${Y(L1(1000)-17)}">FeO (wüstite)</text><text class="f" x="${X(1000)}" y="${Y(12)}">Fe₃O₄</text><text class="f" x="${X(470)}" y="${Y(25)}">Fe₃O₄</text><text class="m" x="${X(1190)}" y="${Y(0.6)-6}" text-anchor="end">Fe₂O₃ / Fe₃O₄ ≈ 0 % CO</text>`;
+ s+=`<circle cx="${X(570)}" cy="${Y(L1(570))}" r="5" fill="var(--ink)"/><text class="f" x="${X(575)}" y="${Y(L1(570))-8}">570 °C</text>`;
+ const tb=B.find(p=>p[1]>L1(p[0])&&p[0]>570);if(tb)s+=`<text class="f" x="${X(tb[0])-8}" y="${Y(tb[1])-8}" text-anchor="end">Boudouard (${P} atm)</text>`;
+ s+=`<text class="m" x="${X(430)}" y="${Y(96)}">above the dashed curve: 2CO → C + CO₂</text>`;
+ s+=`<circle cx="${X(pt[0])}" cy="${Y(pt[1])}" r="8" fill="var(--hot)" stroke="var(--panel)" stroke-width="2.5"/>`;bgF.a=a;return s+'</g>'},'Baur–Glaessner diagram');
+drag(bgF.sv,(px,py)=>{if(!bgF.a)return;pt=[Math.round(clamp(bgF.a.iX(px),400,1200)),+clamp(bgF.a.iY(py),0,100).toFixed(1)];u2()});
+function crossT(f,P){for(let t=500;t<1100;t+=0.5)if(bou(t,P)>f(t))return t;return null}
+function u2(){bgF.redraw();const P=Pr.get();const[t,c]=pt;const ph=phaseAt(t,c);const b=bou(t,P);const c1=crossT(L1,P),c2=crossT(t=>t<570?L3(t):L2(t),P);
+ $('bgOut').innerHTML=`<div class="sub">${t} °C, ${c.toFixed(1)} % CO, ${P} atm</div><div class="big"><span class="sw" style="background:${PC[ph]};width:20px;height:20px"></span>${ph} is stable</div>
+ <table><tbody><tr><td>FeO/Fe equilibrium here</td><td class="n">${t>=570?L1(t).toFixed(1)+' % CO':'— (no FeO below 570 °C)'}</td></tr><tr><td>Fe₃O₄/${t>=570?'FeO':'Fe'} equilibrium</td><td class="n">${(t>=570?L2(t):L3(t)).toFixed(1)} % CO</td></tr><tr><td>Boudouard equilibrium</td><td class="n">${b.toFixed(1)} % CO</td></tr><tr><td>Carbon</td><td class="n">${c>b?'deposits (2CO → C + CO₂)':'is gasified (C + CO₂ → 2CO)'}</td></tr></tbody></table>
+ <div class="hl">At ${P} atm the Boudouard curve crosses the FeO/Fe line near ${c1?c1.toFixed(0):'—'} °C${c2?` and the Fe₃O₄ boundary near ${c2.toFixed(0)} °C`:''}. Above that temperature, a gas in equilibrium with carbon reduces FeO to Fe.</div>`}
+Pr.set(1);u2();
+
+const Q=[
+ ['Below about 570 °C, magnetite reduces in CO:',['Directly to Fe, because wüstite is unstable','To FeO first','Not at all','To Fe₂O₃'],0,'Fe₁₋ₓO decomposes to Fe + Fe₃O₄ below ≈570 °C.'],
+ ['The FeO/Fe line on the Baur–Glaessner diagram rises with temperature because:',['FeO + CO → Fe + CO₂ is exothermic','It is endothermic','Pressure rises','Carbon deposits'],0,'Exothermic: K falls with T, so more CO is needed.'],
+ ['A gas above the Boudouard curve at that temperature will:',['Deposit carbon by 2CO → C + CO₂','Gasify carbon','Oxidise iron to Fe₂O₃','Be inert'],0,'It holds more CO than equilibrium with graphite allows.'],
+ ['Raising total pressure shifts the Boudouard curve:',['To higher temperatures','To lower temperatures','Nowhere','Down to 0 % CO'],0,'C + CO₂ → 2CO increases gas moles, so pressure opposes it.'],
+ ['The thermal reserve zone is where:',['Gas and solids are at nearly the same ≈900–1000 °C','Coke burns at the tuyeres','Slag is tapped','Ore melts'],0,'Little heat transfer; gas close to FeO/Fe equilibrium.'],
+ ['Direct reduction is undesirable in excess because:',['Solution loss (C + CO₂ → 2CO) is strongly endothermic and consumes coke','It is too slow','It makes Fe₂O₃','It raises top-gas CO₂'],0,'It costs heat in the lower furnace.'],
+ ['Approximately what %CO is needed to reduce FeO to Fe at 900 °C?',['≈68 %','≈20 %','≈5 %','≈99 %'],0,'The FeO/Fe line sits near 65–70 % CO around 900 °C.'],
+ ['The cohesive zone is:',['Where ore layers soften and melt, forming an inverted-V; gas passes through coke slits','The raceway','The hearth','The throat'],0,'Its shape and position control gas distribution.'],
+ ['Raceway flame temperature is about:',['2000–2300 °C','900 °C','1500 °C','600 °C'],0,'Hot blast burning coke in front of the tuyeres.'],
+ ['Top-gas utilisation η_CO = CO₂/(CO + CO₂) is typically:',['≈45–50 %','≈95 %','≈5 %','100 %'],0,'Limited by the FeO/Fe equilibrium in the thermal reserve zone.']];
+
+/* ---------- quiz ---------- */
+if(typeof Q!=='undefined'&&$('qs')){
+ const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length+7;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+ let done={};
+ const qRender=()=>{$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+  const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'};
+ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+ $('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+}
+/* ---------- deck navigation ---------- */
+{const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${i+1} · ${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+const mark=i=>{cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}};
+const go=(i,smooth=true)=>{i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);}
+const retheme=()=>{REDRAW.forEach(f=>f());if(typeof onTheme==='function')onTheme()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>

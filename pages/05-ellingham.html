@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ellingham Diagram Explorer</title>
+<meta name="claude:search" content="Interactive Ellingham diagram of standard free energy of oxide formation against temperature for common metals, carbon, CO and hydrogen. Pick a temperature and an oxide to rank reducing power, read equilibrium oxygen pressure and H2/H2O or CO/CO2 ratios from the nomographic scales, and find the temperature at which carbon or another metal can reduce an oxide. Includes exam traps and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA an engineering wall chart you can point at, one diagram per page
+   PICTURE the live diagram itself, drawn to scale, driven by sliders and drags
+   COLOUR plain ground, carbon ink, molten orange for what you control; blue, red, green, violet for curves
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);
+--lb:light-dark(#2F6FB0,#7FB2EA);--lr:light-dark(#C23B30,#FF8A80);--lg:light-dark(#2E8B57,#6FD39B);--lv:light-dark(#7A4FB5,#B79BEA);--ly:light-dark(#A87A00,#E8C25A);
+--b:light-dark(#B5D0EA,#2A4B69);--r:light-dark(#F0ABA2,#70312D);--y:light-dark(#EEDB86,#695A1F);--o:light-dark(#F6BE8A,#7E4721);--s:light-dark(#CFD0D6,#4C4D55);--g:light-dark(#B9E0C6,#24553A);--v:light-dark(#D6C6EE,#47386A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 17px/1.1 Archivo,sans-serif;max-width:16em}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig.short{height:clamp(260px,42vh,400px)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg text.t{font-size:15px;font-weight:600}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig svg .dash{stroke-dasharray:5 4}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 96px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:96px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+.ctl select{padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;padding:0 14px}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tr,ul.tr{padding-left:20px;margin:0}ol.tr li,ul.tr li{margin-bottom:6px}
+.eq{font-size:17px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+</style>
+<header class="bar">
+<div class="brand">Ellingham diagram</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide" id="chart" data-t="Diagram & scales">
+<div class="wrap">
+<div class="head"><h2>The Ellingham diagram, with its nomographic scales</h2><p>Drag on the chart to choose a temperature and the nearest oxide line. A line through O, H or C and that point gives the equilibrium p(O₂), H₂/H₂O or CO/CO₂ ratio on the right-hand scale.</p></div>
+<div class="seg" id="scale"></div>
+<div class="two">
+<div><div class="fig" id="eFig" style="height:clamp(380px,66vh,640px)"></div><div class="seg" id="chips" style="margin-top:10px"></div></div>
+<div class="card" id="eOut" aria-live="polite"></div>
+</div>
+<p class="note" style="margin-top:14px">Lines are approximate linear fits ΔG° = A + BT per mole of O₂, with kinks where Mg and Zn boil, built from standard thermochemical data. Expect ±10 kJ. All reactants and products are taken at unit activity.</p>
+</div>
+</section>
+
+<section class="slide" id="reduce" data-t="Who reduces whom">
+<div class="wrap">
+<div class="head"><h2>Which metal reduces which oxide</h2><p>A metal whose line lies lower reduces the oxide of a line above it. Where two lines cross, the order flips.</p></div>
+<div class="two">
+<div><div class="fig" id="rFig"></div>
+<div class="ctl"><label for="rM">Reducing agent</label><select id="rM"></select><span></span><label for="rO">Oxide to reduce</label><select id="rO"></select><span></span><label for="rT">Temperature, °C</label><input type="range" id="rT" min="25" max="2000" step="5"><input type="number" id="rTn" min="25" max="2000" step="5"></div></div>
+<div class="card" id="rOut" aria-live="polite"></div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="learn" data-t="Reading rules & traps">
+<div class="wrap">
+<div class="head"><h2>How to read it, and where marks are lost</h2><p>Everything is per mole of O₂, so any two lines can be subtracted directly to get the ΔG° of a reduction reaction.</p></div>
+<div class="two">
+<div class="card">
+<table><tbody>
+<tr><td><b>Slope</b></td><td>= −ΔS°. Most metal + O₂ → oxide reactions consume gas, so ΔS° &lt; 0 and lines rise with T.</td></tr>
+<tr><td><b>2C + O₂ → 2CO</b></td><td>Makes gas (1 → 2 mol): slope negative, so carbon becomes a stronger reductant as T rises. This is why carbothermic reduction works at high T.</td></tr>
+<tr><td><b>C + O₂ → CO₂</b></td><td>Same moles of gas: nearly flat.</td></tr>
+<tr><td><b>Kinks</b></td><td>Slope rises when the metal melts or boils (reactant entropy jumps); it falls when the oxide melts or boils.</td></tr>
+<tr><td><b>Lower = more stable</b></td><td>Ca, Mg, Al oxides are near the bottom; Cu, Ag oxides near the top. Noble-metal oxides cross ΔG° = 0 and decompose on heating.</td></tr>
+<tr><td><b>p(O₂) scale</b></td><td>ΔG° = RT ln p(O₂)eq. Line from O (0 K, 0) through the point, read at the edge.</td></tr>
+</tbody></table>
+</div>
+<div class="card">
+<h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3>
+<ol class="tr">
+<li><b>Compare per mole O₂.</b> Don’t compare ΔG°f per mole of oxide for Al₂O₃ vs FeO.</li>
+<li><b>Thermodynamics only.</b> A favourable ΔG° says nothing about rate.</li>
+<li><b>Unit activities.</b> Dissolved metals (low activity), slags and gas mixtures shift the lines; that is how Si or Mn can be partly reduced in a blast furnace.</li>
+<li><b>Ti from TiO₂.</b> Mg and Ca sit below Ti, so they can reduce TiO₂ on paper, but Ti dissolves a lot of oxygen and comes out brittle. That is why Ti is made by the chloride (Kroll) route.</li>
+<li><b>Above about 700 °C, C reduces FeO</b> (CO line crosses it); for Cr₂O₃ ≈1240 °C, MnO ≈1420 °C, SiO₂ ≈1680 °C, Al₂O₃ ≈2050 °C (this chart’s fits).</li>
+<li><b>Boudouard</b>: C + CO₂ → 2CO is favoured where the 2C → 2CO line lies below the C → CO₂ line, i.e. above ≈700 °C.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button class="btn" id="qReset">Reset quiz</button></p>
+</div>
+</section>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDRAW=[];
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function segSet(el,k){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===String(k)))}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{const v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;if(n)n.value=dp==null?v:(+v).toFixed(dp)}
+function bind(id,cb,dp){const r=$(id),n=$(id+'n');if(n)link(r,n,cb);else r.addEventListener('input',cb);return{get:()=>+r.value,set:v=>setPair(r,n,v,dp)}}
+/* fig: svg in a .fig box, redraw on resize; draw(svg,W,H) returns markup */
+function fig(el,draw,label){const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');if(label)sv.setAttribute('aria-label',label);el.append(sv);
+ const api={sv,W:0,H:0,redraw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;api.W=W;api.H=H;sv.innerHTML=draw(W,H)}};
+ const ro=new ResizeObserver(()=>api.redraw());ro.observe(el);REDRAW.push(api.redraw);return api}
+/* axes helper: returns {X,Y,iX,iY,grid} for linear or log scales */
+function niceTicks(a,b,n){const span=b-a,raw=span/Math.max(2,n);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999);const r=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9*s;t+=s)r.push(+t.toFixed(10));return r}
+function axes(o){const{W,H}=o;const m=Object.assign({l:58,r:20,t:16,b:46},o.m||{});const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=!!o.xlog,ly=!!o.ylog;const fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;
+ const x0=fx(o.x[0]),x1=fx(o.x[1]),y0=fy(o.y[0]),y1=fy(o.y[1]);
+ const X=v=>m.l+(fx(v)-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-fy(v))/(y1-y0)*ph;
+ const iX=px=>{const u=x0+(px-m.l)/pw*(x1-x0);return lx?10**u:u},iY=py=>{const u=y1-(py-m.t)/ph*(y1-y0);return ly?10**u:u};
+ let s='';const xt=o.xt||(lx?decades(o.x):niceTicks(o.x[0],o.x[1],pw/90)),yt=o.yt||(ly?decades(o.y):niceTicks(o.y[0],o.y[1],ph/60));
+ const xf=o.xf||(v=>lx?sup10(v):+v.toFixed(6)),yf=o.yf||(v=>ly?sup10(v):+v.toFixed(6));
+ if(o.grid!==false){for(const t of xt)s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ph}" opacity=".6"/>`;for(const t of yt)s+=`<line class="grid" x1="${m.l}" x2="${m.l+pw}" y1="${Y(t)}" y2="${Y(t)}" opacity=".6"/>`}
+ const skip=W<520?2:1;xt.forEach((t,i)=>{if(i%skip===0)s+=`<text class="m" x="${X(t)}" y="${m.t+ph+17}" text-anchor="middle">${xf(t)}</text>`});
+ for(const t of yt)s+=`<text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+ if(o.xl)s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+ if(o.yl)s+=`<text class="m" transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ const clip=`<clipPath id="${o.id||'cp'}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>`;
+ return{X,Y,iX,iY,m,pw,ph,s,clip,cid:o.id||'cp'}}
+function decades([a,b]){const r=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)r.push(10**e);return r}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup10(v){const e=Math.round(Math.log10(v));if(e===0)return '1';if(e===1)return '10';return '10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[d]).join('')}
+const path=(pts,X,Y)=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function drag(sv,cb){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();cb(e.clientX-r.left,e.clientY-r.top)};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+const f2=(v,d=2)=>(+v).toFixed(d);
+const sig=(v,n=3)=>{if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e5||a<1e-3)return v.toExponential(n-1).replace('e',' × 10^').replace(/\^\+?(-?)(\d+)/,(m,s,d)=>'^'+s+d).replace(/\^(-?\d+)/,(m,e)=>(e.startsWith('-')?'⁻':'')+e.replace('-','').split('').map(d=>SUP[d]).join(''));return (+v.toPrecision(n)).toLocaleString('en-US',{maximumSignificantDigits:n})};
+/* A (kJ/mol O2), B (kJ/mol O2 K), optional kink [T_K, new slope] */
+const OX=[
+ {id:'Ag',n:'4Ag + O₂ → 2Ag₂O',A:-62,B:0.133,c:'var(--mute)',on:1},
+ {id:'Cu',n:'4Cu + O₂ → 2Cu₂O',A:-338,B:0.147,c:'var(--ly)',on:1},
+ {id:'Pb',n:'2Pb + O₂ → 2PbO',A:-438,B:0.20,c:'var(--mute)',on:0},
+ {id:'Ni',n:'2Ni + O₂ → 2NiO',A:-471,B:0.172,c:'var(--lg)',on:1},
+ {id:'H',n:'2H₂ + O₂ → 2H₂O',A:-492,B:0.109,c:'var(--lb)',on:1,gas:1},
+ {id:'CO2',n:'2CO + O₂ → 2CO₂',A:-565,B:0.173,c:'var(--lv)',on:1,gas:1},
+ {id:'Fe',n:'2Fe + O₂ → 2FeO',A:-529,B:0.130,c:'var(--lr)',on:1},
+ {id:'Zn',n:'2Zn + O₂ → 2ZnO',A:-696,B:0.200,k:[1180,0.40],c:'var(--ly)',on:1},
+ {id:'C2',n:'C + O₂ → CO₂',A:-394,B:-0.001,c:'var(--ink)',on:1,gas:1},
+ {id:'C1',n:'2C + O₂ → 2CO',A:-223,B:-0.175,c:'var(--ink)',on:1,gas:1},
+ {id:'Cr',n:'4/3Cr + O₂ → 2/3Cr₂O₃',A:-746,B:0.170,c:'var(--lg)',on:1},
+ {id:'Mn',n:'2Mn + O₂ → 2MnO',A:-770,B:0.148,c:'var(--lv)',on:1},
+ {id:'Si',n:'Si + O₂ → SiO₂',A:-907,B:0.176,c:'var(--lb)',on:1},
+ {id:'Ti',n:'Ti + O₂ → TiO₂',A:-941,B:0.178,c:'var(--mute)',on:0},
+ {id:'Al',n:'4/3Al + O₂ → 2/3Al₂O₃',A:-1117,B:0.210,c:'var(--hot)',on:1},
+ {id:'Mg',n:'2Mg + O₂ → 2MgO',A:-1203,B:0.216,k:[1363,0.40],c:'var(--lr)',on:1},
+ {id:'Ca',n:'2Ca + O₂ → 2CaO',A:-1270,B:0.214,c:'var(--ink)',on:1}];
+const OXM=Object.fromEntries(OX.map(o=>[o.id,o]));
+const dG=(o,T)=>{let g=o.A+o.B*T;if(o.k&&T>o.k[0])g=o.A+o.B*o.k[0]+o.k[1]*(T-o.k[0]);return g};
+const R=0.008314,TMAX=2273;
+const short=o=>o.n.split('→')[1].trim().replace(/^[\d/]+/,'');
+let sel='Fe',Tc=1000,SC='p';
+seg($('scale'),[['p','p(O₂) scale'],['h','H₂/H₂O scale'],['c','CO/CO₂ scale']],'p',k=>{SC=k;u1()});
+function chips(){$('chips').innerHTML=OX.map(o=>`<button type="button" data-k="${o.id}" aria-pressed="${!!o.on}">${short(o)}</button>`).join('')}
+chips();$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=OXM[b.dataset.k];o.on=o.on?0:1;b.setAttribute('aria-pressed',!!o.on);u1()});
+const xC=[-273,2000],yG=[-1300,100];
+function labels(list,X,Y,Tl,m,H){const L=list.map(o=>({o,y:Y(dG(o,Tl+273))})).sort((a,b)=>a.y-b.y);for(let i=1;i<L.length;i++)if(L[i].y-L[i-1].y<13)L[i].y=L[i-1].y+13;return L}
+function lines(a,list,hl){const{X,Y}=a;let s='';for(const o of list){const pts=[];for(let t=25;t<=2000;t+=25)pts.push([t,dG(o,t+273)]);const w=hl&&hl.includes(o.id)?4:o.gas?2.2:1.8;s+=`<path d="${path(pts,X,Y)}" fill="none" stroke="${o.c}" stroke-width="${w}" ${o.gas?'stroke-dasharray="7 4"':''} ${hl&&!hl.includes(o.id)?'opacity=".35"':''}/>`;if(o.k)s+=`<circle cx="${X(o.k[0]-273)}" cy="${Y(dG(o,o.k[0]))}" r="3.5" fill="${o.c}"/>`}return s}
+function scaleInfo(k){if(k==='p')return{P:[0,0],f:s=>Math.exp(s/R),lab:'p(O₂), atm',ticks:n=>10**-n,range:[0,30,2],pt:'O'};const g=k==='h'?OXM.H:OXM.CO2;return{P:[0,g.A],f:s=>Math.exp((g.B-s)/(2*R)),lab:k==='h'?'H₂/H₂O':'CO/CO₂',ticks:n=>10**(n),range:[-6,16,1],pt:k==='h'?'H':'C',g}}
+const eF=fig($('eFig'),(W,H)=>{const a=axes({W,H,x:xC,y:yG,xl:'Temperature, °C',yl:'ΔG°, kJ per mol O₂',id:'e1',m:{l:58,r:W<520?50:72,t:16,b:46},xt:[-273,0,500,1000,1500,2000]});const{X,Y,m,pw,ph}=a;let s=a.s+`<defs>${a.clip}</defs>`;
+ s+=`<rect x="${X(-273)}" y="${m.t}" width="${X(0)-X(-273)}" height="${ph}" fill="var(--bg)" opacity=".7"/><line x1="${m.l}" x2="${m.l+pw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1.2"/>`;
+ const list=OX.filter(o=>o.on);s+=`<g clip-path="url(#${a.cid})">`+lines(a,list,[sel]);
+ const sc=scaleInfo(SC);const xR=m.l+pw;const P=[X(-273),Y(sc.P[1])];s+=`<circle cx="${P[0]}" cy="${P[1]}" r="6" fill="var(--ink)"/><text class="t" x="${P[0]+8}" y="${P[1]-8}">${sc.pt}</text>`;
+ const T=Tc+273,g=dG(OXM[sel],T);const slope=(g-sc.P[1])/T;const yEnd=sc.P[1]+slope*TMAX;s+=`<line x1="${P[0]}" y1="${P[1]}" x2="${xR}" y2="${Y(yEnd)}" stroke="var(--hot)" stroke-width="2" stroke-dasharray="6 4"/>`;
+ s+=`<line x1="${X(Tc)}" x2="${X(Tc)}" y1="${m.t}" y2="${m.t+ph}" stroke="var(--hot)" stroke-width="1.2" opacity=".6"/><circle cx="${X(Tc)}" cy="${Y(g)}" r="7" fill="var(--hot)" stroke="var(--panel)" stroke-width="2.5"/></g>`;
+ for(const L of labels(list,X,Y,40,m,H))s+=`<text class="f" x="${X(40)}" y="${L.y-3}" style="fill:${L.o.c==='var(--mute)'?'var(--ink)':L.o.c}">${short(L.o)}</text>`;
+ const[a0,a1,st]=sc.range;let last=-99;for(let n=a0;n<=a1;n+=st){const v=sc.ticks(SC==='p'?n:n-6+6);const sl=SC==='p'?R*Math.log(v):sc.g.B-2*R*Math.log(v);const yy=Y(sc.P[1]+sl*TMAX);if(yy<m.t||yy>m.t+ph||Math.abs(yy-last)<14)continue;last=yy;s+=`<line x1="${xR}" x2="${xR+6}" y1="${yy}" y2="${yy}" stroke="var(--ink)"/><text class="m" x="${xR+9}" y="${yy+4}">${sup10(v)}</text>`}
+ s+=`<text class="m" transform="translate(${W-6} ${m.t+ph/2}) rotate(90)" text-anchor="middle">${sc.lab}</text>`;
+ eF.a=a;return s},'Ellingham diagram');
+drag(eF.sv,(px,py)=>{if(!eF.a)return;Tc=Math.round(clamp(eF.a.iX(px),25,2000)/5)*5;const g=eF.a.iY(py);let best=null,bd=1e9;for(const o of OX.filter(o=>o.on)){const d=Math.abs(dG(o,Tc+273)-g);if(d<bd){bd=d;best=o}}if(best)sel=best.id;u1()});
+function u1(){eF.redraw();const T=Tc+273;const list=OX.filter(o=>o.on).map(o=>[o,dG(o,T)]).sort((a,b)=>a[1]-b[1]);const o=OXM[sel],g=dG(o,T);const sc=scaleInfo(SC);const slope=(g-sc.P[1])/T;const val=sc.f(slope);
+ const pO2=Math.exp(g/(R*T)),rh=Math.exp((OXM.H.A+OXM.H.B*T-g)/(2*R*T)),rc=Math.exp((dG(OXM.CO2,T)-g)/(2*R*T));
+ $('eOut').innerHTML=`<div class="sub">${Tc} °C (${T} K) · selected: ${o.n}</div><div class="big">ΔG° = ${g.toFixed(0)} kJ</div>
+ <table><tbody><tr><td>Equilibrium p(O₂)</td><td class="n">${sig(pO2,2)} atm</td></tr>${o.gas?'':`<tr><td>H₂/H₂O needed to reduce it</td><td class="n">&gt; ${sig(rh,2)}</td></tr><tr><td>CO/CO₂ needed to reduce it</td><td class="n">&gt; ${sig(rc,2)}</td></tr>`}</tbody></table>
+ <p class="note" style="margin-top:6px">Read on the ${sc.lab} scale: ${sig(val,2)}. A gas with lower p(O₂) (or higher H₂/H₂O, CO/CO₂) than this reduces the oxide.</p>
+ <h3 style="font-size:17px;margin:12px 0 4px">Stability at ${Tc} °C, most stable first</h3><table><tbody>${list.map(([q,v])=>`<tr${q.id===sel?' style="background:var(--hotbg)"':''}><td><span class="sw" style="background:${q.c}"></span>${q.n}</td><td class="n">${v.toFixed(0)}</td></tr>`).join('')}</tbody></table>`}
+u1();
+
+/* ---------- slide 2 ---------- */
+const metals=OX.filter(o=>!['CO2','C2','H'].includes(o.id));
+$('rM').innerHTML=metals.map(o=>`<option value="${o.id}">${o.id==='C1'?'Carbon (→ CO)':o.id}</option>`).join('');$('rO').innerHTML=OX.filter(o=>!o.gas).map(o=>`<option value="${o.id}">${short(o)}</option>`).join('');
+$('rM').value='Al';$('rO').value='Cr';const rT=bind('rT',u2);rT.set(1000);$('rM').addEventListener('change',u2);$('rO').addEventListener('change',u2);
+function cross(a,b){const r=[];let prev=null;for(let t=0;t<=2300;t+=1){const d=dG(a,t)-dG(b,t);if(prev!=null&&Math.sign(d)!==Math.sign(prev))r.push(t);prev=d}return r}
+const rF=fig($('rFig'),(W,H)=>{const M=OXM[$('rM').value],O=OXM[$('rO').value],Tcel=rT.get();const a=axes({W,H,x:[0,2000],y:yG,xl:'Temperature, °C',yl:'ΔG°, kJ per mol O₂',id:'r1'});const{X,Y,m,pw}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ s+=lines(a,OX,[M.id,O.id]);const gm=dG(M,Tcel+273),go=dG(O,Tcel+273);s+=`<line x1="${X(Tcel)}" x2="${X(Tcel)}" y1="${Y(go)}" y2="${Y(gm)}" stroke="var(--hot)" stroke-width="3"/><circle cx="${X(Tcel)}" cy="${Y(go)}" r="5" fill="var(--hot)"/><circle cx="${X(Tcel)}" cy="${Y(gm)}" r="5" fill="var(--hot)"/>`;
+ for(const t of cross(M,O))if(t-273>0&&t-273<2000)s+=`<circle cx="${X(t-273)}" cy="${Y(dG(M,t))}" r="6" fill="none" stroke="var(--ink)" stroke-width="2"/><text class="f" x="${X(t-273)+8}" y="${Y(dG(M,t))+18}">${t-273} °C</text>`;
+ s+=`<text class="f" x="${X(60)}" y="${Y(dG(M,333))-8}" style="fill:${M.c}">${short(M)}</text><text class="f" x="${X(60)}" y="${Y(dG(O,333))-8}" style="fill:${O.c}">${short(O)}</text>`;
+ s+='</g>';rF.a=a;return s},'Two Ellingham lines compared');
+drag(rF.sv,(px)=>{if(!rF.a)return;rT.set(Math.round(clamp(rF.a.iX(px),25,2000)/5)*5);u2()});
+function u2(){rF.redraw();const M=OXM[$('rM').value],O=OXM[$('rO').value],t=rT.get(),T=t+273;const d=dG(M,T)-dG(O,T);const cs=cross(M,O).map(x=>x-273).filter(x=>x>0&&x<2300);const yes=d<0;
+ const mn=M.id==='C1'?'Carbon':M.id;
+ $('rOut').innerHTML=`<div class="sub">${mn} + ${short(O)} at ${t} °C</div><div class="big" style="color:${yes?'var(--ok)':'var(--bad)'}">${M.id===O.id?'Same line':yes?'Yes, it reduces':'No'}</div>
+ <div class="eq">ΔG° = ΔG°(${short(M)}) − ΔG°(${short(O)}) = ${dG(M,T).toFixed(0)} − (${dG(O,T).toFixed(0)}) = <b>${d.toFixed(0)} kJ</b> per mol O₂</div>
+ <p>${cs.length?`The lines cross at about <b>${cs.map(x=>x.toFixed(0)+' °C').join(' and ')}</b>; ${M.id==='C1'?'above':'beyond'} that the order of stability ${yes?'is as now':'flips'}.`:'The lines do not cross between 0 and 2000 °C, so the answer holds at every temperature on the chart.'}</p>
+ ${M.id==='C1'?`<div class="hl">Carbon’s line falls with temperature, so there is a minimum temperature for carbothermic reduction of each oxide.</div>`:''}<p class="note">Standard states assumed. With the metal dissolved in iron or the oxide in slag, activities below 1 move the effective crossing.</p>`}
+u2();
+
+const Q=[
+ ['On an Ellingham diagram, the slope of a line equals:',['−ΔS°','ΔH°','ΔS°','−ΔH°/T'],0,'ΔG° = ΔH° − TΔS°, so d(ΔG°)/dT = −ΔS°.'],
+ ['Why does the 2C + O₂ → 2CO line slope downward?',['Gas moles increase, so ΔS° > 0','CO is unstable','Carbon melts','Gas moles decrease'],0,'One mole of O₂ gives two moles of CO.'],
+ ['A metal reduces another metal’s oxide when its own line is:',['Below the other line at that temperature','Above the other line','Parallel to it','Steeper'],0,'Lower ΔG° per mol O₂ means a more stable oxide.'],
+ ['Roughly above what temperature can carbon reduce FeO to Fe (unit activities)?',['≈700 °C','≈1500 °C','≈300 °C','≈2000 °C'],0,'The 2C → 2CO line crosses the FeO line near 700–730 °C.'],
+ ['The slope of the Mg line increases near 1090 °C because:',['Mg boils, so the reactant’s entropy rises','MgO melts','Mg oxidises faster','Pressure changes'],0,'Reactant entropy jumps; ΔS° of oxidation becomes more negative.'],
+ ['The equilibrium p(O₂) of an oxide is read by:',['A line from O (0 K, 0) through the point to the p(O₂) scale','A horizontal line to the axis','A vertical line to the T axis','A line from C through the point'],0,'ΔG° = RT ln p(O₂), so constant p(O₂) lines pass through the origin.'],
+ ['Which oxide is the most stable at 1000 °C?',['CaO','Al₂O₃','SiO₂','FeO'],0,'Ca and Mg lines sit lowest on the chart.'],
+ ['Ag₂O decomposes on heating because:',['Its line crosses ΔG° = 0 at low temperature','Ag melts','Silver is volatile','It needs carbon'],0,'Above ≈190 °C its ΔG° is positive at 1 atm O₂.'],
+ ['The diagram cannot tell you:',['How fast a reduction proceeds','Whether Al reduces Cr₂O₃','The equilibrium p(O₂)','Where two oxides swap stability'],0,'Ellingham diagrams are thermodynamic only.'],
+ ['The Boudouard reaction C + CO₂ → 2CO is favoured:',['At high temperature, above ≈700 °C','At low temperature','At all temperatures','Never'],0,'Its ΔS° is positive, so ΔG° falls with T and becomes negative near 700 °C.']];
+
+/* ---------- quiz ---------- */
+if(typeof Q!=='undefined'&&$('qs')){
+ const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length+7;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+ let done={};
+ const qRender=()=>{$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+  const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'};
+ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+ $('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+}
+/* ---------- deck navigation ---------- */
+{const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${i+1} · ${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+const mark=i=>{cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}};
+const go=(i,smooth=true)=>{i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);}
+const retheme=()=>{REDRAW.forEach(f=>f());if(typeof onTheme==='function')onTheme()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>

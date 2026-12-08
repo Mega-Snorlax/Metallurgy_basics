@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rule of Mixtures: Isostrain vs Isostress</title>
+<meta name="claude:search" content="Interactive composite lesson. Plot composite modulus against fibre volume fraction for isostrain (Voigt, load parallel to fibres) and isostress (Reuss, load across the fibres) bounds, with a Halpin–Tsai estimate in between, for glass, carbon and Kevlar epoxy, SiC–Al and WC–Co. Read load sharing between fibre and matrix, longitudinal strength, and critical fibre length for short fibres. Includes exam traps and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA an engineering wall chart you can point at, one diagram per page
+   PICTURE the live diagram itself, drawn to scale, driven by sliders and drags
+   COLOUR plain ground, carbon ink, molten orange for what you control; blue, red, green, violet for curves
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);
+--lb:light-dark(#2F6FB0,#7FB2EA);--lr:light-dark(#C23B30,#FF8A80);--lg:light-dark(#2E8B57,#6FD39B);--lv:light-dark(#7A4FB5,#B79BEA);--ly:light-dark(#A87A00,#E8C25A);
+--b:light-dark(#B5D0EA,#2A4B69);--r:light-dark(#F0ABA2,#70312D);--y:light-dark(#EEDB86,#695A1F);--o:light-dark(#F6BE8A,#7E4721);--s:light-dark(#CFD0D6,#4C4D55);--g:light-dark(#B9E0C6,#24553A);--v:light-dark(#D6C6EE,#47386A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 17px/1.1 Archivo,sans-serif;max-width:16em}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig.short{height:clamp(260px,42vh,400px)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg text.t{font-size:15px;font-weight:600}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig svg .dash{stroke-dasharray:5 4}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 96px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:96px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+.ctl select{padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;padding:0 14px}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tr,ul.tr{padding-left:20px;margin:0}ol.tr li,ul.tr li{margin-bottom:6px}
+.eq{font-size:17px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+</style>
+<header class="bar">
+<div class="brand">Composites · rule-of-mixtures bounds</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide" id="bounds" data-t="Modulus bounds">
+<div class="wrap">
+<div class="head"><h2>Upper bound: equal strain. Lower bound: equal stress.</h2><p>Pulling along aligned fibres strains both phases equally, so stiffness adds like springs in parallel. Pulling across them loads both with the same stress, like springs in series.</p></div>
+<div class="two"><div><div class="seg" id="sy" role="group" aria-label="System"></div><div class="fig" id="eFig"></div>
+<div class="ctl"><label for="Vf">Fibre volume fraction V<sub>f</sub></label><input type="range" id="Vf" min="0" max="1" step="0.01"><input type="number" id="Vfn" min="0" max="1" step="0.01"></div></div>
+<div><div class="fig short" id="sFig" style="height:180px"></div><div class="card" id="eOut" aria-live="polite" style="margin-top:10px"></div></div></div>
+<p class="note" style="margin-top:14px">Moduli are typical values (GPa): E-glass 72, carbon (HS) 230, Kevlar 49 ≈ 125, epoxy 3.5; SiC 410, Al 70; WC 700, Co 210. Halpin–Tsai with ξ = 2 (circular fibres, transverse modulus) is an empirical estimate between the bounds.</p>
+</div>
+</section>
+
+<section class="slide" id="load" data-t="Load sharing & lc">
+<div class="wrap">
+<div class="head"><h2>Who carries the load, and how long fibres must be</h2><p>In isostrain loading the stiffer phase carries more stress. Short fibres only carry full load if they are longer than the critical length.</p></div>
+<div class="two"><div class="card">
+<div class="ctl" style="margin-top:0"><label for="sf">Fibre strength σ<sub>f</sub>*, MPa</label><input type="range" id="sf" min="500" max="5000" step="50"><input type="number" id="sfn" min="500" max="5000" step="50">
+<label for="sm">Matrix stress at fibre failure strain, MPa</label><input type="range" id="sm" min="5" max="100" step="1"><input type="number" id="smn" min="5" max="100" step="1">
+<label for="d">Fibre diameter, µm</label><input type="range" id="d" min="5" max="150" step="1"><input type="number" id="dn" min="5" max="150" step="1">
+<label for="tau">Interfacial shear strength τ<sub>c</sub>, MPa</label><input type="range" id="tau" min="5" max="100" step="1"><input type="number" id="taun" min="5" max="100" step="1"></div>
+<div id="lOut" aria-live="polite" style="margin-top:12px"></div></div>
+<div><div class="fig short" id="lFig"></div></div></div>
+<p class="note" style="margin-top:14px">Uses the system and V<sub>f</sub> from slide 1. Longitudinal strength σ<sub>c</sub> = V<sub>f</sub>σ<sub>f</sub>* + (1 − V<sub>f</sub>)σ<sub>m</sub>′ (valid above the minimum V<sub>f</sub>). Efficiency curve (average fibre stress ÷ σ<sub>f</sub>*) from the Kelly–Tyson constant-shear model.</p>
+</div>
+</section>
+
+<section class="slide" id="traps" data-t="Formulas & traps">
+<div class="wrap">
+<div class="head"><h2>Formulas and where marks are lost</h2><p>Know which bound applies to which loading direction.</p></div>
+<div class="two"><div class="card">
+<div class="eq">Isostrain (longitudinal): E<sub>c</sub> = V<sub>f</sub>E<sub>f</sub> + V<sub>m</sub>E<sub>m</sub></div>
+<div class="eq">Isostress (transverse): 1/E<sub>c</sub> = V<sub>f</sub>/E<sub>f</sub> + V<sub>m</sub>/E<sub>m</sub></div>
+<div class="eq">Load ratio: F<sub>f</sub>/F<sub>m</sub> = E<sub>f</sub>V<sub>f</sub> / (E<sub>m</sub>V<sub>m</sub>)</div>
+<div class="eq">Critical length: l<sub>c</sub> = σ<sub>f</sub>* d / (2τ<sub>c</sub>)</div>
+<div class="eq">Discontinuous aligned (l &gt; l<sub>c</sub>): σ<sub>c</sub> = σ<sub>f</sub>*V<sub>f</sub>(1 − l<sub>c</sub>/2l) + σ<sub>m</sub>′V<sub>m</sub></div>
+<div class="eq">Same forms hold for density, and (approximately) for conductivity.</div></div>
+<div class="card"><h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3><ol class="tr">
+<li><b>Isostrain = upper bound</b> (parallel), <b>isostress = lower bound</b> (series). Real random or particulate composites lie between.</li>
+<li><b>Transverse modulus barely rises</b> with V<sub>f</sub> until high fractions: the soft matrix dominates.</li>
+<li><b>Use volume fractions</b>, not weight fractions; convert with densities.</li>
+<li><b>Particulate composites</b> (WC–Co, concrete) fall between the bounds; Hashin–Shtrikman bounds are tighter.</li>
+<li><b>l ≫ l<sub>c</sub></b> (≈ 15 l<sub>c</sub>) behaves like continuous fibre; l &lt; l<sub>c</sub> means the fibre pulls out before it breaks.</li>
+<li><b>Fibre packing limit</b>: about 0.6–0.7 in practice (0.91 hexagonal theoretical).</li>
+</ol></div></div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button class="btn" id="qReset">Reset quiz</button></p>
+</div>
+</section>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDRAW=[];
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function segSet(el,k){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===String(k)))}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{const v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;if(n)n.value=dp==null?v:(+v).toFixed(dp)}
+function bind(id,cb,dp){const r=$(id),n=$(id+'n');if(n)link(r,n,cb);else r.addEventListener('input',cb);return{get:()=>+r.value,set:v=>setPair(r,n,v,dp)}}
+/* fig: svg in a .fig box, redraw on resize; draw(svg,W,H) returns markup */
+function fig(el,draw,label){const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');if(label)sv.setAttribute('aria-label',label);el.append(sv);
+ const api={sv,W:0,H:0,redraw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;api.W=W;api.H=H;sv.innerHTML=draw(W,H)}};
+ const ro=new ResizeObserver(()=>api.redraw());ro.observe(el);REDRAW.push(api.redraw);return api}
+/* axes helper: returns {X,Y,iX,iY,grid} for linear or log scales */
+function niceTicks(a,b,n){const span=b-a,raw=span/Math.max(2,n);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999);const r=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9*s;t+=s)r.push(+t.toFixed(10));return r}
+function axes(o){const{W,H}=o;const m=Object.assign({l:58,r:20,t:16,b:46},o.m||{});const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=!!o.xlog,ly=!!o.ylog;const fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;
+ const x0=fx(o.x[0]),x1=fx(o.x[1]),y0=fy(o.y[0]),y1=fy(o.y[1]);
+ const X=v=>m.l+(fx(v)-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-fy(v))/(y1-y0)*ph;
+ const iX=px=>{const u=x0+(px-m.l)/pw*(x1-x0);return lx?10**u:u},iY=py=>{const u=y1-(py-m.t)/ph*(y1-y0);return ly?10**u:u};
+ let s='';const xt=o.xt||(lx?decades(o.x):niceTicks(o.x[0],o.x[1],pw/90)),yt=o.yt||(ly?decades(o.y):niceTicks(o.y[0],o.y[1],ph/60));
+ const xf=o.xf||(v=>lx?sup10(v):+v.toFixed(6)),yf=o.yf||(v=>ly?sup10(v):+v.toFixed(6));
+ if(o.grid!==false){for(const t of xt)s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ph}" opacity=".6"/>`;for(const t of yt)s+=`<line class="grid" x1="${m.l}" x2="${m.l+pw}" y1="${Y(t)}" y2="${Y(t)}" opacity=".6"/>`}
+ const skip=W<520?2:1;xt.forEach((t,i)=>{if(i%skip===0)s+=`<text class="m" x="${X(t)}" y="${m.t+ph+17}" text-anchor="middle">${xf(t)}</text>`});
+ for(const t of yt)s+=`<text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+ if(o.xl)s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+ if(o.yl)s+=`<text class="m" transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ const clip=`<clipPath id="${o.id||'cp'}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>`;
+ return{X,Y,iX,iY,m,pw,ph,s,clip,cid:o.id||'cp'}}
+function decades([a,b]){const r=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)r.push(10**e);return r}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup10(v){const e=Math.round(Math.log10(v));if(e===0)return '1';if(e===1)return '10';return '10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[d]).join('')}
+const path=(pts,X,Y)=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function drag(sv,cb){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();cb(e.clientX-r.left,e.clientY-r.top)};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+/* flowsheet: nodes {id,x,y,w?,h?,t,s?,k?('in'|'out'|'unit'|'cell')}, edges [from,to,label?,opts{via?:[[x,y]],side?}] in a 100 x VH grid */
+function flowsheet(el,o){let cur=o.start||o.nodes[0].id;const N=Object.fromEntries(o.nodes.map(n=>[n.id,n]));const VH=o.vh||60;
+ const F=fig(el,(W,H)=>{const sc=Math.min(W/100,H/VH);const ox=(W-100*sc)/2,oy=(H-VH*sc)/2;const P=(x,y)=>[ox+x*sc,oy+y*sc];
+  const box=n=>{const w=(n.w||16)*sc,h=(n.h||7)*sc;const[cx,cy]=P(n.x,n.y);return{l:cx-w/2,r:cx+w/2,t:cy-h/2,b:cy+h/2,cx,cy,w,h}};
+  let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--mute)"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--hot)"/></marker></defs>`;
+  for(const e of o.edges){const a=box(N[e[0]]),b=box(N[e[1]]);const op=e[3]||{};const on=e[0]===cur||e[1]===cur;let pts;
+   if(op.via){const v=op.via.map(q=>P(q[0],q[1]));const f=v[0],l=v[v.length-1];const st=Math.abs(f[0]-a.cx)<1?[a.cx,f[1]>a.cy?a.b:a.t]:[f[0]>a.cx?a.r:a.l,a.cy];const en=Math.abs(l[0]-b.cx)<1?[b.cx,l[1]>b.cy?b.b:b.t]:[l[0]>b.cx?b.r:b.l,b.cy];pts=[op.from?P(...op.from):st,...v,op.to?P(...op.to):en]}
+   else if(Math.abs(a.cy-b.cy)<a.h/2)pts=[[b.cx>a.cx?a.r:a.l,(a.cy+b.cy)/2],[b.cx>a.cx?b.l:b.r,(a.cy+b.cy)/2]];
+   else if(Math.abs(a.cx-b.cx)<a.w/2)pts=[[(a.cx+b.cx)/2,b.cy>a.cy?a.b:a.t],[(a.cx+b.cx)/2,b.cy>a.cy?b.t:b.b]];
+   else pts=[[a.cx,b.cy>a.cy?a.b:a.t],[a.cx,b.cy],[b.cx>a.cx?b.l:b.r,b.cy]];
+   s+=`<path d="M${pts.map(q=>q.map(n=>n.toFixed(1)).join(',')).join('L')}" fill="none" stroke="${on?'var(--hot)':'var(--mute)'}" stroke-width="${on?3:1.6}" marker-end="url(#${on?'ah2':'ah'})"/>`;
+   if(e[2]){const i=Math.floor((pts.length-1)/2);const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;const hz=Math.abs(pts[i][1]-pts[i+1][1])<1;s+=`<text class="m" x="${mx+(hz?0:6)+(op.dx||0)*sc}" y="${my+(hz?-6:4)+(op.dy||0)*sc}" text-anchor="${hz?'middle':'start'}" style="${on?'fill:var(--ink);font-weight:600':''}">${e[2]}</text>`}}
+  for(const n of o.nodes){const b=box(n);const k=n.k||'unit';const fill=k==='in'?'var(--b)':k==='out'?'var(--g)':k==='waste'?'var(--r)':k==='cell'?'var(--o)':'var(--panel)';const on=n.id===cur;
+   s+=`<g data-n="${n.id}" style="cursor:pointer" tabindex="0" role="button" aria-label="${n.t}"><rect x="${b.l}" y="${b.t}" width="${b.w}" height="${b.h}" rx="${k==='unit'||k==='cell'?8:b.h/2}" fill="${fill}" stroke="${on?'var(--hot)':'var(--ink)'}" stroke-width="${on?3.5:1.2}"/><text class="f" x="${b.cx}" y="${b.cy+(n.s?-2:5)}" text-anchor="middle">${n.t}</text>${n.s?`<text class="m" x="${b.cx}" y="${b.cy+13}" text-anchor="middle">${n.s}</text>`:''}</g>`}
+  return s},o.label||'Process flowsheet');
+ const pick=id=>{cur=id;F.redraw();o.on&&o.on(N[id],o.order?o.order.indexOf(id):-1)};
+ F.sv.addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g)pick(g.dataset.n)});
+ F.sv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-n]');if(g){e.preventDefault();pick(g.dataset.n)}}});
+ const step=d=>{const ord=o.order||o.nodes.map(n=>n.id);let i=ord.indexOf(cur);i=Math.max(0,Math.min(ord.length-1,(i<0?0:i)+d));pick(ord[i])};
+ setTimeout(()=>pick(cur),0);return{F,pick,step,get cur(){return cur}}}
+const f2=(v,d=2)=>(+v).toFixed(d);
+const sig=(v,n=3)=>{if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e5||a<1e-3)return v.toExponential(n-1).replace('e',' × 10^').replace(/\^\+?(-?)(\d+)/,(m,s,d)=>'^'+s+d).replace(/\^(-?\d+)/,(m,e)=>(e.startsWith('-')?'⁻':'')+e.replace('-','').split('').map(d=>SUP[d]).join(''));return (+v.toPrecision(n)).toLocaleString('en-US',{maximumSignificantDigits:n})};
+const SY={ge:['Glass / epoxy',72,3.5],ce:['Carbon / epoxy',230,3.5],ke:['Kevlar / epoxy',125,3.5],sa:['SiC / Al',410,70],wc:['WC / Co',700,210]};
+let sk='ge';seg($('sy'),Object.keys(SY).map(k=>[k,SY[k][0]]),sk,v=>{sk=v;u()});const Vb=bind('Vf',u,2);
+const vo=(f,Ef,Em)=>f*Ef+(1-f)*Em,re=(f,Ef,Em)=>1/(f/Ef+(1-f)/Em),ht=(f,Ef,Em,xi=2)=>{const r=Ef/Em,eta=(r-1)/(r+xi);return Em*(1+xi*eta*f)/(1-eta*f)};
+const eF=fig($('eFig'),(W,H)=>{const[,Ef,Em]=SY[sk];const a=axes({W,H,x:[0,1],y:[0,Ef*1.05],xl:'Fibre (reinforcement) volume fraction',yl:'Composite modulus E_c, GPa',id:'e1'});const{X,Y,m,ph}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ const V=[],R=[],Hh=[];for(let f=0;f<=1.0001;f+=0.005){V.push([f,vo(f,Ef,Em)]);R.push([f,re(f,Ef,Em)]);Hh.push([f,ht(f,Ef,Em)])}
+ s+=`<path d="${path(V,X,Y)}L${path(R.slice().reverse(),X,Y).slice(1)}Z" fill="var(--y)" opacity=".4"/><path d="${path(V,X,Y)}" fill="none" stroke="var(--hot)" stroke-width="3.5"/><path d="${path(R,X,Y)}" fill="none" stroke="var(--lb)" stroke-width="3.5"/><path d="${path(Hh,X,Y)}" fill="none" stroke="var(--lg)" stroke-width="2" stroke-dasharray="6 4"/>`;
+ s+=`<text class="f" x="${X(0.55)}" y="${Y(vo(0.55,Ef,Em))-10}" text-anchor="end" style="fill:var(--hot)">isostrain (Voigt) upper bound</text><text class="f" x="${X(0.97)}" y="${Y(re(0.6,Ef,Em))}" text-anchor="end" style="fill:var(--lb)">isostress (Reuss) lower bound</text><text class="m" x="${X(0.75)}" y="${Y(ht(0.75,Ef,Em))-8}" text-anchor="end" style="fill:var(--lg)">Halpin–Tsai</text>`;
+ s+=`<rect x="${X(0.6)}" y="${m.t}" width="${X(0.7)-X(0.6)}" height="${ph}" fill="var(--s)" opacity=".35"/><text class="m" x="${X(0.65)}" y="${m.t+14}" text-anchor="middle">practical V<tspan baseline-shift="sub" font-size="8">f</tspan> limit</text>`;
+ const f=Vb.get();s+=`<line x1="${X(f)}" x2="${X(f)}" y1="${m.t}" y2="${Y(0)}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;for(const[v,c]of [[vo(f,Ef,Em),'var(--hot)'],[re(f,Ef,Em),'var(--lb)'],[ht(f,Ef,Em),'var(--lg)']])s+=`<circle cx="${X(f)}" cy="${Y(v)}" r="7" fill="${c}" stroke="var(--panel)" stroke-width="2"/>`;eF.a=a;return s+'</g>'},'Composite modulus bounds');
+drag(eF.sv,px=>{if(!eF.a)return;Vb.set(Math.round(clamp(eF.a.iX(px),0,1)*100)/100);u()});
+const sF=fig($('sFig'),(W,H)=>{const f=Vb.get();const w=(W-60)/2,h=H-50;let s='';const x1=20,x2=40+w;
+ const n=Math.max(1,Math.round(8*f)),th=h/8;s+=`<rect x="${x1}" y="20" width="${w}" height="${h}" fill="var(--b)"/>`;for(let i=0;i<8;i++)if(i<Math.round(8*f))s+=`<rect x="${x1}" y="${20+i*th+th*0.1}" width="${w}" height="${th*0.8}" fill="var(--o)" stroke="var(--ink)" stroke-width=".5"/>`;
+ s+=`<path d="M${x1-14},${20+h/2}L${x1-2},${20+h/2}M${x1+w+2},${20+h/2}L${x1+w+14},${20+h/2}" stroke="var(--hot)" stroke-width="3"/><text class="m" x="${x1+w/2}" y="${H-12}" text-anchor="middle">load ∥ layers: isostrain</text>`;
+ s+=`<rect x="${x2}" y="20" width="${w}" height="${h}" fill="var(--b)"/>`;for(let i=0;i<8;i++)if(i<Math.round(8*f))s+=`<rect x="${x2+i*w/8+w/80}" y="20" width="${w/8*0.8}" height="${h}" fill="var(--o)" stroke="var(--ink)" stroke-width=".5"/>`;
+ s+=`<path d="M${x2-14},${20+h/2}L${x2-2},${20+h/2}M${x2+w+2},${20+h/2}L${x2+w+14},${20+h/2}" stroke="var(--hot)" stroke-width="3"/><text class="m" x="${x2+w/2}" y="${H-12}" text-anchor="middle">load ⊥ layers: isostress</text>`;return s},'Isostrain and isostress geometry');
+function u(){eF.redraw();sF.redraw();lF.redraw();const[nm,Ef,Em]=SY[sk],f=Vb.get();const v=vo(f,Ef,Em),r=re(f,Ef,Em),h=ht(f,Ef,Em);const lr=f<1?Ef*f/(Em*(1-f)):Infinity;
+ $('eOut').innerHTML=`<div class="sub">${nm}, V<sub>f</sub> = ${f}</div><table><tbody><tr><td style="color:var(--hot)">Isostrain E (upper)</td><td class="n">${v.toFixed(1)} GPa</td></tr><tr><td style="color:var(--lb)">Isostress E (lower)</td><td class="n">${r.toFixed(1)} GPa</td></tr><tr><td style="color:var(--lg)">Halpin–Tsai (transverse)</td><td class="n">${h.toFixed(1)} GPa</td></tr><tr><td>Anisotropy E<sub>∥</sub>/E<sub>⊥</sub></td><td class="n">${(v/r).toFixed(1)}</td></tr><tr><td>Load fraction on fibres (isostrain)</td><td class="n">${isFinite(lr)?(lr/(1+lr)*100).toFixed(1):'100'} %</td></tr></tbody></table>`;ul()}
+/* load sharing */
+const sfb=bind('sf',ul),smb=bind('sm',ul),db=bind('d',ul),tb=bind('tau',ul);
+const lc=()=>sfb.get()*db.get()*1e-3/(2*tb.get());
+const lF=fig($('lFig'),(W,H)=>{const L=lc();const a=axes({W,H,x:[0,3],y:[0,1.1],xl:'Fibre length / critical length l/l_c',yl:'Strength efficiency',id:'l1'});const{X,Y,m,ph}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ const P=[];for(let x=0.02;x<=3;x+=0.01)P.push([x,x<1?x/2:1-1/(2*x)]);s+=`<path d="${path(P,X,Y)}" fill="none" stroke="var(--hot)" stroke-width="3.5"/><line x1="${X(1)}" x2="${X(1)}" y1="${m.t}" y2="${m.t+ph}" stroke="var(--ink)" stroke-dasharray="4 4"/><text class="m" x="${X(1)+6}" y="${m.t+16}">l = l<tspan baseline-shift="sub" font-size="8">c</tspan></text><text class="m" x="${X(0.1)}" y="${Y(0.9)}">fibre pulls out</text><text class="m" x="${X(2.9)}" y="${Y(0.7)}" text-anchor="end">fibre breaks</text>`;
+ return s+'</g>'},'Short fibre efficiency');
+function ul(){const[nm,Ef,Em]=SY[sk],f=Vb.get();const L=lc();const sc=f*sfb.get()+(1-f)*smb.get();
+ $('lOut').innerHTML=`<div class="big">l<sub>c</sub> = ${L<1?(L*1000).toFixed(0)+' µm':L.toFixed(2)+' mm'}</div><table><tbody><tr><td>Continuous-fibre strength σ<sub>c</sub></td><td class="n">${sc.toFixed(0)} MPa</td></tr><tr><td>With fibres l = 5 l<sub>c</sub></td><td class="n">${(f*sfb.get()*(1-1/10)+(1-f)*smb.get()).toFixed(0)} MPa</td></tr><tr><td>Fibre/matrix stress ratio (isostrain)</td><td class="n">E<sub>f</sub>/E<sub>m</sub> = ${(Ef/Em).toFixed(1)}</td></tr><tr><td>l for 'continuous' behaviour (~15 l<sub>c</sub>)</td><td class="n">${(15*L).toFixed(1)} mm</td></tr></tbody></table><p class="note">Fibre stress builds up from each end at a rate 4τ<sub>c</sub>/d, reaching σ<sub>f</sub>* only at l<sub>c</sub>/2 from the end. Average fibre stress: σ<sub>f</sub>*·l/(2l<sub>c</sub>) for l &lt; l<sub>c</sub>; σ<sub>f</sub>*(1 − l<sub>c</sub>/2l) for l ≥ l<sub>c</sub>.</p>`}
+sfb.set(3500);smb.set(30);db.set(10);tb.set(40);Vb.set(0.5);u();
+
+const Q=[
+ ['The isostrain rule of mixtures gives:',['An upper bound, for loading parallel to fibres','A lower bound','The transverse modulus','The shear modulus only'],0,'Voigt.'],
+ ['For loading perpendicular to continuous fibres, the modulus is approximated by:',['1/E_c = V_f/E_f + V_m/E_m','E_c = V_fE_f + V_mE_m','E_c = E_f','E_c = √(E_fE_m)'],0,'Reuss, isostress.'],
+ ['Glass/epoxy with V_f = 0.5 (E_f = 72, E_m = 3.5 GPa) has longitudinal modulus about:',['37.8 GPa','6.7 GPa','72 GPa','3.5 GPa'],0,'0.5×72 + 0.5×3.5.'],
+ ['The same composite has transverse (isostress) modulus about:',['6.7 GPa','37.8 GPa','72 GPa','0.5 GPa'],0,'1/(0.5/72 + 0.5/3.5).'],
+ ['In isostrain loading, the ratio of load carried by fibres to matrix is:',['E_fV_f / (E_mV_m)','V_f/V_m','E_m/E_f','1'],0,'Same strain, stress ∝ E.'],
+ ['Critical fibre length is:',['σ_f* d / (2τ_c)','τ_c d / σ_f*','2σ_f*/d','d/2'],0,'Kelly–Tyson.'],
+ ['If fibre length is less than l_c:',['The fibre pulls out before reaching its strength','The fibre always breaks','The composite is isostress','Strength is maximal'],0,'Ineffective reinforcement.'],
+ ['Doubling interfacial shear strength:',['Halves the critical length','Doubles it','Has no effect','Quadruples it'],0,'l_c ∝ 1/τ_c.'],
+ ['Particulate composites like WC–Co have moduli:',['Between the isostrain and isostress bounds','Above the isostrain bound','Below the isostress bound','Equal to the matrix'],0,'Bounds hold for any geometry.'],
+ ['Rule-of-mixtures calculations should use:',['Volume fractions','Weight fractions','Atomic fractions','Mole fractions'],0,'Convert with densities.']];
+
+/* ---------- quiz ---------- */
+if(typeof Q!=='undefined'&&$('qs')){
+ const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length+7;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+ let done={};
+ const qRender=()=>{$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+  const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'};
+ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+ $('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+}
+/* ---------- deck navigation ---------- */
+{const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${i+1} · ${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+const mark=i=>{cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}};
+const go=(i,smooth=true)=>{i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);}
+const retheme=()=>{REDRAW.forEach(f=>f());if(typeof onTheme==='function')onTheme()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>

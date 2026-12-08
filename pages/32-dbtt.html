@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ductile–Brittle Transition</title>
+<meta name="claude:search" content="Interactive lesson on the ductile-to-brittle transition. Plot Charpy impact energy and fracture appearance against temperature for BCC steels and FCC metals, change carbon, grain size and nickel to move the transition, read different DBTT definitions, and see why BCC metals turn brittle with a yield-stress versus cleavage-stress (Yoffe) diagram. Includes exam traps and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA an engineering wall chart you can point at, one diagram per page
+   PICTURE the live diagram itself, drawn to scale, driven by sliders and drags
+   COLOUR plain ground, carbon ink, molten orange for what you control; blue, red, green, violet for curves
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);
+--lb:light-dark(#2F6FB0,#7FB2EA);--lr:light-dark(#C23B30,#FF8A80);--lg:light-dark(#2E8B57,#6FD39B);--lv:light-dark(#7A4FB5,#B79BEA);--ly:light-dark(#A87A00,#E8C25A);
+--b:light-dark(#B5D0EA,#2A4B69);--r:light-dark(#F0ABA2,#70312D);--y:light-dark(#EEDB86,#695A1F);--o:light-dark(#F6BE8A,#7E4721);--s:light-dark(#CFD0D6,#4C4D55);--g:light-dark(#B9E0C6,#24553A);--v:light-dark(#D6C6EE,#47386A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 17px/1.1 Archivo,sans-serif;max-width:16em}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig.short{height:clamp(260px,42vh,400px)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg text.t{font-size:15px;font-weight:600}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig svg .dash{stroke-dasharray:5 4}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 96px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:96px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+.ctl select{padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;padding:0 14px}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tr,ul.tr{padding-left:20px;margin:0}ol.tr li,ul.tr li{margin-bottom:6px}
+.eq{font-size:17px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+</style>
+<header class="bar">
+<div class="brand">Ductile-to-brittle transition · Charpy</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide" id="charpy" data-t="Charpy curve">
+<div class="wrap">
+<div class="head"><h2>Charpy energy vs temperature</h2><p>BCC steels drop from a ductile upper shelf to a brittle lower shelf over a narrow range. FCC metals stay tough down to cryogenic temperatures.</p></div>
+<div class="two"><div><div class="fig" id="cFig"></div>
+<div class="ctl"><label for="C">Carbon, wt%</label><input type="range" id="C" min="0.05" max="0.8" step="0.01"><input type="number" id="Cn" min="0.05" max="0.8" step="0.01">
+<label for="d">Grain size, µm</label><input type="range" id="d" min="5" max="100" step="1"><input type="number" id="dn" min="5" max="100" step="1">
+<label for="Ni">Nickel, wt%</label><input type="range" id="Ni" min="0" max="9" step="0.5"><input type="number" id="Nin" min="0" max="9" step="0.5">
+<label for="T">Test temperature, °C</label><input type="range" id="T" min="-200" max="150" step="1"><input type="number" id="Tn" min="-200" max="150" step="1"></div></div>
+<div class="card" id="cOut" aria-live="polite"></div></div>
+<p class="note" style="margin-top:14px">Shapes and trends follow the usual textbook figures (more carbon: higher transition, lower upper shelf; finer grains and nickel: lower transition). Numbers are a tanh model, indicative only.</p>
+</div>
+</section>
+
+<section class="slide" id="yoffe" data-t="Why BCC">
+<div class="wrap">
+<div class="head"><h2>Why BCC metals become brittle</h2><p>Brittle cleavage happens when the stress to yield exceeds the stress to propagate a cleavage crack. BCC yield stress rises steeply on cooling; FCC barely changes.</p></div>
+<div class="two"><div class="fig" id="yFig"></div><div class="card" id="yOut"></div></div>
+</div>
+</section>
+
+<section class="slide" id="traps" data-t="Factors & traps">
+<div class="wrap">
+<div class="head"><h2>What moves the transition, and where marks are lost</h2><p>Design so that the lowest service temperature is above the DBTT with margin.</p></div>
+<div class="two"><div class="card"><table><thead><tr><th>Factor</th><th>Effect on DBTT</th></tr></thead><tbody>
+<tr><td>Finer grain size</td><td>Lowers it (and raises strength)</td></tr>
+<tr><td>Nickel; Mn in solution</td><td>Lowers it</td></tr>
+<tr><td>Carbon, P, S, N, O</td><td>Raise it; carbon also lowers the upper shelf</td></tr>
+<tr><td>Neutron irradiation, temper embrittlement</td><td>Raise it</td></tr>
+<tr><td>Notches, thick sections, high strain rate</td><td>Raise it (more constraint)</td></tr>
+<tr><td>Crystal structure FCC (Al, Cu, Ni, austenitic SS)</td><td>No sharp transition</td></tr>
+</tbody></table></div>
+<div class="card"><h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3><ol class="tr">
+<li><b>DBTT is defined by a criterion</b>: 27 J (20 ft·lb), mid-shelf energy, or 50 % shear (FATT). They differ.</li>
+<li><b>Grain refinement</b> is unique: it raises strength and lowers DBTT together.</li>
+<li><b>Liberty ships and Titanic</b>: classic failures from steels used below their DBTT.</li>
+<li><b>Austenitic stainless and Al alloys</b> are chosen for cryogenic tanks because FCC has no transition.</li>
+<li><b>Charpy energy is not a design value</b>; use fracture toughness K<sub>IC</sub> for calculations.</li>
+<li><b>Fracture surfaces</b>: dull, fibrous (dimples) on the upper shelf; bright, crystalline (cleavage facets) on the lower.</li>
+</ol></div></div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button class="btn" id="qReset">Reset quiz</button></p>
+</div>
+</section>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDRAW=[];
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function segSet(el,k){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===String(k)))}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{const v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;if(n)n.value=dp==null?v:(+v).toFixed(dp)}
+function bind(id,cb,dp){const r=$(id),n=$(id+'n');if(n)link(r,n,cb);else r.addEventListener('input',cb);return{get:()=>+r.value,set:v=>setPair(r,n,v,dp)}}
+/* fig: svg in a .fig box, redraw on resize; draw(svg,W,H) returns markup */
+function fig(el,draw,label){const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');if(label)sv.setAttribute('aria-label',label);el.append(sv);
+ const api={sv,W:0,H:0,redraw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;api.W=W;api.H=H;sv.innerHTML=draw(W,H)}};
+ const ro=new ResizeObserver(()=>api.redraw());ro.observe(el);REDRAW.push(api.redraw);return api}
+/* axes helper: returns {X,Y,iX,iY,grid} for linear or log scales */
+function niceTicks(a,b,n){const span=b-a,raw=span/Math.max(2,n);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999);const r=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9*s;t+=s)r.push(+t.toFixed(10));return r}
+function axes(o){const{W,H}=o;const m=Object.assign({l:58,r:20,t:16,b:46},o.m||{});const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=!!o.xlog,ly=!!o.ylog;const fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;
+ const x0=fx(o.x[0]),x1=fx(o.x[1]),y0=fy(o.y[0]),y1=fy(o.y[1]);
+ const X=v=>m.l+(fx(v)-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-fy(v))/(y1-y0)*ph;
+ const iX=px=>{const u=x0+(px-m.l)/pw*(x1-x0);return lx?10**u:u},iY=py=>{const u=y1-(py-m.t)/ph*(y1-y0);return ly?10**u:u};
+ let s='';const xt=o.xt||(lx?decades(o.x):niceTicks(o.x[0],o.x[1],pw/90)),yt=o.yt||(ly?decades(o.y):niceTicks(o.y[0],o.y[1],ph/60));
+ const xf=o.xf||(v=>lx?sup10(v):+v.toFixed(6)),yf=o.yf||(v=>ly?sup10(v):+v.toFixed(6));
+ if(o.grid!==false){for(const t of xt)s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ph}" opacity=".6"/>`;for(const t of yt)s+=`<line class="grid" x1="${m.l}" x2="${m.l+pw}" y1="${Y(t)}" y2="${Y(t)}" opacity=".6"/>`}
+ const skip=W<520?2:1;xt.forEach((t,i)=>{if(i%skip===0)s+=`<text class="m" x="${X(t)}" y="${m.t+ph+17}" text-anchor="middle">${xf(t)}</text>`});
+ for(const t of yt)s+=`<text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+ if(o.xl)s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+ if(o.yl)s+=`<text class="m" transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ const clip=`<clipPath id="${o.id||'cp'}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>`;
+ return{X,Y,iX,iY,m,pw,ph,s,clip,cid:o.id||'cp'}}
+function decades([a,b]){const r=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)r.push(10**e);return r}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup10(v){const e=Math.round(Math.log10(v));if(e===0)return '1';if(e===1)return '10';return '10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[d]).join('')}
+const path=(pts,X,Y)=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function drag(sv,cb){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();cb(e.clientX-r.left,e.clientY-r.top)};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+const f2=(v,d=2)=>(+v).toFixed(d);
+const sig=(v,n=3)=>{if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e5||a<1e-3)return v.toExponential(n-1).replace('e',' × 10^').replace(/\^\+?(-?)(\d+)/,(m,s,d)=>'^'+s+d).replace(/\^(-?\d+)/,(m,e)=>(e.startsWith('-')?'⁻':'')+e.replace('-','').split('').map(d=>SUP[d]).join(''));return (+v.toPrecision(n)).toLocaleString('en-US',{maximumSignificantDigits:n})};
+const C=bind('C',u,2),d=bind('d',u),Ni=bind('Ni',u,1),T=bind('T',u);
+const par=()=>{const c=C.get(),dd=d.get(),ni=Ni.get();return{T0:-60+200*c+40*Math.log10(dd/20)-10*ni,US:200-180*c,LS:4+6*c,W:22+20*c}};
+const E=(t,p)=>p.LS+(p.US-p.LS)/2*(1+Math.tanh((t-p.T0)/p.W));
+const fcc=t=>120-0.04*(150-t);
+const cF=fig($('cFig'),(W,H)=>{const p=par();const a=axes({W,H,x:[-200,150],y:[0,220],xl:'Temperature, °C',yl:'Charpy V-notch energy, J',id:'c1'});const{X,Y,m,pw,ph}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ s+=`<rect x="${X(p.T0-p.W*1.2)}" y="${m.t}" width="${X(p.T0+p.W*1.2)-X(p.T0-p.W*1.2)}" height="${ph}" fill="var(--y)" opacity=".35"/>`;
+ for(const c of [0.11,0.2,0.4,0.6,0.8]){if(Math.abs(c-C.get())<0.03)continue;const q={...p,T0:-60+200*c+40*Math.log10(d.get()/20)-10*Ni.get(),US:200-180*c,LS:4+6*c,W:22+20*c};const P=[];for(let t=-200;t<=150;t+=2)P.push([t,E(t,q)]);s+=`<path d="${path(P,X,Y)}" fill="none" stroke="var(--mute)" stroke-width="1.2" opacity=".6"/><text class="m" x="${X(140)}" y="${Y(E(140,q))-4}" text-anchor="end">${c} %C</text>`}
+ const F=[];for(let t=-200;t<=150;t+=2)F.push([t,fcc(t)]);s+=`<path d="${path(F,X,Y)}" fill="none" stroke="var(--lg)" stroke-width="3" stroke-dasharray="8 5"/><text class="f" x="${X(-190)}" y="${Y(fcc(-190))-8}" style="fill:var(--lg)">FCC (e.g. austenitic SS, Al)</text>`;
+ const P=[];for(let t=-200;t<=150;t+=1)P.push([t,E(t,p)]);s+=`<path d="${path(P,X,Y)}" fill="none" stroke="var(--hot)" stroke-width="4"/>`;
+ s+=`<line x1="${m.l}" x2="${m.l+pw}" y1="${Y(27)}" y2="${Y(27)}" stroke="var(--lb)" stroke-dasharray="4 4"/><text class="m" x="${m.l+6}" y="${Y(27)-6}">27 J criterion</text>`;
+ const t=T.get();s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${Y(0)}" stroke="var(--ink)" stroke-dasharray="3 4"/><circle cx="${X(t)}" cy="${Y(E(t,p))}" r="8" fill="var(--hot)" stroke="var(--panel)" stroke-width="2.5"/>`;cF.a=a;return s+'</g>'},'Charpy energy against temperature');
+drag(cF.sv,(px)=>{if(!cF.a)return;T.set(Math.round(clamp(cF.a.iX(px),-200,150)));u()});
+const t27=p=>{if(p.LS>=27)return -Infinity;let lo=-400,hi=400;for(let i=0;i<60;i++){const mm=(lo+hi)/2;if(E(mm,p)<27)lo=mm;else hi=mm}return(lo+hi)/2};
+const yF=fig($('yFig'),(W,H)=>{const dd=d.get();const a=axes({W,H,x:[-200,150],y:[0,1600],xl:'Temperature, °C',yl:'Stress, MPa',id:'y1'});const{X,Y}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ const k=1/Math.sqrt(dd*1e-6);const sb=t=>70+0.7*k+4950*Math.exp(-(t+273)/80);const sf=t=>150+1.4*k;const sfc=t=>40+0.11*k*0.6+40*Math.exp(-(t+273)/150);
+ const A=[],B=[],Cc=[];for(let t=-200;t<=150;t+=1){A.push([t,sb(t)]);B.push([t,sf(t)]);Cc.push([t,sfc(t)])}
+ let tx=null;for(let i=1;i<A.length;i++)if((A[i][1]-B[i][1])*(A[i-1][1]-B[i-1][1])<0)tx=A[i][0];
+ if(tx!=null)s+=`<rect x="${X(-200)}" y="${a.m.t}" width="${X(tx)-X(-200)}" height="${a.ph}" fill="var(--b)" opacity=".3"/><text class="f" x="${X(-195)}" y="${Y(1450)}">BRITTLE (cleavage)</text><text class="f" x="${X(Math.min(tx+10,60))}" y="${Y(1450)}">DUCTILE (yield first)</text>`;
+ s+=`<path d="${path(A,X,Y)}" fill="none" stroke="var(--hot)" stroke-width="3.5"/><path d="${path(B,X,Y)}" fill="none" stroke="var(--lb)" stroke-width="3" stroke-dasharray="8 5"/><path d="${path(Cc,X,Y)}" fill="none" stroke="var(--lg)" stroke-width="3"/>`;
+ if(tx!=null)s+=`<circle cx="${X(tx)}" cy="${Y(sf(tx))}" r="8" fill="var(--ink)"/><text class="f" x="${X(tx)+10}" y="${Y(sf(tx))+22}">T* ≈ ${tx.toFixed(0)} °C</text>`;
+ const tl=-60;s+=`<text class="f" x="${X(tl)}" y="${Y(Math.min(sb(tl),1500))-10}" style="fill:var(--hot)">BCC yield stress</text><text class="f" x="${X(145)}" y="${Y(sf(145))-8}" text-anchor="end" style="fill:var(--lb)">cleavage fracture stress</text><text class="f" x="${X(145)}" y="${Y(sfc(145))-8}" text-anchor="end" style="fill:var(--lg)">FCC yield stress (no crossing)</text>`;
+ yF.tx=tx;return s+'</g>'},'Yield and cleavage stress against temperature');
+function u(){cF.redraw();yF.redraw();const p=par();const t=T.get();const e=E(t,p);const shear=100*(1+Math.tanh((t-p.T0-5)/p.W))/2;
+ $('cOut').innerHTML=`<div class="sub">${C.get()} % C, d = ${d.get()} µm, ${Ni.get()} % Ni, at ${t} °C</div><div class="big">${e.toFixed(0)} J · ${e>p.US*0.9?'ductile':e<p.LS*2?'brittle':'transition'}</div><table><tbody><tr><td>Mid-energy transition</td><td class="n">${p.T0.toFixed(0)} °C</td></tr><tr><td>27 J transition</td><td class="n">${isFinite(t27(p))?t27(p).toFixed(0)+' °C':'—'}</td></tr><tr><td>Upper shelf</td><td class="n">${p.US.toFixed(0)} J</td></tr><tr><td>Lower shelf</td><td class="n">${p.LS.toFixed(0)} J</td></tr><tr><td>Fracture surface, % shear</td><td class="n">≈${shear.toFixed(0)} %</td></tr></tbody></table><div class="hl">Grey curves: other carbon levels at the same grain size and nickel. The green dashed line shows an FCC metal for comparison.</div>`;
+ $('yOut').innerHTML=`<div class="sub">Grain size ${d.get()} µm (set on slide 1)</div><div class="big">${yF.tx!=null?'Transition ≈ '+yF.tx.toFixed(0)+' °C':'No crossing in −200 to 150 °C'}</div><p>BCC metals need thermal activation to overcome the Peierls stress, so yield stress climbs steeply on cooling. Once it exceeds the cleavage stress, a crack runs before the metal can yield: brittle fracture.</p><p>Finer grains raise both curves, but cleavage stress rises more (both ∝ d<sup>−½</sup>, with a larger coefficient for fracture), so the crossing moves to lower temperature. Try 5 µm and 100 µm on slide 1.</p><p class="note">Schematic stresses; the crossing here will not match the Charpy curve exactly.</p>`}
+C.set(0.2);d.set(20);Ni.set(0);T.set(-20);u();
+
+const Q=[
+ ['Which crystal structure typically shows a sharp ductile-to-brittle transition?',['BCC','FCC','All metals equally','None'],0,'Peierls stress is strongly temperature-dependent in BCC.'],
+ ['Increasing carbon in plain steels:',['Raises the DBTT and lowers the upper shelf','Lowers the DBTT','Raises the upper shelf','Has no effect'],0,'Classic Charpy family of curves.'],
+ ['Grain refinement:',['Lowers the DBTT and raises strength','Raises the DBTT','Lowers strength','Affects only FCC'],0,'Unique among strengthening mechanisms.'],
+ ['For cryogenic LNG tanks a suitable choice is:',['9 % Ni steel or austenitic stainless steel','Plain 0.4 % C steel','Grey cast iron','Any BCC steel'],0,'Nickel lowers DBTT; FCC has no transition.'],
+ ['Below the DBTT, fracture surfaces look:',['Bright and crystalline (cleavage)','Dull and fibrous','Like striations','Rusty'],0,'Cleavage facets reflect light.'],
+ ['The 27 J criterion defines DBTT as:',['The temperature where Charpy energy reaches 27 J','Mid-shelf energy','50 % shear appearance','Zero energy'],0,'Equivalent to 20 ft·lb.'],
+ ['Brittle fracture occurs when:',['Yield stress exceeds cleavage fracture stress','Fracture stress exceeds yield','Temperature exceeds Tm','Strain rate is zero'],0,'Yoffe diagram.'],
+ ['Which raises the DBTT?',['Neutron irradiation','Adding nickel','Finer grains','Tempering correctly'],0,'Radiation hardening embrittles reactor steels.'],
+ ['Liberty ship failures were mainly due to:',['Steel used below its DBTT, plus welded stress concentrations','Creep','Corrosion only','Fatigue at high temperature'],0,'Cold North Atlantic water.'],
+ ['Charpy impact energy is best described as:',['A comparative ranking test, not a design property','A direct measure of K_IC','The yield strength','A hardness test'],0,'Use K_IC for design.']];
+
+/* ---------- quiz ---------- */
+if(typeof Q!=='undefined'&&$('qs')){
+ const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length+7;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+ let done={};
+ const qRender=()=>{$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+  const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'};
+ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+ $('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+}
+/* ---------- deck navigation ---------- */
+{const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${i+1} · ${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+const mark=i=>{cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}};
+const go=(i,smooth=true)=>{i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);}
+const retheme=()=>{REDRAW.forEach(f=>f());if(typeof onTheme==='function')onTheme()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>

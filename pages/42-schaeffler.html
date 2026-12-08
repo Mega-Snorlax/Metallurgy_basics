@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schaeffler Diagram</title>
+<meta name="claude:search" content="Interactive Schaeffler diagram for stainless steel weld metal. Compute chromium and nickel equivalents, see the austenite, ferrite, martensite and mixed regions with ferrite-percentage lines, and predict weld metal for dissimilar joints such as carbon steel to 304 stainless with 309 or 310 filler as dilution changes. Includes exam traps and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA an engineering wall chart you can point at, one diagram per page
+   PICTURE the live diagram itself, drawn to scale, driven by sliders and drags
+   COLOUR plain ground, carbon ink, molten orange for what you control; blue, red, green, violet for curves
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);
+--lb:light-dark(#2F6FB0,#7FB2EA);--lr:light-dark(#C23B30,#FF8A80);--lg:light-dark(#2E8B57,#6FD39B);--lv:light-dark(#7A4FB5,#B79BEA);--ly:light-dark(#A87A00,#E8C25A);
+--b:light-dark(#B5D0EA,#2A4B69);--r:light-dark(#F0ABA2,#70312D);--y:light-dark(#EEDB86,#695A1F);--o:light-dark(#F6BE8A,#7E4721);--s:light-dark(#CFD0D6,#4C4D55);--g:light-dark(#B9E0C6,#24553A);--v:light-dark(#D6C6EE,#47386A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 17px/1.1 Archivo,sans-serif;max-width:16em}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig.short{height:clamp(260px,42vh,400px)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg text.t{font-size:15px;font-weight:600}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig svg .dash{stroke-dasharray:5 4}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 96px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:96px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+.ctl select{padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;padding:0 14px}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tr,ul.tr{padding-left:20px;margin:0}ol.tr li,ul.tr li{margin-bottom:6px}
+.eq{font-size:17px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+</style>
+<header class="bar">
+<div class="brand">Welding · Schaeffler diagram · dissimilar joints</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide" id="diag" data-t="Diagram">
+<div class="wrap">
+<div class="head"><h2>Predict weld-metal structure from composition</h2><p>Weld metal = filler diluted by melted base metal. Its point lies on the line between them, at a position set by the dilution.</p></div>
+<div class="two"><div><div class="fig" id="sFig" style="height:clamp(400px,64vh,620px)"></div></div>
+<div class="card"><div class="ctl" style="margin-top:0;grid-template-columns:auto 1fr"><label for="b1">Base metal 1</label><select id="b1"></select><label for="b2">Base metal 2</label><select id="b2"></select><label for="fl">Filler</label><select id="fl"></select></div>
+<div class="ctl" style="grid-template-columns:auto 1fr auto"><label for="D">Dilution, %</label><input type="range" id="D" min="0" max="70" step="1"><input type="number" id="Dn" min="0" max="70" step="1"></div>
+<div id="sOut" aria-live="polite" style="margin-top:10px"></div></div></div>
+<p class="note" style="margin-top:14px">Cr<sub>eq</sub> = Cr + Mo + 1.5Si + 0.5Nb; Ni<sub>eq</sub> = Ni + 30C + 0.5Mn. Region boundaries and ferrite lines are a smooth schematic fitted to typical alloy positions, not a digitised copy of the 1949 chart; read real values from the published Schaeffler, DeLong or WRC-1992 diagram. Compositions are typical nominal values.</p>
+</div>
+</section>
+
+<section class="slide" id="traps" data-t="Why ferrite & traps">
+<div class="wrap">
+<div class="head"><h2>Why aim for a little ferrite, and where marks are lost</h2><p>Each corner of the diagram has its own welding problem.</p></div>
+<div class="two"><div class="card"><table><thead><tr><th>Region</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Fully austenitic (A)</td><td>Hot (solidification) cracking: S, P segregate to grain boundaries</td></tr>
+<tr><td>A + 4–10 % ferrite</td><td>Target: ferrite dissolves S and P and breaks up crack paths</td></tr>
+<tr><td>High ferrite (&gt; ~20–30 %)</td><td>σ-phase embrittlement after 600–900 °C exposure; poor toughness</td></tr>
+<tr><td>Martensite (M), A + M</td><td>Hard, brittle; hydrogen cold cracking</td></tr>
+<tr><td>Ferrite (F)</td><td>Grain growth, low toughness, 475 °C embrittlement</td></tr>
+</tbody></table></div>
+<div class="card"><h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3><ol class="tr">
+<li><b>Ferrite stabilisers</b> (Cr, Mo, Si, Nb) go on the x-axis; <b>austenite stabilisers</b> (Ni, C, Mn, N) on the y-axis.</li>
+<li><b>Carbon's coefficient is 30</b>: small carbon changes move Ni<sub>eq</sub> a lot. Nitrogen (×30 in DeLong) is ignored in Schaeffler.</li>
+<li><b>Lever rule on a straight line</b>: weld point = D·(base) + (1 − D)·(filler); for two base metals, average them first if they melt equally.</li>
+<li><b>309 filler for carbon steel to 304</b>: its high alloy content keeps diluted weld metal in A + F instead of martensite.</li>
+<li><b>Dilution matters</b>: high dilution (e.g. root passes, SAW) drags the weld toward the carbon-steel corner (M).</li>
+<li><b>Ferrite Number (FN)</b> from WRC-1992 is the modern measure; Schaeffler gives % ferrite.</li>
+</ol></div></div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button class="btn" id="qReset">Reset quiz</button></p>
+</div>
+</section>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDRAW=[];
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function segSet(el,k){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===String(k)))}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{const v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;if(n)n.value=dp==null?v:(+v).toFixed(dp)}
+function bind(id,cb,dp){const r=$(id),n=$(id+'n');if(n)link(r,n,cb);else r.addEventListener('input',cb);return{get:()=>+r.value,set:v=>setPair(r,n,v,dp)}}
+/* fig: svg in a .fig box, redraw on resize; draw(svg,W,H) returns markup */
+function fig(el,draw,label){const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');if(label)sv.setAttribute('aria-label',label);el.append(sv);
+ const api={sv,W:0,H:0,redraw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;api.W=W;api.H=H;sv.innerHTML=draw(W,H)}};
+ const ro=new ResizeObserver(()=>api.redraw());ro.observe(el);REDRAW.push(api.redraw);return api}
+/* axes helper: returns {X,Y,iX,iY,grid} for linear or log scales */
+function niceTicks(a,b,n){const span=b-a,raw=span/Math.max(2,n);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999);const r=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9*s;t+=s)r.push(+t.toFixed(10));return r}
+function axes(o){const{W,H}=o;const m=Object.assign({l:58,r:20,t:16,b:46},o.m||{});const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=!!o.xlog,ly=!!o.ylog;const fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;
+ const x0=fx(o.x[0]),x1=fx(o.x[1]),y0=fy(o.y[0]),y1=fy(o.y[1]);
+ const X=v=>m.l+(fx(v)-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-fy(v))/(y1-y0)*ph;
+ const iX=px=>{const u=x0+(px-m.l)/pw*(x1-x0);return lx?10**u:u},iY=py=>{const u=y1-(py-m.t)/ph*(y1-y0);return ly?10**u:u};
+ let s='';const xt=o.xt||(lx?decades(o.x):niceTicks(o.x[0],o.x[1],pw/90)),yt=o.yt||(ly?decades(o.y):niceTicks(o.y[0],o.y[1],ph/60));
+ const xf=o.xf||(v=>lx?sup10(v):+v.toFixed(6)),yf=o.yf||(v=>ly?sup10(v):+v.toFixed(6));
+ if(o.grid!==false){for(const t of xt)s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ph}" opacity=".6"/>`;for(const t of yt)s+=`<line class="grid" x1="${m.l}" x2="${m.l+pw}" y1="${Y(t)}" y2="${Y(t)}" opacity=".6"/>`}
+ const skip=W<520?2:1;xt.forEach((t,i)=>{if(i%skip===0)s+=`<text class="m" x="${X(t)}" y="${m.t+ph+17}" text-anchor="middle">${xf(t)}</text>`});
+ for(const t of yt)s+=`<text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+ if(o.xl)s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+ if(o.yl)s+=`<text class="m" transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ const clip=`<clipPath id="${o.id||'cp'}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>`;
+ return{X,Y,iX,iY,m,pw,ph,s,clip,cid:o.id||'cp'}}
+function decades([a,b]){const r=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)r.push(10**e);return r}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup10(v){const e=Math.round(Math.log10(v));if(e===0)return '1';if(e===1)return '10';return '10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[d]).join('')}
+const path=(pts,X,Y)=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function drag(sv,cb){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();cb(e.clientX-r.left,e.clientY-r.top)};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+/* flowsheet: nodes {id,x,y,w?,h?,t,s?,k?('in'|'out'|'unit'|'cell')}, edges [from,to,label?,opts{via?:[[x,y]],side?}] in a 100 x VH grid */
+function flowsheet(el,o){let cur=o.start||o.nodes[0].id;const N=Object.fromEntries(o.nodes.map(n=>[n.id,n]));const VH=o.vh||60;
+ const F=fig(el,(W,H)=>{const sc=Math.min(W/100,H/VH);const ox=(W-100*sc)/2,oy=(H-VH*sc)/2;const P=(x,y)=>[ox+x*sc,oy+y*sc];
+  const box=n=>{const w=(n.w||16)*sc,h=(n.h||7)*sc;const[cx,cy]=P(n.x,n.y);return{l:cx-w/2,r:cx+w/2,t:cy-h/2,b:cy+h/2,cx,cy,w,h}};
+  let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--mute)"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--hot)"/></marker></defs>`;
+  for(const e of o.edges){const a=box(N[e[0]]),b=box(N[e[1]]);const op=e[3]||{};const on=e[0]===cur||e[1]===cur;let pts;
+   if(op.via){const v=op.via.map(q=>P(q[0],q[1]));const f=v[0],l=v[v.length-1];const st=Math.abs(f[0]-a.cx)<1?[a.cx,f[1]>a.cy?a.b:a.t]:[f[0]>a.cx?a.r:a.l,a.cy];const en=Math.abs(l[0]-b.cx)<1?[b.cx,l[1]>b.cy?b.b:b.t]:[l[0]>b.cx?b.r:b.l,b.cy];pts=[op.from?P(...op.from):st,...v,op.to?P(...op.to):en]}
+   else if(Math.abs(a.cy-b.cy)<a.h/2)pts=[[b.cx>a.cx?a.r:a.l,(a.cy+b.cy)/2],[b.cx>a.cx?b.l:b.r,(a.cy+b.cy)/2]];
+   else if(Math.abs(a.cx-b.cx)<a.w/2)pts=[[(a.cx+b.cx)/2,b.cy>a.cy?a.b:a.t],[(a.cx+b.cx)/2,b.cy>a.cy?b.t:b.b]];
+   else pts=[[a.cx,b.cy>a.cy?a.b:a.t],[a.cx,b.cy],[b.cx>a.cx?b.l:b.r,b.cy]];
+   s+=`<path d="M${pts.map(q=>q.map(n=>n.toFixed(1)).join(',')).join('L')}" fill="none" stroke="${on?'var(--hot)':'var(--mute)'}" stroke-width="${on?3:1.6}" marker-end="url(#${on?'ah2':'ah'})"/>`;
+   if(e[2]){const i=Math.floor((pts.length-1)/2);const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;const hz=Math.abs(pts[i][1]-pts[i+1][1])<1;s+=`<text class="m" x="${mx+(hz?0:6)+(op.dx||0)*sc}" y="${my+(hz?-6:4)+(op.dy||0)*sc}" text-anchor="${hz?'middle':'start'}" style="${on?'fill:var(--ink);font-weight:600':''}">${e[2]}</text>`}}
+  for(const n of o.nodes){const b=box(n);const k=n.k||'unit';const fill=k==='in'?'var(--b)':k==='out'?'var(--g)':k==='waste'?'var(--r)':k==='cell'?'var(--o)':'var(--panel)';const on=n.id===cur;
+   s+=`<g data-n="${n.id}" style="cursor:pointer" tabindex="0" role="button" aria-label="${n.t}"><rect x="${b.l}" y="${b.t}" width="${b.w}" height="${b.h}" rx="${k==='unit'||k==='cell'?8:b.h/2}" fill="${fill}" stroke="${on?'var(--hot)':'var(--ink)'}" stroke-width="${on?3.5:1.2}"/><text class="f" x="${b.cx}" y="${b.cy+(n.s?-2:5)}" text-anchor="middle">${n.t}</text>${n.s?`<text class="m" x="${b.cx}" y="${b.cy+13}" text-anchor="middle">${n.s}</text>`:''}</g>`}
+  return s},o.label||'Process flowsheet');
+ const pick=id=>{cur=id;F.redraw();o.on&&o.on(N[id],o.order?o.order.indexOf(id):-1)};
+ F.sv.addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g)pick(g.dataset.n)});
+ F.sv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-n]');if(g){e.preventDefault();pick(g.dataset.n)}}});
+ const step=d=>{const ord=o.order||o.nodes.map(n=>n.id);let i=ord.indexOf(cur);i=Math.max(0,Math.min(ord.length-1,(i<0?0:i)+d));pick(ord[i])};
+ setTimeout(()=>pick(cur),0);return{F,pick,step,get cur(){return cur}}}
+const f2=(v,d=2)=>(+v).toFixed(d);
+const sig=(v,n=3)=>{if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e5||a<1e-3)return v.toExponential(n-1).replace('e',' × 10^').replace(/\^\+?(-?)(\d+)/,(m,s,d)=>'^'+s+d).replace(/\^(-?\d+)/,(m,e)=>(e.startsWith('-')?'⁻':'')+e.replace('-','').split('').map(d=>SUP[d]).join(''));return (+v.toPrecision(n)).toLocaleString('en-US',{maximumSignificantDigits:n})};
+const AL={ms:['Mild steel (0.2C, 1Mn, 0.3Si)',{C:0.2,Mn:1,Si:0.3}],s304:['304 SS',{C:0.05,Mn:1.5,Si:0.5,Cr:18.5,Ni:9}],s316:['316 SS',{C:0.05,Mn:1.5,Si:0.5,Cr:17,Ni:12,Mo:2.5}],s410:['410 SS',{C:0.12,Mn:0.5,Si:0.5,Cr:12.5}],s430:['430 SS',{C:0.08,Mn:0.5,Si:0.5,Cr:17}],d2205:['2205 duplex',{C:0.03,Mn:1.5,Si:0.5,Cr:22,Ni:5.5,Mo:3}],
+ f308:['308L filler',{C:0.03,Mn:1.8,Si:0.5,Cr:20,Ni:10}],f309:['309L filler',{C:0.03,Mn:1.8,Si:0.5,Cr:24,Ni:13}],f310:['310 filler',{C:0.12,Mn:1.8,Si:0.4,Cr:26,Ni:21}],f312:['312 filler',{C:0.1,Mn:1.5,Si:0.5,Cr:29,Ni:9}],fni:['ENiCrFe-3 (Inconel 182)',{C:0.05,Mn:7,Si:0.5,Cr:15,Ni:67,Nb:1.8}]};
+const eq=c=>[(c.Cr||0)+(c.Mo||0)+1.5*(c.Si||0)+0.5*(c.Nb||0),(c.Ni||0)+30*(c.C||0)+0.5*(c.Mn||0)];
+const Cr0=n=>(n+10.5)/1.21,Cr100=n=>19+1.9*n,Mtop=c=>20-0.6*c,Mbot=c=>14-0.55*c;
+const ferr=(c,n)=>c<=Cr0(n)?0:c>=Cr100(n)?1:((c-Cr0(n))/(Cr100(n)-Cr0(n)))**0.9;
+function cls(c,n){const f=ferr(c,n);if(f>=1)return'F';const hM=n<Mtop(c);if(hM){if(n<Mbot(c))return f>0?'MF':'M';return f>0?'AMF':'AM'}return f>0?'AF':'A'}
+const CL={A:['Austenite','var(--b)'],AF:['Austenite + ferrite','var(--g)'],F:['Ferrite','var(--y)'],M:['Martensite','var(--r)'],MF:['Martensite + ferrite','var(--o)'],AM:['Austenite + martensite','var(--v)'],AMF:['A + M + F','var(--s)']};
+const opts=(el,keys,v)=>{el.innerHTML=keys.map(k=>`<option value="${k}">${AL[k][0]}</option>`).join('');el.value=v;el.onchange=u};
+const bases=['ms','s304','s316','s410','s430','d2205'],fills=['f308','f309','f310','f312','fni','s304'];opts($('b1'),bases,'ms');opts($('b2'),bases,'s304');opts($('fl'),fills,'f309');
+const Db=bind('D',u);
+const cv=document.createElement('canvas');$('sFig').append(cv);let ck='';
+const css=document.createElement('i');css.style.display='none';document.body.append(css);const rgb=v=>{css.style.color=v;return getComputedStyle(css).color.match(/[\d.]+/g).slice(0,3).map(Number)};
+const sF=fig($('sFig'),(W,H)=>{const a=axes({W,H,x:[0,40],y:[0,32],xl:'Cr equivalent = Cr + Mo + 1.5Si + 0.5Nb',yl:'Ni equivalent = Ni + 30C + 0.5Mn',id:'s1',grid:false});const{X,Y,iX,iY,m,pw,ph}=a;
+ const key=W+'x'+H+rgb('var(--panel)');if(key!==ck){ck=key;cv.width=W;cv.height=H;const ctx=cv.getContext('2d');const img=ctx.createImageData(W,H),D=img.data;const col={};for(const k in CL)col[k]=rgb(CL[k][1]);
+  for(let y=Math.ceil(m.t);y<m.t+ph;y++){const n=iY(y+.5);for(let x=Math.ceil(m.l);x<m.l+pw;x++){const c=col[cls(iX(x+.5),n)];const i=(y*W+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}}ctx.putImageData(img,0,0)}
+ let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ for(const p of [0,5,10,20,40,80,100]){const P=[];for(let n=0;n<=32;n+=0.25){const c=p===0?Cr0(n):p===100?Cr100(n):Cr0(n)+(p/100)**(1/0.9)*(Cr100(n)-Cr0(n));if(n>=Mtop(c)-0.01||p===100)P.push([c,n])}if(P.length>1){s+=`<path d="${path(P,X,Y)}" fill="none" stroke="var(--ink)" stroke-width="${p===0||p===100?1.8:1}" stroke-dasharray="${p===0||p===100?'':'4 3'}" opacity=".75"/>`;const q=P.find(q=>q[1]>=([0,10,40,100].includes(p)?27:23.5))||P[P.length-1];if(q[0]<39)s+=`<text class="m" x="${X(q[0])+3}" y="${Y(q[1])}">${p}%</text>`}}
+ const lab=[['A',8,27],['AF',30,22],['F',36,4],['M',3,7],['MF',13,2],['AM',3,16],['AMF',15,7.5]];for(const[k,c,n]of lab)s+=`<text class="f" x="${X(c)}" y="${Y(n)}" text-anchor="middle" style="paint-order:stroke;stroke:var(--panel);stroke-width:3px">${k==='AMF'?'A+M+F':k==='AF'?'A + F':k==='MF'?'M+F':k==='AM'?'A+M':k}</text>`;
+ const p1=eq(AL[$('b1').value][1]),p2=eq(AL[$('b2').value][1]),pf=eq(AL[$('fl').value][1]);const pb=[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2];const d=Db.get()/100;const pw2=[d*pb[0]+(1-d)*pf[0],d*pb[1]+(1-d)*pf[1]];
+ const cl=v=>[Math.min(v[0],39.5),Math.min(v[1],31.5)];
+ s+=`<line x1="${X(p1[0])}" y1="${Y(p1[1])}" x2="${X(p2[0])}" y2="${Y(p2[1])}" stroke="var(--ink)" stroke-width="2"/><line x1="${X(pb[0])}" y1="${Y(pb[1])}" x2="${X(cl(pf)[0])}" y2="${Y(cl(pf)[1])}" stroke="var(--hot)" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+ for(const[p,t]of [[p1,'1'],[p2,'2']])s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text class="f" x="${X(p[0])+10}" y="${Y(p[1])+5}">${t}</text>`;
+ s+=`<rect x="${X(cl(pf)[0])-7}" y="${Y(cl(pf)[1])-7}" width="14" height="14" fill="var(--panel)" stroke="var(--hot)" stroke-width="2.5"/><text class="f" x="${X(cl(pf)[0])-10}" y="${Y(cl(pf)[1])-10}" text-anchor="end">filler${pf[1]>32?' ↑':''}</text><circle cx="${X(pw2[0])}" cy="${Y(pw2[1])}" r="9" fill="var(--hot)" stroke="var(--panel)" stroke-width="2.5"/><circle cx="${X(pb[0])}" cy="${Y(pb[1])}" r="4" fill="var(--ink)"/>`;
+ sF.st={p1,p2,pf,pb,pw:pw2};return s+'</g>'},'Schaeffler diagram');
+$('sFig').insertBefore(cv,sF.sv);
+function u(){sF.redraw();const{p1,p2,pf,pw}=sF.st;const k=cls(pw[0],pw[1]),f=ferr(pw[0],pw[1]);
+ const row=(n,p)=>`<tr><td>${n}</td><td class="n">${p[0].toFixed(1)}</td><td class="n">${p[1].toFixed(1)}</td><td>${CL[cls(p[0],p[1])][0]}</td></tr>`;
+ $('sOut').innerHTML=`<div class="big"><span class="sw" style="background:${CL[k][1]};width:20px;height:20px"></span>${CL[k][0]}${f>0&&f<1?` · ~${(f*100).toFixed(0)} % ferrite`:''}</div><table><thead><tr><th></th><th class="n">Cr<sub>eq</sub></th><th class="n">Ni<sub>eq</sub></th><th>Alone</th></tr></thead><tbody>${row('Base 1',p1)}${row('Base 2',p2)}${row('Filler',pf)}${row('Weld metal',pw)}</tbody></table><div class="hl">${k==='AF'&&f>=0.03&&f<=0.12?'Good: a few % ferrite resists hot cracking without σ-phase risk.':k==='A'?'Fully austenitic: watch for hot cracking; keep S and P low or pick a higher-ferrite filler.':k.includes('M')?'Martensite in the weld: brittle and crack-prone. Lower the dilution or use a more highly alloyed filler.':f>0.3?'High ferrite: risk of σ-phase and lower toughness.':'Check service needs for this structure.'}</div>`}
+Db.set(30);u();
+
+const Q=[
+ ['On the Schaeffler diagram the x-axis is:',['Chromium equivalent','Nickel equivalent','Carbon content','Temperature'],0,'Ferrite stabilisers.'],
+ ['In the nickel equivalent, carbon is multiplied by:',['30','0.5','1.5','6'],0,'Strong austenite stabiliser.'],
+ ['Which element is counted in the chromium equivalent?',['Silicon','Manganese','Carbon','Nickel'],0,'Si × 1.5.'],
+ ['A small amount of delta ferrite (≈ 4–10 %) in austenitic weld metal:',['Reduces hot-cracking risk','Causes hot cracking','Is always martensite','Makes the weld magnetic-free'],0,'Dissolves S and P.'],
+ ['Joining carbon steel to 304 SS with 304 filler at high dilution tends to give:',['Martensite in the weld','Fully ferritic weld','Pure austenite','No change'],0,'Diluted toward carbon-steel corner.'],
+ ['The usual filler for carbon steel to austenitic stainless is:',['309','308','410','Mild steel'],0,'Over-alloyed to tolerate dilution.'],
+ ['Weld metal composition with dilution D is:',['D·base + (1 − D)·filler','(1 − D)·base + D·filler','base + filler','base × filler'],0,'Lever rule.'],
+ ['Excessive ferrite can cause:',['σ-phase embrittlement','Hot cracking','Higher Ni equivalent','Lower Cr equivalent'],0,'At 600–900 °C.'],
+ ['Plain carbon steel plots in the region of:',['Martensite','Austenite','Ferrite + austenite','Ferrite'],0,'Low Cr_eq, moderate Ni_eq.'],
+ ['Which diagram adds nitrogen to the nickel equivalent?',['DeLong (and WRC-1992)','Schaeffler','Ellingham','Pourbaix'],0,'N × 30.']];
+
+/* ---------- quiz ---------- */
+if(typeof Q!=='undefined'&&$('qs')){
+ const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length+7;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+ let done={};
+ const qRender=()=>{$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+  const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'};
+ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+ $('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+}
+/* ---------- deck navigation ---------- */
+{const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${i+1} · ${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+const mark=i=>{cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}};
+const go=(i,smooth=true)=>{i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);}
+const retheme=()=>{REDRAW.forEach(f=>f());if(typeof onTheme==='function')onTheme()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>

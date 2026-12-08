@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Age Hardening Explorer</title>
+<meta name="claude:search" content="Interactive lesson on precipitation (age) hardening of Al–4 % Cu. Move along hardness–ageing-time curves at different temperatures to see under-aged, peak-aged and over-aged states, compare particle shearing with Orowan looping, plan solution treatment from the Al–Cu solvus, and follow the GP zone, θ″, θ′, θ sequence. Includes exam traps and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA an engineering wall chart you can point at, one diagram per page
+   PICTURE the live diagram itself, drawn to scale, driven by sliders and drags
+   COLOUR plain ground, carbon ink, molten orange for what you control; blue, red, green, violet for curves
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);
+--lb:light-dark(#2F6FB0,#7FB2EA);--lr:light-dark(#C23B30,#FF8A80);--lg:light-dark(#2E8B57,#6FD39B);--lv:light-dark(#7A4FB5,#B79BEA);--ly:light-dark(#A87A00,#E8C25A);
+--b:light-dark(#B5D0EA,#2A4B69);--r:light-dark(#F0ABA2,#70312D);--y:light-dark(#EEDB86,#695A1F);--o:light-dark(#F6BE8A,#7E4721);--s:light-dark(#CFD0D6,#4C4D55);--g:light-dark(#B9E0C6,#24553A);--v:light-dark(#D6C6EE,#47386A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 17px/1.1 Archivo,sans-serif;max-width:16em}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig.short{height:clamp(260px,42vh,400px)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg text.t{font-size:15px;font-weight:600}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig svg .dash{stroke-dasharray:5 4}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 96px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:96px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+.ctl select{padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;padding:0 14px}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tr,ul.tr{padding-left:20px;margin:0}ol.tr li,ul.tr li{margin-bottom:6px}
+.eq{font-size:17px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+</style>
+<header class="bar">
+<div class="brand">Age hardening · Al–Cu</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide" id="curves" data-t="Ageing curves">
+<div class="wrap">
+<div class="head"><h2>Hardness vs ageing time, at different temperatures</h2><p>Higher ageing temperature: faster rise, earlier peak, lower peak. Drag along a curve or use the sliders.</p></div>
+<div class="two">
+<div><div class="fig" id="aFig"></div>
+<div class="ctl"><label for="aT">Ageing temperature, °C</label><input type="range" id="aT" min="100" max="250" step="5"><input type="number" id="aTn" min="100" max="250" step="5">
+<label for="aL">Ageing time, log₁₀ h</label><input type="range" id="aL" min="-2" max="5" step="0.02"><input type="number" id="aLn" min="-2" max="5" step="0.02"></div></div>
+<div class="card"><div id="aOut" aria-live="polite"></div><svg id="cart" viewBox="0 0 300 170" style="width:100%;height:auto;display:block;margin-top:8px" role="img" aria-label="Schematic precipitate in the aluminium matrix"></svg></div>
+</div>
+<p class="note" style="margin-top:14px">Model with the shape of the classic Al–4 % Cu curves: peak time scales with diffusion of Cu in Al (Q ≈ 130 kJ/mol, about 10 h at 190 °C), and peak height falls as temperature rises. Values are indicative, not data for a specific alloy.</p>
+</div>
+</section>
+
+<section class="slide" id="peak" data-t="Why a peak">
+<div class="wrap">
+<div class="head"><h2>Why there is a peak: cutting vs looping</h2><p>Small coherent particles are cut by dislocations; the stress to cut rises with size. Large particles are looped around (Orowan); that stress falls with spacing. Strength follows the easier path.</p></div>
+<div class="half">
+<div class="fig" id="pFig"></div>
+<div class="fig" id="dFig"></div>
+</div>
+<div class="two" style="margin-top:14px">
+<div class="card"><div class="ctl" style="margin-top:0"><label for="pr">Particle radius r, nm</label><input type="range" id="pr" min="0.5" max="40" step="0.1"><input type="number" id="prn" min="0.5" max="40" step="0.1"><label for="pf">Volume fraction f, %</label><input type="range" id="pf" min="0.5" max="8" step="0.1"><input type="number" id="pfn" min="0.5" max="8" step="0.1"></div>
+<p class="note" style="margin-top:10px">Scaling only: Δτ<sub>cut</sub> ∝ √(f r), Δτ<sub>Orowan</sub> ∝ Gb√f / r. At fixed f, spacing between particles L ∝ r/√f.</p></div>
+<div class="card" id="pOut" aria-live="polite"></div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="solvus" data-t="Al–Cu solvus">
+<div class="wrap">
+<div class="head"><h2>Choosing the solution-treatment window</h2><p>The alloy must be heated above the solvus to dissolve θ, but below the solidus or eutectic to avoid melting, then quenched to a supersaturated solid solution and aged.</p></div>
+<div class="two">
+<div><div class="fig" id="sFig"></div>
+<div class="ctl"><label for="sC">Alloy, wt% Cu</label><input type="range" id="sC" min="0.5" max="8" step="0.05"><input type="number" id="sCn" min="0.5" max="8" step="0.05"></div></div>
+<div class="card"><div id="sOut" aria-live="polite"></div><div class="fig short" id="hFig" style="margin-top:12px;height:200px"></div></div>
+</div>
+<p class="note" style="margin-top:14px">Al-rich corner of Al–Cu: α melts at 660 °C, eutectic 548 °C at 33.2 % Cu, maximum solubility 5.65 % Cu at 548 °C. Solvus points below 548 °C are approximate.</p>
+</div>
+</section>
+
+<section class="slide" id="seq" data-t="Sequence & traps">
+<div class="wrap">
+<div class="head"><h2>The precipitation sequence and where marks are lost</h2><p>SSSS → GP zones → θ″ → θ′ → θ (CuAl₂). Each step is less coherent, more stable and coarser.</p></div>
+<div class="two">
+<div class="card scroll"><table>
+<thead><tr><th>Stage</th><th>Form</th><th>Interface</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td>SSSS</td><td>Cu in solution after quench, plus quenched-in vacancies</td><td>—</td><td>Soft start point</td></tr>
+<tr><td>GP zones (GP I)</td><td>Cu-rich discs one or two atom layers thick on {100}</td><td>Fully coherent</td><td>Natural ageing, first rise</td></tr>
+<tr><td>θ″ (GP II)</td><td>Ordered discs a few layers thick</td><td>Coherent, large strain fields</td><td>Near peak hardness</td></tr>
+<tr><td>θ′</td><td>Plates on {100}, tetragonal</td><td>Semi-coherent: misfit dislocations at the rim</td><td>Peak to early over-ageing</td></tr>
+<tr><td>θ (CuAl₂)</td><td>Coarse equilibrium particles, often at grain boundaries</td><td>Incoherent</td><td>Over-aged, softer</td></tr>
+</tbody></table></div>
+<div class="card">
+<h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3>
+<ol class="tr">
+<li><b>Peak hardness comes from coherent/semi-coherent precipitates</b> (θ″, θ′), not from equilibrium θ.</li>
+<li><b>Higher ageing T:</b> faster, but lower peak, because the driving force for nucleation is smaller and particles are coarser.</li>
+<li><b>Requirements:</b> solubility that falls steeply with temperature, and a coherent metastable precipitate.</li>
+<li><b>Quenching</b> keeps solute and excess vacancies in solution; vacancies speed GP-zone formation at room temperature.</li>
+<li><b>Precipitate-free zones</b> form along grain boundaries, where vacancies drain away.</li>
+<li><b>Over-ageing</b> is coarsening at constant volume fraction: spacing grows, Orowan stress falls.</li>
+<li><b>Reversion:</b> a brief heat above the GP solvus dissolves GP zones and softens a naturally aged alloy.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button class="btn" id="qReset">Reset quiz</button></p>
+</div>
+</section>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDRAW=[];
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function segSet(el,k){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===String(k)))}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{const v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;if(n)n.value=dp==null?v:(+v).toFixed(dp)}
+function bind(id,cb,dp){const r=$(id),n=$(id+'n');if(n)link(r,n,cb);else r.addEventListener('input',cb);return{get:()=>+r.value,set:v=>setPair(r,n,v,dp)}}
+/* fig: svg in a .fig box, redraw on resize; draw(svg,W,H) returns markup */
+function fig(el,draw,label){const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');if(label)sv.setAttribute('aria-label',label);el.append(sv);
+ const api={sv,W:0,H:0,redraw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;api.W=W;api.H=H;sv.innerHTML=draw(W,H)}};
+ const ro=new ResizeObserver(()=>api.redraw());ro.observe(el);REDRAW.push(api.redraw);return api}
+/* axes helper: returns {X,Y,iX,iY,grid} for linear or log scales */
+function niceTicks(a,b,n){const span=b-a,raw=span/Math.max(2,n);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999);const r=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9*s;t+=s)r.push(+t.toFixed(10));return r}
+function axes(o){const{W,H}=o;const m=Object.assign({l:58,r:20,t:16,b:46},o.m||{});const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=!!o.xlog,ly=!!o.ylog;const fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;
+ const x0=fx(o.x[0]),x1=fx(o.x[1]),y0=fy(o.y[0]),y1=fy(o.y[1]);
+ const X=v=>m.l+(fx(v)-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-fy(v))/(y1-y0)*ph;
+ const iX=px=>{const u=x0+(px-m.l)/pw*(x1-x0);return lx?10**u:u},iY=py=>{const u=y1-(py-m.t)/ph*(y1-y0);return ly?10**u:u};
+ let s='';const xt=o.xt||(lx?decades(o.x):niceTicks(o.x[0],o.x[1],pw/90)),yt=o.yt||(ly?decades(o.y):niceTicks(o.y[0],o.y[1],ph/60));
+ const xf=o.xf||(v=>lx?sup10(v):+v.toFixed(6)),yf=o.yf||(v=>ly?sup10(v):+v.toFixed(6));
+ if(o.grid!==false){for(const t of xt)s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ph}" opacity=".6"/>`;for(const t of yt)s+=`<line class="grid" x1="${m.l}" x2="${m.l+pw}" y1="${Y(t)}" y2="${Y(t)}" opacity=".6"/>`}
+ const skip=W<520?2:1;xt.forEach((t,i)=>{if(i%skip===0)s+=`<text class="m" x="${X(t)}" y="${m.t+ph+17}" text-anchor="middle">${xf(t)}</text>`});
+ for(const t of yt)s+=`<text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+ if(o.xl)s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+ if(o.yl)s+=`<text class="m" transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ const clip=`<clipPath id="${o.id||'cp'}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>`;
+ return{X,Y,iX,iY,m,pw,ph,s,clip,cid:o.id||'cp'}}
+function decades([a,b]){const r=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)r.push(10**e);return r}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup10(v){const e=Math.round(Math.log10(v));if(e===0)return '1';if(e===1)return '10';return '10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[d]).join('')}
+const path=(pts,X,Y)=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function drag(sv,cb){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();cb(e.clientX-r.left,e.clientY-r.top)};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+const f2=(v,d=2)=>(+v).toFixed(d);
+const sig=(v,n=3)=>{if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e5||a<1e-3)return v.toExponential(n-1).replace('e',' × 10^').replace(/\^\+?(-?)(\d+)/,(m,s,d)=>'^'+s+d).replace(/\^(-?\d+)/,(m,e)=>(e.startsWith('-')?'⁻':'')+e.replace('-','').split('').map(d=>SUP[d]).join(''));return (+v.toPrecision(n)).toLocaleString('en-US',{maximumSignificantDigits:n})};
+const H0=62,QA=130000,R=8.314,TP=463,tp0=10;
+const tp=T=>tp0*Math.exp(QA/R*(1/(T+273)-1/TP));
+const dHp=T=>85-0.25*(T-100);
+function HV(T,t){const x=Math.log10(t/tp(T));const g=x<0?Math.exp(-x*x/(2*0.55**2)):Math.exp(-x*x/(2*1.1**2));return H0+dHp(T)*g}
+function stage(u){const x=Math.log10(u);if(x<-1.3)return['Under-aged','GP zones','fully coherent Cu-rich discs','gp'];if(x<-0.35)return['Under-aged','GP zones + θ″','coherent, strain fields grow','tpp'];if(x<0.3)return['Peak-aged','θ″ + θ′','coherent / semi-coherent','tp'];if(x<1.2)return['Over-aged','θ′ coarsening','semi-coherent plates','tp2'];return['Heavily over-aged','θ (CuAl₂)','incoherent, coarse','t']}
+const aT=bind('aT',u1),aL=bind('aL',u1,2);
+const aF=fig($('aFig'),(W,H)=>{const a=axes({W,H,x:[0.01,1e5],y:[40,160],xlog:1,xl:'Ageing time, h (log)',yl:'Hardness, HV',id:'a1',m:{r:24}});const{X,Y,m}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ const Ts=[130,150,190,230],cols=['var(--lb)','var(--lg)','var(--lv)','var(--lr)'];Ts.forEach((T,i)=>{const pts=[];for(let l=-2;l<=5;l+=0.02)pts.push([10**l,HV(T,10**l)]);s+=`<path d="${path(pts,X,Y)}" fill="none" stroke="${cols[i]}" stroke-width="2" opacity=".55"/><text class="f" x="${X(tp(T))}" y="${Y(HV(T,tp(T)))-8}" text-anchor="middle" style="fill:${cols[i]}">${T} °C</text>`});
+ const T=aT.get(),t=10**aL.get();const pts=[];for(let l=-2;l<=5;l+=0.02)pts.push([10**l,HV(T,10**l)]);s+=`<path d="${path(pts,X,Y)}" fill="none" stroke="var(--hot)" stroke-width="3.5"/>`;
+ const p=tp(T);s+=`<line x1="${X(p)}" x2="${X(p)}" y1="${m.t}" y2="${Y(HV(T,p))}" stroke="var(--hot)" stroke-dasharray="3 4"/>`;
+ s+=`<text class="m" x="${X(p*0.06)}" y="${Y(50)}" text-anchor="middle">under-aged</text><text class="m" x="${X(p)}" y="${Y(50)}" text-anchor="middle">peak</text><text class="m" x="${X(p*40)}" y="${Y(50)}" text-anchor="middle">over-aged</text>`;
+ s+=`<line x1="${X(0.01)}" x2="${X(1e5)}" y1="${Y(H0)}" y2="${Y(H0)}" stroke="var(--mute)" stroke-dasharray="2 4"/><text class="m" x="${X(0.012)}" y="${Y(H0)+16}">as-quenched SSSS</text>`;
+ s+=`<circle cx="${X(t)}" cy="${Y(HV(T,t))}" r="7" fill="var(--hot)" stroke="var(--panel)" stroke-width="2.5"/>`;aF.a=a;return s+'</g>'},'Hardness against ageing time');
+drag(aF.sv,(px)=>{if(!aF.a)return;aL.set(+Math.log10(clamp(aF.a.iX(px),0.01,1e5)).toFixed(2));u1()});
+function cartoon(k){const n=11,sz=300/n;let s='';for(let i=0;i<=n;i++){s+=`<line x1="${i*sz}" y1="0" x2="${i*sz}" y2="170" stroke="var(--rule)"/>`}for(let j=0;j<=7;j++)s+=`<line x1="0" y1="${j*24+1}" x2="300" y2="${j*24+1}" stroke="var(--rule)"/>`;
+ const cx=150,cy=85;
+ if(k==='gp')s+=`<rect x="${cx-40}" y="${cy-2}" width="80" height="4" fill="var(--hot)"/>`+[...Array(7)].map((_,i)=>`<circle cx="${cx-36+i*12}" cy="${cy}" r="3.5" fill="var(--hot)"/>`).join('');
+ else if(k==='tpp')s+=[0,1,2].map(i=>`<rect x="${cx-55}" y="${cy-10+i*8}" width="110" height="4" fill="var(--hot)"/>`).join('')+`<path d="M${cx-70},${cy-22} Q${cx},${cy-34} ${cx+70},${cy-22} M${cx-70},${cy+26} Q${cx},${cy+38} ${cx+70},${cy+26}" fill="none" stroke="var(--lb)" stroke-dasharray="3 3"/>`;
+ else if(k==='tp'||k==='tp2'){const w=k==='tp'?150:220;s+=`<rect x="${cx-w/2}" y="${cy-9}" width="${w}" height="18" fill="var(--hot)" opacity=".85"/>`+[-1,1].map(d=>`<text x="${cx+d*(w/2+8)}" y="${cy+5}" text-anchor="middle" font-size="16" fill="var(--ink)">⊥</text>`).join('')}
+ else s+=`<ellipse cx="${cx}" cy="${cy}" rx="70" ry="48" fill="var(--panel)" stroke="var(--hot)" stroke-width="3"/>`+[...Array(9)].map((_,i)=>`<line x1="${cx-70+i*17}" y1="${cy-48}" x2="${cx-110+i*17}" y2="${cy+48}" stroke="var(--hot)" opacity=".7" clip-path="url(#el)"/>`).join('')+`<clipPath id="el"><ellipse cx="${cx}" cy="${cy}" rx="68" ry="46"/></clipPath>`;
+ return s}
+function u1(){aF.redraw();const T=aT.get(),t=10**aL.get(),u=t/tp(T),st=stage(u);const hv=HV(T,t);
+ $('aOut').innerHTML=`<div class="sub">${T} °C for ${sig(t,2)} h</div><div class="big">${st[0]} · ${hv.toFixed(0)} HV</div><table><tbody><tr><td>Main precipitates</td><td class="n">${st[1]}</td></tr><tr><td>Interface</td><td class="n">${st[2]}</td></tr><tr><td>Time to peak at ${T} °C</td><td class="n">${sig(tp(T),2)} h</td></tr><tr><td>Peak hardness at ${T} °C</td><td class="n">${(H0+dHp(T)).toFixed(0)} HV</td></tr></tbody></table><p class="note" style="margin-top:8px">Matrix planes are grey; the precipitate is orange. ⊥ marks misfit dislocations at a semi-coherent rim.</p>`;
+ $('cart').innerHTML=cartoon(st[3])}
+aT.set(190);aL.set(1);u1();
+
+/* ---------- slide 2 ---------- */
+const pr=bind('pr',u2,1),pf=bind('pf',u2,1);
+const cut=(r,f)=>Math.sqrt(f*r),oro=(r,f)=>11.2*Math.sqrt(f)/r;const rc=(f)=>{let lo=0.1,hi=100;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(cut(m,f)<oro(m,f))lo=m;else hi=m}return(lo+hi)/2};
+const pF=fig($('pFig'),(W,H)=>{const f=pf.get()/100,r0=pr.get();const a=axes({W,H,x:[0.5,40],y:[0,1.6],xl:'Particle radius r, nm',yl:'Strength increase (relative)',id:'p1',yf:()=>''});const{X,Y,m}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ const sc=1/cut(rc(0.08),0.08);const P1=[],P2=[],P3=[];for(let r=0.5;r<=40;r+=0.1){P1.push([r,cut(r,f)*sc]);P2.push([r,oro(r,f)*sc]);P3.push([r,Math.min(cut(r,f),oro(r,f))*sc])}
+ s+=`<path d="${path(P1,X,Y)}" fill="none" stroke="var(--lb)" stroke-width="2" stroke-dasharray="6 4"/><path d="${path(P2,X,Y)}" fill="none" stroke="var(--lr)" stroke-width="2" stroke-dasharray="6 4"/><path d="${path(P3,X,Y)}" fill="none" stroke="var(--hot)" stroke-width="4"/>`;
+ const c=rc(f);s+=`<line x1="${X(c)}" x2="${X(c)}" y1="${m.t}" y2="${Y(cut(c,f)*sc)}" stroke="var(--ink)" stroke-dasharray="3 4"/><text class="f" x="${X(c)+6}" y="${m.t+16}">peak, r ≈ ${c.toFixed(1)} nm</text>`;
+ s+=`<text class="f" x="${X(2)}" y="${Y(cut(2,f)*sc)-10}" style="fill:var(--lb)">cutting ∝ √(fr)</text><text class="f" x="${X(22)}" y="${Y(oro(22,f)*sc)-10}" style="fill:var(--lr)">Orowan ∝ √f / r</text>`;
+ s+=`<circle cx="${X(r0)}" cy="${Y(Math.min(cut(r0,f),oro(r0,f))*sc)}" r="7" fill="var(--hot)" stroke="var(--panel)" stroke-width="2.5"/>`;pF.a=a;return s+'</g>'},'Cutting and looping stress against particle radius');
+drag(pF.sv,(px)=>{if(!pF.a)return;pr.set(+clamp(pF.a.iX(px),0.5,40).toFixed(1));u2()});
+const dF=fig($('dFig'),(W,H)=>{const f=pf.get()/100,r=pr.get(),c=rc(f);const shear=r<c;const Lsp=r/Math.sqrt(f)*0.9;const scale=Math.min(W,H)/Math.max(140,Lsp*2.6);const rp=Math.max(3,r*scale),Lp=Lsp*scale;const n=Math.max(2,Math.floor((W-40)/Lp)+1);let s=`<rect width="${W}" height="${H}" fill="var(--panel)"/>`;
+ const y0=H*0.55,x0=(W-(n-1)*Lp)/2;const bows=[];for(let i=0;i<n;i++){const x=x0+i*Lp;s+=`<circle cx="${x}" cy="${y0}" r="${rp}" fill="var(--o)" stroke="var(--ink)" stroke-width="1"/>`;if(shear)s+=`<line x1="${x-rp}" y1="${y0+2}" x2="${x+rp}" y2="${y0-2}" stroke="var(--ink)" stroke-width="2"/>`;else s+=`<circle cx="${x}" cy="${y0}" r="${rp+5}" fill="none" stroke="var(--lr)" stroke-width="2"/>`}
+ let d=`M0,${shear?y0-rp*0.2:y0-rp-6}`;for(let i=0;i<n;i++){const x=x0+i*Lp;if(i>0){const xm=x-Lp/2;const bow=shear?Math.min(Lp*0.12,20):Lp*0.45;d+=`Q${xm},${(shear?y0:y0-rp-6)-bow} ${x-(shear?0:rp+6)},${shear?y0-rp*0.2:y0-rp-6}`;if(!shear)d+=`M${x+rp+6},${y0-rp-6}`}else d+=`L${x-(shear?0:rp+6)},${shear?y0-rp*0.2:y0-rp-6}`+(shear?'':`M${x+rp+6},${y0-rp-6}`)}d+=`L${W},${shear?y0-rp*0.2:y0-rp-6}`;
+ s+=`<path d="${d}" fill="none" stroke="var(--lb)" stroke-width="3"/><text class="t" x="14" y="24">${shear?'Particles are cut: dislocation shears them':'Orowan looping: dislocation bows and leaves loops'}</text><text class="m" x="14" y="${H-14}">arrow of motion ↑ · spacing ${Lsp.toFixed(0)} nm (scaled)</text>`;return s},'Dislocation interacting with particles');
+function u2(){pF.redraw();dF.redraw();const f=pf.get()/100,r=pr.get(),c=rc(f);$('pOut').innerHTML=`<div class="sub">r = ${r} nm, f = ${(f*100).toFixed(1)} %</div><div class="big">${r<c*0.85?'Under-aged: cutting':r>c*1.15?'Over-aged: looping':'Near peak'}</div><p>${r<c?'Particles are small and coherent. Dislocations cut through them, paying for new interface, anti-phase boundary and coherency strain. Larger particles resist cutting more.':'Particles are too strong or too large to cut. Dislocations bow between them and leave Orowan loops. As particles coarsen at fixed f, their spacing grows and the bowing stress falls.'}</p><div class="hl">Peak strength sits where the two mechanisms cross, r ≈ ${c.toFixed(1)} nm here. More volume fraction raises both curves but not where they cross.</div>`}
+pr.set(3);pf.set(4);u2();
+
+/* ---------- slide 3 ---------- */
+const SV=[[548,5.65],[500,4.05],[450,2.6],[400,1.6],[350,0.9],[300,0.45],[250,0.2],[200,0.1],[100,0.02]];
+const cSolv=T=>{if(T>=548)return 5.65;for(let i=1;i<SV.length;i++)if(T>=SV[i][0]){const[a,ca]=SV[i-1],[b,cb]=SV[i];return cb+(ca-cb)*(T-b)/(a-b)}return 0.02};
+const tSolv=C=>{let lo=100,hi=548;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(cSolv(m)<C)lo=m;else hi=m}return(lo+hi)/2};
+const tSol=C=>C<=5.65?660-112*C/5.65:548,tLiq=C=>660-112*C/33.2;
+const sC=bind('sC',u3,2);
+const sF=fig($('sFig'),(W,H)=>{const C=sC.get();const a=axes({W,H,x:[0,10],y:[100,700],xl:'Copper, wt%',yl:'Temperature, °C',id:'s1'});const{X,Y,m,pw,ph}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ const solv=[];for(let T=100;T<=548;T+=4)solv.push([cSolv(T),T]);
+ s+=`<path d="M${X(0)},${Y(100)} ${path(solv,X,Y).replace('M','L')} L${X(5.65)},${Y(548)} L${X(0)},${Y(660)} Z" fill="var(--b)"/><path d="${path(solv,X,Y)} L${X(10)},${Y(548)} L${X(10)},${Y(100)} Z" fill="color-mix(in srgb,var(--b) 50%,var(--s))" opacity=".7"/><path d="M${X(0)},${Y(660)} L${X(10)},${Y(tLiq(10))} L${X(10)},${Y(548)} L${X(5.65)},${Y(548)} Z" fill="color-mix(in srgb,var(--b) 45%,var(--o))" opacity=".8"/><path d="M${X(0)},${Y(660)} L${X(10)},${Y(tLiq(10))} L${X(10)},${Y(700)} L${X(0)},${Y(700)} Z" fill="var(--o)"/>`;
+ s+=`<path class="ln" d="${path(solv,X,Y)}"/><path class="ln" d="M${X(0)},${Y(660)}L${X(5.65)},${Y(548)}L${X(10)},${Y(548)}M${X(0)},${Y(660)}L${X(10)},${Y(tLiq(10))}"/>`;
+ s+=`<text class="f" x="${X(1.2)}" y="${Y(470)}">α</text><text class="f" x="${X(7)}" y="${Y(300)}">α + θ</text><text class="f" x="${X(8)}" y="${Y(600)}">α + L</text><text class="f" x="${X(4)}" y="${Y(670)}">L</text>`;
+ const ts=tSolv(C),tm=tSol(C);if(ts<tm)s+=`<rect x="${X(C)-7}" y="${Y(tm)}" width="14" height="${Y(ts)-Y(tm)}" fill="var(--hot)" opacity=".85"/>`;
+ s+=`<line x1="${X(C)}" x2="${X(C)}" y1="${m.t}" y2="${m.t+ph}" stroke="var(--hot)" stroke-dasharray="4 4"/><text class="h" x="${X(C)+10}" y="${Y((ts+Math.min(tm,548))/2)}">${ts<tm?'solution-treat here':''}</text>`;
+ s+=`<text class="m" x="${X(5.65)+4}" y="${Y(548)-6}">5.65 % at 548 °C</text>`;return s+'</g>'},'Aluminium-rich corner of the Al–Cu phase diagram');
+const hF=fig($('hFig'),(W,H)=>{const C=sC.get();const ts=tSolv(C),tm=tSol(C),Tsol=Math.min(tm-10,Math.max(ts+15,(ts+tm)/2));const a=axes({W,H,x:[0,10],y:[0,600],xf:()=>'',xl:'time (schematic)',yl:'T, °C',id:'h1',m:{l:48,b:30,t:10,r:10}});const{X,Y}=a;const ag=aT.get();
+ const pts=[[0,25],[1,Tsol],[3.2,Tsol],[3.4,25],[4.5,25],[5.2,ag],[9,ag],[9.6,25]];let s=a.s+`<path d="${path(pts,X,Y)}" fill="none" stroke="var(--hot)" stroke-width="3"/><text class="f" x="${X(2.1)}" y="${Y(Tsol)-8}" text-anchor="middle">solution ${Tsol.toFixed(0)} °C</text><text class="f" x="${X(3.3)}" y="${Y(120)}">quench</text><text class="f" x="${X(7.1)}" y="${Y(ag)-8}" text-anchor="middle">age ${ag} °C</text>`;return s},'Heat-treatment schedule');
+function u3(){sF.redraw();hF.redraw();const C=sC.get();const ts=tSolv(C),tm=tSol(C);const th=(C-0.02)/(54.1-0.02);
+ $('sOut').innerHTML=`<div class="sub">Al–${C.toFixed(2)} % Cu</div>${ts<tm?`<div class="big">${ts.toFixed(0)}–${tm.toFixed(0)} °C</div><p>Above the solvus (${ts.toFixed(0)} °C) all θ dissolves; below the solidus (${tm.toFixed(0)} °C) nothing melts. Real practice stays well inside this band.</p>`:`<div class="big" style="color:var(--bad)">No single-phase window</div><p>Above 5.65 % Cu some θ never dissolves before melting starts at 548 °C. Undissolved θ adds no age hardening.</p>`}<table><tbody><tr><td>Equilibrium θ at room temperature</td><td class="n">≈${(th*100).toFixed(1)} %</td></tr><tr><td>θ composition (CuAl₂)</td><td class="n">≈54 % Cu</td></tr></tbody></table><p class="note" style="margin-top:8px">The schedule below uses the ageing temperature from the first slide.</p>`}
+sC.set(4);u3();
+
+const Q=[
+ ['Peak hardness in Al–4 % Cu is associated mainly with:',['θ″ and θ′','Equilibrium θ (CuAl₂)','The supersaturated solid solution','Grain-boundary θ'],0,'Coherent and semi-coherent precipitates give the largest resistance to dislocations.'],
+ ['Raising the ageing temperature typically:',['Shortens time to peak and lowers peak hardness','Lengthens time to peak and raises peak','Has no effect on the peak','Prevents over-ageing'],0,'Diffusion is faster, but the driving force for fine nucleation is smaller.'],
+ ['Over-aging softens the alloy because:',['Particles coarsen, their spacing grows and Orowan stress falls','Precipitates dissolve completely','Dislocations cut larger particles more easily','Vacancies are annealed out'],0,'At constant volume fraction, larger particles are farther apart.'],
+ ['The correct sequence in Al–Cu is:',['SSSS → GP → θ″ → θ′ → θ','SSSS → θ → θ′ → θ″ → GP','GP → θ → θ′ → θ″','SSSS → θ′ → GP → θ'],0,'Each step is less coherent and more stable.'],
+ ['A necessary condition for precipitation hardening is:',['Solubility that decreases markedly with falling temperature','A eutectoid reaction','An allotropic change','Complete solid solubility at all T'],0,'That is what lets you make, then decompose, a supersaturated solid solution.'],
+ ['Al–4 % Cu must be solution-treated:',['Above the solvus but below the solidus','Above the eutectic temperature','Below the solvus','At room temperature'],0,'Dissolve θ without melting.'],
+ ['Strength peaks where:',['The stresses for cutting and looping are equal','Particles are smallest','All particles are incoherent','Volume fraction is zero'],0,'Dislocations take the easier path; the maximum of the minimum is at the crossover.'],
+ ['Natural ageing of Al–Cu at room temperature is mainly due to:',['GP zones, helped by quenched-in vacancies','θ precipitation','Recrystallisation','Martensite formation'],0,'Excess vacancies speed Cu clustering.'],
+ ['Precipitate-free zones next to grain boundaries form because:',['Vacancies and solute are drained by the boundary','Boundaries melt','θ cannot nucleate on boundaries','Dislocations pile up there'],0,'Too few vacancies or too little solute to nucleate precipitates there.'],
+ ['θ′ is described as semi-coherent because:',['Misfit dislocations accommodate mismatch at part of its interface','It has the same lattice as Al','It is liquid','It has no interface'],0,'Its broad faces are coherent, its edges are not.']];
+
+/* ---------- quiz ---------- */
+if(typeof Q!=='undefined'&&$('qs')){
+ const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length+7;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+ let done={};
+ const qRender=()=>{$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+  const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'};
+ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+ $('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+}
+/* ---------- deck navigation ---------- */
+{const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${i+1} · ${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+const mark=i=>{cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}};
+const go=(i,smooth=true)=>{i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);}
+const retheme=()=>{REDRAW.forEach(f=>f());if(typeof onTheme==='function')onTheme()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>

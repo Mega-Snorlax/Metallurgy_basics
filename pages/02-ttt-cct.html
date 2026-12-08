@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TTT & CCT Explorer</title>
+<meta name="claude:search" content="Interactive lesson on time–temperature–transformation (TTT) and continuous-cooling-transformation (CCT) diagrams for eutectoid (0.77 % C) steel. Design an isothermal heat-treatment path and read the resulting pearlite, bainite, martensite and retained austenite, see why the curves are C-shaped, and find the critical cooling rate. Includes exam traps and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA an engineering wall chart you can point at, one diagram per page
+   PICTURE the live diagram itself, drawn to scale, driven by sliders and drags
+   COLOUR plain ground, carbon ink, molten orange for what you control; blue, red, green, violet for curves
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);
+--lb:light-dark(#2F6FB0,#7FB2EA);--lr:light-dark(#C23B30,#FF8A80);--lg:light-dark(#2E8B57,#6FD39B);--lv:light-dark(#7A4FB5,#B79BEA);--ly:light-dark(#A87A00,#E8C25A);
+--b:light-dark(#B5D0EA,#2A4B69);--r:light-dark(#F0ABA2,#70312D);--y:light-dark(#EEDB86,#695A1F);--o:light-dark(#F6BE8A,#7E4721);--s:light-dark(#CFD0D6,#4C4D55);--g:light-dark(#B9E0C6,#24553A);--v:light-dark(#D6C6EE,#47386A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 17px/1.1 Archivo,sans-serif;max-width:16em}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig.short{height:clamp(260px,42vh,400px)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg text.t{font-size:15px;font-weight:600}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig svg .dash{stroke-dasharray:5 4}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 96px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:96px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+.ctl select{padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;padding:0 14px}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tr,ul.tr{padding-left:20px;margin:0}ol.tr li,ul.tr li{margin-bottom:6px}
+.eq{font-size:17px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+</style>
+<header class="bar">
+<div class="brand">TTT & CCT · eutectoid steel</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide" id="ttt" data-t="TTT path">
+<div class="wrap">
+<div class="head"><h2>TTT diagram: design a heat-treatment path</h2><p>Quench from austenite, hold, optionally quench and hold again, then quench to room temperature. The panel works out what forms.</p></div>
+<div class="seg" id="pre"></div>
+<div class="two">
+<div>
+<div class="fig" id="tFig"></div>
+<div class="ctl">
+<label for="T1">Hold 1, °C</label><input type="range" id="T1" min="220" max="720" step="5"><input type="number" id="T1n" min="220" max="720" step="5">
+<label for="L1">Hold 1, log₁₀ s</label><input type="range" id="L1" min="-1" max="5" step="0.05"><input type="number" id="L1n" min="-1" max="5" step="0.05">
+<label for="on2">Second hold</label><select id="on2"><option value="0">No: quench to room temperature</option><option value="1">Yes</option></select><span></span>
+<label for="T2">Hold 2, °C</label><input type="range" id="T2" min="220" max="720" step="5"><input type="number" id="T2n" min="220" max="720" step="5">
+<label for="L2">Hold 2, log₁₀ s</label><input type="range" id="L2" min="-1" max="5" step="0.05"><input type="number" id="L2n" min="-1" max="5" step="0.05">
+</div>
+</div>
+<div class="card" id="tOut" aria-live="polite"></div>
+</div>
+<p class="note" style="margin-top:14px">Curves are a calibrated model of a plain 0.77 % C steel with the shape of the usual textbook chart, not measured data. Read times to within a factor of about 2. Start = 1 %, finish = 99 % transformed; between them the reaction follows Avrami kinetics. In a second hold, the remaining austenite is assumed to start transforming afresh.</p>
+</div>
+</section>
+
+<section class="slide" id="cshape" data-t="Why a C">
+<div class="wrap">
+<div class="head"><h2>Why the curve is C-shaped</h2><p>Transformation needs a driving force (undercooling below A₁) and atom mobility (diffusion). One rises as temperature falls, the other collapses. Their product peaks at the nose.</p></div>
+<div class="half">
+<div class="fig" id="cFig1"></div>
+<div class="fig" id="cFig2"></div>
+</div>
+<div class="two" style="margin-top:14px">
+<div class="card">
+<div class="ctl" style="margin-top:0">
+<label for="Q">Activation energy Q, kJ/mol</label><input type="range" id="Q" min="80" max="250" step="1"><input type="number" id="Qn" min="80" max="250" step="1">
+<label for="B">Nucleation barrier, log₁₀ B</label><input type="range" id="B" min="6.5" max="9" step="0.01"><input type="number" id="Bn" min="6.5" max="9" step="0.01">
+</div>
+<p class="note" style="margin-top:10px">Model: rate ∝ exp(−B / (T·ΔT²)) × exp(−Q / RT), with ΔT = 727 °C − T and T in kelvin. The first term is classical nucleation (barrier ∝ 1/ΔT²); the second is diffusion. Time to start ∝ 1/rate.</p>
+</div>
+<div class="card" id="cOut" aria-live="polite"></div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="cct" data-t="CCT & critical rate">
+<div class="wrap">
+<div class="head"><h2>CCT diagram and the critical cooling rate</h2><p>Real parts cool continuously. The CCT curves sit lower and to the right of the TTT curves, and for plain eutectoid steel no bainite forms. Drag the cooling rate.</p></div>
+<div class="two">
+<div>
+<div class="fig" id="kFig"></div>
+<div class="ctl">
+<label for="R">Cooling rate, log₁₀ °C/s</label><input type="range" id="R" min="-0.3" max="3" step="0.01"><span class="k" id="Rv" style="font-size:18px;font-weight:600"></span>
+</div>
+</div>
+<div class="card" id="kOut" aria-live="polite"></div>
+</div>
+<p class="note" style="margin-top:14px">Cooling starts at 800 °C. Progress is added step by step with the additivity (Scheil) rule on the same model. Transformation is stopped below 500 °C, matching the “reaction ends” line on textbook CCT charts for plain eutectoid steel.</p>
+</div>
+</section>
+
+<section class="slide" id="learn" data-t="Products & traps">
+<div class="wrap">
+<div class="head"><h2>What forms where, and where marks are lost</h2><p>Lower transformation temperature means finer structure and higher hardness, until diffusion stops and martensite takes over.</p></div>
+<div class="two">
+<div class="card scroll">
+<table>
+<thead><tr><th>Product</th><th>Forms at</th><th>Structure</th><th>Hardness</th></tr></thead>
+<tbody>
+<tr><td><span class="sw" style="background:var(--o)"></span>Coarse pearlite</td><td class="k">≈650–727 °C</td><td>Thick α + Fe₃C lamellae</td><td>Lowest</td></tr>
+<tr><td><span class="sw" style="background:var(--y)"></span>Fine pearlite</td><td class="k">≈540–650 °C</td><td>Thin lamellae; spacing ∝ 1/ΔT</td><td>Higher</td></tr>
+<tr><td><span class="sw" style="background:var(--g)"></span>Upper bainite</td><td class="k">≈350–540 °C</td><td>Feathery ferrite laths, Fe₃C between laths</td><td>Higher still</td></tr>
+<tr><td><span class="sw" style="background:var(--b)"></span>Lower bainite</td><td class="k">≈Ms–350 °C</td><td>Acicular plates, fine carbides inside plates</td><td>High, tougher than martensite</td></tr>
+<tr><td><span class="sw" style="background:var(--v)"></span>Martensite</td><td class="k">below Ms (≈215 °C)</td><td>BCT, carbon trapped; diffusionless, athermal</td><td>Highest, brittle until tempered</td></tr>
+<tr><td><span class="sw" style="background:var(--r)"></span>Retained austenite</td><td class="k">untransformed at 25 °C</td><td>FCC left between plates</td><td>Soft; can transform later</td></tr>
+</tbody></table>
+</div>
+<div class="card">
+<h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3>
+<ol class="tr">
+<li><b>TTT is for isothermal holds; CCT is for continuous cooling.</b> Don’t read a continuous cooling curve off a TTT chart.</li>
+<li><b>Martensite is athermal.</b> Its amount depends on how far below Ms you cool, not on time. Lines are drawn horizontal.</li>
+<li><b>Critical cooling rate</b> is the slowest cooling that just misses the nose of the CCT start curve: about 140 °C/s for plain eutectoid steel (Callister); about 35 °C/s or slower gives all pearlite.</li>
+<li><b>Alloying (Mn, Cr, Mo, Ni) shifts curves right</b>, lowering the critical rate and raising hardenability. Cobalt is the usual exception.</li>
+<li><b>Hypo- and hypereutectoid steels</b> have an extra proeutectoid line above the nose, and Ms falls as carbon rises.</li>
+<li><b>No bainite on continuous cooling</b> for plain eutectoid steel: austempering needs an isothermal hold.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button class="btn" id="qReset">Reset quiz</button></p>
+</div>
+</section>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDRAW=[];
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function segSet(el,k){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===String(k)))}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{const v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;if(n)n.value=dp==null?v:(+v).toFixed(dp)}
+function bind(id,cb,dp){const r=$(id),n=$(id+'n');if(n)link(r,n,cb);else r.addEventListener('input',cb);return{get:()=>+r.value,set:v=>setPair(r,n,v,dp)}}
+/* fig: svg in a .fig box, redraw on resize; draw(svg,W,H) returns markup */
+function fig(el,draw,label){const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');if(label)sv.setAttribute('aria-label',label);el.append(sv);
+ const api={sv,W:0,H:0,redraw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;api.W=W;api.H=H;sv.innerHTML=draw(W,H)}};
+ const ro=new ResizeObserver(()=>api.redraw());ro.observe(el);REDRAW.push(api.redraw);return api}
+/* axes helper: returns {X,Y,iX,iY,grid} for linear or log scales */
+function niceTicks(a,b,n){const span=b-a,raw=span/Math.max(2,n);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999);const r=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9*s;t+=s)r.push(+t.toFixed(10));return r}
+function axes(o){const{W,H}=o;const m=Object.assign({l:58,r:20,t:16,b:46},o.m||{});const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=!!o.xlog,ly=!!o.ylog;const fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;
+ const x0=fx(o.x[0]),x1=fx(o.x[1]),y0=fy(o.y[0]),y1=fy(o.y[1]);
+ const X=v=>m.l+(fx(v)-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-fy(v))/(y1-y0)*ph;
+ const iX=px=>{const u=x0+(px-m.l)/pw*(x1-x0);return lx?10**u:u},iY=py=>{const u=y1-(py-m.t)/ph*(y1-y0);return ly?10**u:u};
+ let s='';const xt=o.xt||(lx?decades(o.x):niceTicks(o.x[0],o.x[1],pw/90)),yt=o.yt||(ly?decades(o.y):niceTicks(o.y[0],o.y[1],ph/60));
+ const xf=o.xf||(v=>lx?sup10(v):+v.toFixed(6)),yf=o.yf||(v=>ly?sup10(v):+v.toFixed(6));
+ if(o.grid!==false){for(const t of xt)s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ph}" opacity=".6"/>`;for(const t of yt)s+=`<line class="grid" x1="${m.l}" x2="${m.l+pw}" y1="${Y(t)}" y2="${Y(t)}" opacity=".6"/>`}
+ const skip=W<520?2:1;xt.forEach((t,i)=>{if(i%skip===0)s+=`<text class="m" x="${X(t)}" y="${m.t+ph+17}" text-anchor="middle">${xf(t)}</text>`});
+ for(const t of yt)s+=`<text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+ if(o.xl)s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+ if(o.yl)s+=`<text class="m" transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ const clip=`<clipPath id="${o.id||'cp'}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>`;
+ return{X,Y,iX,iY,m,pw,ph,s,clip,cid:o.id||'cp'}}
+function decades([a,b]){const r=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)r.push(10**e);return r}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup10(v){const e=Math.round(Math.log10(v));if(e===0)return '1';if(e===1)return '10';return '10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[d]).join('')}
+const path=(pts,X,Y)=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function drag(sv,cb){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();cb(e.clientX-r.left,e.clientY-r.top)};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+const f2=(v,d=2)=>(+v).toFixed(d);
+const sig=(v,n=3)=>{if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e5||a<1e-3)return v.toExponential(n-1).replace('e',' × 10^').replace(/\^\+?(-?)(\d+)/,(m,s,d)=>'^'+s+d).replace(/\^(-?\d+)/,(m,e)=>(e.startsWith('-')?'⁻':'')+e.replace('-','').split('').map(d=>SUP[d]).join(''));return (+v.toPrecision(n)).toLocaleString('en-US',{maximumSignificantDigits:n})};
+const MS=215,KM=0.011;
+const S=[[726,1e5],[720,300],[700,15],[680,4],[650,2],[620,1.3],[580,1.0],[550,1.0],[520,1.2],[500,1.3],[450,4],[400,12],[350,40],[300,150],[250,700],[215,2500]];
+const F=[[726,1e6],[720,8000],[700,250],[680,60],[650,10],[620,5],[580,4],[550,4],[520,6],[500,12],[450,50],[400,180],[350,700],[300,3000],[250,15000],[215,6e4]];
+const interp=(A,T)=>{if(T>=A[0][0])return Infinity;for(let i=1;i<A.length;i++)if(T>=A[i][0]){const[a,ta]=A[i-1],[b,tb]=A[i];const u=(T-b)/(a-b);return 10**(Math.log10(tb)+u*(Math.log10(ta)-Math.log10(tb)))}return A[A.length-1][1]};
+const ts=T=>interp(S,T),tf=T=>interp(F,T);
+const nk=T=>{const s=ts(T),f=tf(T);const n=Math.log(Math.log(0.01)/Math.log(0.99))/Math.log(f/s);return[n,-Math.log(0.99)/s**n]};
+const avr=(T,t)=>{if(T>=726||t<=0)return 0;const[n,k]=nk(T);return 1-Math.exp(-k*t**n)};
+const tAt=(T,f)=>{const[n,k]=nk(T);return(-Math.log(1-f)/k)**(1/n)};
+const km=T=>T>=MS?0:1-Math.exp(-KM*(MS-T));
+const PR={cp:['Coarse pearlite','var(--o)'],fp:['Fine pearlite','var(--y)'],ub:['Upper bainite','var(--g)'],lb:['Lower bainite','var(--b)'],M:['Martensite','var(--v)'],RA:['Retained austenite','var(--r)']};
+const prod=T=>T>=650?'cp':T>=540?'fp':T>=350?'ub':'lb';
+const tcurve=f=>{const r=[];for(let T=724;T>=218;T-=2)r.push([f(T),T]);return r};
+function tttLayer(a,faint){const{X,Y}=a;let s='';const o=faint?' opacity=".45" stroke-dasharray="4 4"':'';
+ s+=`<path d="${path(tcurve(ts),X,Y)}" fill="none" stroke="var(--lr)" stroke-width="2.4"${o}/><path d="${path(tcurve(tf),X,Y)}" fill="none" stroke="var(--lb)" stroke-width="2.4"${o}/>`;
+ if(!faint)s+=`<path d="${path(tcurve(T=>tAt(T,0.5)),X,Y)}" fill="none" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="3 4"/>`;
+ return s}
+function mLines(a,W){const{X,Y,m}=a;let s='';for(const [T,l] of [[727,'A₁ 727 °C'],[MS,'Ms ≈215 °C'],[MS-Math.log(2)/KM,'M₅₀'],[MS-Math.log(10)/KM,'M₉₀']]){const y=Y(T);s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="${T===727?'var(--ink)':'var(--lv)'}" stroke-width="1.5" stroke-dasharray="${T===727?'6 4':T===MS?'':'3 4'}"/><text class="${T===727?'f':'m'}" x="${W-m.r-6}" y="${y-6}" text-anchor="end">${l}</text>`}return s}
+
+/* ---------- slide 1 ---------- */
+const P=[['Isothermal anneal 700 °C',700,4,0],['Fine pearlite 600 °C',600,2,0],['Partial: 650 °C for 3 s',650,Math.log10(3),0],['650 °C 20 s → 400 °C 10³ s',650,Math.log10(20),1,400,3],['Upper bainite 400 °C',400,4,0],['Austemper 300 °C',300,4.3,0],['250 °C for 100 s',250,2,0],['Quench straight down',700,-1,0]];
+const T1=bind('T1',upd),L1=bind('L1',upd,2),T2=bind('T2',upd),L2=bind('L2',upd,2);$('on2').addEventListener('change',upd);
+seg($('pre'),P.map((p,i)=>[i,p[0]]),0,i=>{const p=P[i];T1.set(p[1]);L1.set(+p[2].toFixed(2));$('on2').value=p[3];if(p[3]){T2.set(p[4]);L2.set(p[5])}upd()});
+function plan(){const st=[[T1.get(),10**L1.get()]];if($('on2').value==='1')st.push([T2.get(),10**L2.get()]);
+ let A=1;const out={cp:0,fp:0,ub:0,lb:0,M:0,RA:0};const steps=[];
+ for(const [T,t] of st){const f=avr(T,t);const d=A*f;out[prod(T)]+=d;steps.push([T,t,f,d]);A-=d}
+ out.M=A*km(25);out.RA=A-out.M;return{st,out,steps}}
+const tF=fig($('tFig'),(W,H)=>{const a=axes({W,H,x:[0.1,1e5],y:[0,800],xlog:1,xl:'Time, s (log scale)',yl:'Temperature, °C',id:'ct1',m:{r:20}});const{X,Y,m}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ s+=tttLayer(a)+mLines(a,W);
+ const lab=[[690,'coarse pearlite'],[600,'fine pearlite'],[450,'upper bainite'],[290,'lower bainite']];for(const [T,l] of lab){const x=Math.min(X(tf(T))+8,W-m.r-110);s+=`<text class="f" x="${x}" y="${Y(T)+4}">${l}</text>`}
+ s+=`<text class="f" x="${m.l+8}" y="${Y(760)}">austenite (stable)</text><text class="m" x="${m.l+8}" y="${Y(420)}">austenite</text><text class="m" x="${m.l+8}" y="${Y(400)}">(unstable)</text><text class="f" x="${m.l+8}" y="${Y(100)}">martensite (athermal)</text>`;
+ s+=`<text class="h" x="${X(ts(560))-6}" y="${Y(560)+4}" text-anchor="end">nose</text>`;
+ const p=plan();let t0=0.1;let d=`M${X(0.1)},${Y(800)}`;for(const [T,t] of p.st){d+=`L${X(t0)},${Y(T)}L${X(t0+t)},${Y(T)}`;t0+=t}d+=`L${X(Math.max(t0,0.1))},${Y(25)}`;
+ s+=`<path d="${d}" fill="none" stroke="var(--hot)" stroke-width="4" stroke-linejoin="round"/>`;t0=0.1;for(const [T,t] of p.st){s+=`<circle cx="${X(t0+t)}" cy="${Y(T)}" r="6" fill="var(--hot)" stroke="var(--panel)" stroke-width="2"/>`;t0+=t}
+ s+=`<text class="f" x="${X(ts(330))-6}" y="${Y(330)}" text-anchor="end" style="fill:var(--lr)">start 1 %</text><text class="f" x="${X(tf(370))+8}" y="${Y(370)}" style="fill:var(--lb)">finish 99 %</text>`;
+ return s+'</g>'},'TTT diagram with your heat-treatment path');
+function bar(out){return `<div style="display:flex;height:28px;border-radius:6px;overflow:hidden;border:1px solid var(--rule);margin:8px 0">${Object.entries(out).filter(([,v])=>v>1e-4).map(([k,v])=>`<div title="${PR[k][0]}" style="width:${(v*100).toFixed(2)}%;background:${PR[k][1]}"></div>`).join('')}</div><table><tbody>${Object.entries(out).filter(([,v])=>v>0.0005).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td><span class="sw" style="background:${PR[k][1]}"></span>${PR[k][0]}</td><td class="n">${(v*100).toFixed(1)} %</td></tr>`).join('')}</tbody></table>`}
+function upd(){[$('T2'),$('T2n'),$('L2'),$('L2n')].forEach(e=>e.disabled=$('on2').value!=='1');tF.redraw();const p=plan();const top=Object.entries(p.out).sort((a,b)=>b[1]-a[1])[0];
+ $('tOut').innerHTML=`<div class="sub">${p.st.map(([T,t])=>`${T} °C for ${sig(t,2)} s`).join(' → ')} → quench to 25 °C</div><div class="big">${top[1]>0.98?'All ':'Mostly '}${PR[top[0]][0].toLowerCase()}</div>${bar(p.out)}
+ <h3 style="font-size:17px;margin:14px 0 4px">Step by step</h3><ol class="tr">${p.steps.map(([T,t,f,d])=>`<li>At ${T} °C: start after ${sig(ts(T),2)} s, finish after ${sig(tf(T),2)} s. In ${sig(t,2)} s, ${(f*100).toFixed(1)} % of the austenite present turns to ${PR[prod(T)][0].toLowerCase()} (${(d*100).toFixed(1)} % of the steel).</li>`).join('')}<li>Quench: remaining austenite crosses Ms (≈215 °C). At 25 °C, ${(km(25)*100).toFixed(0)} % of it becomes martensite; the rest is retained.</li></ol>`}
+T1.set(600);L1.set(2);T2.set(400);L2.set(3);upd();
+
+/* ---------- slide 2 ---------- */
+const Qr=bind('Q',cupd),Br=bind('B',cupd,2);const R=8.314;
+const rate=(T,Q,B)=>{const Tk=T+273,dT=727-T;return Math.exp(-B/(Tk*dT*dT)-Q*1000/(R*Tk))};
+function nose(Q,B){let best=0,bt=0;for(let T=100;T<725;T+=0.5){const r=rate(T,Q,B);if(r>best){best=r;bt=T}}return[bt,best]}
+const Bfor=(Q,Tn)=>{const Tk=Tn+273,dT=727-Tn;return Q*1000*dT**3/(R*(2*Tk-dT))};
+function cdat(){const Q=Qr.get(),B=10**Br.get();const[Tn,rmax]=nose(Q,B);const pts=[];for(let T=150;T<=724;T+=2){const Tk=T+273,dT=727-T;pts.push([T,Math.exp(-B/(Tk*dT*dT)),Math.exp(-Q*1000/(R*Tk)),rate(T,Q,B)])}
+ const dmax=Math.max(...pts.map(p=>p[1])),fmax=Math.max(...pts.map(p=>p[2]));return{Q,B,Tn,rmax,pts:pts.map(p=>[p[0],p[1]/dmax,p[2]/fmax,p[3]/rmax])}}
+const c1=fig($('cFig1'),(W,H)=>{const d=cdat();const a=axes({W,H,x:[0,1],y:[150,750],xl:'Relative size (each term ÷ its maximum)',yl:'Temperature, °C',id:'cc1'});const{X,Y,m}=a;let s=a.s;
+ s+=`<path d="${path(d.pts.map(p=>[p[1],p[0]]),X,Y)}" fill="none" stroke="var(--lr)" stroke-width="2.5"/><path d="${path(d.pts.map(p=>[p[2],p[0]]),X,Y)}" fill="none" stroke="var(--lb)" stroke-width="2.5"/><path d="${path(d.pts.map(p=>[p[3],p[0]]),X,Y)}" fill="var(--hotbg)" stroke="var(--hot)" stroke-width="3.5"/>`;
+ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(727)}" y2="${Y(727)}" stroke="var(--ink)" stroke-dasharray="6 4"/><text class="f" x="${W-m.r-6}" y="${Y(727)-6}" text-anchor="end">A₁</text>`;
+ s+=`<text class="h" x="${X(0.55)}" y="${Y(d.Tn)+4}">rate peaks at ${d.Tn.toFixed(0)} °C</text><text class="f" x="${X(0.02)}" y="${Y(700)}" fill="var(--lr)" style="fill:var(--lr)">driving force (nucleation) →</text><text class="f" x="${X(0.02)}" y="${Y(200)}" style="fill:var(--lb)">diffusion (mobility) ↑</text>`;
+ return s},'Driving force, diffusion and their product against temperature');
+const c2=fig($('cFig2'),(W,H)=>{const d=cdat();const pts=d.pts.filter(p=>p[3]>1e-6).map(p=>[1/p[3],p[0]]);const a=axes({W,H,x:[1,1e6],y:[150,750],xlog:1,xl:'Relative time to start = 1 / rate (log)',yl:'Temperature, °C',id:'cc2'});const{X,Y,m}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ s+=`<path d="${path(pts,X,Y)}" fill="none" stroke="var(--lr)" stroke-width="3"/><line x1="${m.l}" x2="${W-m.r}" y1="${Y(727)}" y2="${Y(727)}" stroke="var(--ink)" stroke-dasharray="6 4"/><circle cx="${X(1)}" cy="${Y(d.Tn)}" r="6" fill="var(--hot)"/><text class="h" x="${X(1)+10}" y="${Y(d.Tn)+4}">nose</text>`;
+ s+=`<text class="f" x="${X(1e3)}" y="${Y(690)}">slow: little driving force</text><text class="f" x="${X(1e3)}" y="${Y(230)}">slow: atoms barely move</text>`;
+ return s+'</g>'},'Resulting C-shaped start curve');
+function cupd(){c1.redraw();c2.redraw();const d=cdat();$('cOut').innerHTML=`<div class="sub">Nose of the C-curve</div><div class="big">${d.Tn.toFixed(0)} °C</div><p>Above the nose, transformation is <b>nucleation-controlled</b>: undercooling is small, so the critical nucleus is large and rare. Below it, it is <b>diffusion-controlled</b>: carbon cannot move far enough to sort into ferrite and cementite.</p><div class="hl">Raise Q and the nose moves up: diffusion gets choked earlier. Raise the barrier and it moves down: more undercooling is needed.</div>`}
+Qr.set(150);Br.set(+Math.log10(Bfor(150,540)).toFixed(2));cupd();
+
+/* ---------- slide 3 ---------- */
+function cool(r){let T=800,t=0,f=0;const out={cp:0,fp:0,ub:0,lb:0,M:0,RA:0};let s=null,e=null;const dt=Math.min(0.2/r,0.5);
+ while(T>MS){t+=dt;T=800-r*t;if(T<726&&T>500&&f<0.9999){const[n,k]=nk(T);let te=f>0?(-Math.log(1-f)/k)**(1/n):0;te+=dt;const nf=1-Math.exp(-k*te**n);out[T>=650?'cp':'fp']+=nf-f;f=nf;if(f>=0.01&&!s)s=[t,T];if(f>=0.99&&!e)e=[t,T]}}
+ out.M=(1-f)*km(25);out.RA=(1-f)-out.M;return{f,out,s,e}}
+const bis=(g,lo,hi)=>{for(let i=0;i<40;i++){const m=Math.sqrt(lo*hi);if(g(m))lo=m;else hi=m}return Math.sqrt(lo*hi)};
+const upperCrit=bis(r=>cool(r).f>=0.01,5,2000),lowerCrit=bis(r=>cool(r).f>=0.99,1,500);
+const CS=[],CE=[];for(let l=-0.5;l<=3;l+=0.02){const c=cool(10**l);if(c.s)CS.push(c.s);if(c.e)CE.push(c.e)}
+const Rr=bind('R',kupd,2);
+const kF=fig($('kFig'),(W,H)=>{const r=10**Rr.get();const a=axes({W,H,x:[0.1,1e4],y:[0,800],xlog:1,xl:'Time from start of cooling, s (log)',yl:'Temperature, °C',id:'kc',m:{r:20}});const{X,Y,m}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ s+=tttLayer(a,true)+mLines(a,W);
+ s+=`<path d="${path(CS,X,Y)}" fill="none" stroke="var(--lr)" stroke-width="3"/><path d="${path(CE,X,Y)}" fill="none" stroke="var(--lb)" stroke-width="3"/>`;
+ const e=CE[CE.length-1],sL=CS[CS.length-1];if(e&&sL)s+=`<path d="M${X(sL[0])},${Y(sL[1])}L${X(e[0])},${Y(e[1])}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 3"/>`;
+ const cc=(rr,col,w,dash)=>{const pts=[];for(let l=-1;l<=4;l+=0.02){const t=10**l;const T=800-rr*t;if(T<0)break;pts.push([t,T])}return `<path d="${path(pts,X,Y)}" fill="none" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="7 5"':''}/>`};
+ s+=cc(upperCrit,'var(--lv)',2,1)+cc(lowerCrit,'var(--lg)',2,1)+cc(r,'var(--hot)',4,0);
+ s+=`<text class="f" x="${X(CS[0][0])-6}" y="${Y(CS[0][1])+14}" text-anchor="end" style="fill:var(--lr)">CCT start</text><text class="f" x="${X(CE[0][0])+6}" y="${Y(CE[0][1])+16}" style="fill:var(--lb)">CCT finish</text><text class="m" x="${X(tf(300))}" y="${Y(300)+16}" text-anchor="end">TTT (dashed)</text>`;
+ s+=`<text class="f" x="${X(740/upperCrit)-6}" y="${Y(60)}" text-anchor="end" style="fill:var(--lv)">${upperCrit.toFixed(0)} °C/s</text><text class="f" x="${X(740/lowerCrit)+6}" y="${Y(60)}" style="fill:var(--lg)">${lowerCrit.toFixed(0)} °C/s</text>`;
+ return s+'</g>'},'CCT diagram with your cooling curve');
+function kupd(){const r=10**Rr.get();$('Rv').textContent=sig(r,3)+' °C/s';kF.redraw();const c=cool(r);const top=Object.entries(c.out).sort((a,b)=>b[1]-a[1])[0];
+ $('kOut').innerHTML=`<div class="sub">Cooling at ${sig(r,3)} °C/s from 800 °C</div><div class="big">${top[1]>0.98?'All ':'Mostly '}${PR[top[0]][0].toLowerCase()}</div>${bar(c.out)}
+ <table style="margin-top:12px"><tbody><tr><td>Critical rate in this model (just all martensite)</td><td class="n">${upperCrit.toFixed(0)} °C/s</td></tr><tr><td>Slowest rate giving any martensite</td><td class="n">${lowerCrit.toFixed(0)} °C/s</td></tr><tr><td>Textbook values, plain eutectoid steel</td><td class="n">≈140 and 35 °C/s</td></tr></tbody></table>
+ <p class="note" style="margin-top:8px">Between the two rates you get fine pearlite plus martensite. Faster than the critical rate: martensite plus some retained austenite.</p>`}
+Rr.set(1.5);kupd();
+
+const Q=[
+ ['On a TTT diagram, martensite start and finish appear as horizontal lines because martensite formation is:',['Athermal: amount depends only on temperature','Diffusion-controlled','Nucleation-controlled with a long incubation','Isothermal and time-dependent'],0,'Martensite forms by shear at near sonic speed; holding longer does not add more.'],
+ ['The nose of the C-curve marks the temperature where:',['Transformation starts soonest','Martensite starts','Diffusion is fastest','Driving force is largest'],0,'Driving force keeps growing as T falls and diffusion is fastest near A₁; their product, the rate, peaks at the nose.'],
+ ['Eutectoid steel quenched to 400 °C, held 10⁴ s, then quenched. The product is:',['Upper bainite','Fine pearlite','Martensite','Lower bainite'],0,'At 400 °C the reaction completes well within 10⁴ s, in the upper-bainite range.'],
+ ['Quenched to 250 °C, held 100 s, then quenched to room temperature. Mostly:',['Martensite (+ some retained austenite)','Lower bainite','Fine pearlite','Upper bainite'],0,'100 s is before the bainite start at 250 °C, so the austenite survives and turns to martensite on the final quench.'],
+ ['The critical cooling rate of a steel is:',['The slowest cooling that avoids the CCT start curve and gives all martensite','The fastest cooling that gives all pearlite','The rate at which Ms is reached','The rate that gives 50 % martensite'],0,'It just misses the nose of the CCT start curve.'],
+ ['Adding Mo or Cr to a eutectoid steel shifts the C-curves:',['To the right, lowering the critical cooling rate','To the left, raising the critical cooling rate','Up, raising Ms','Nowhere; they only change Ms'],0,'Slower diffusion-controlled transformation means more time to quench: higher hardenability.'],
+ ['Compared with its TTT diagram, a steel’s CCT start curve lies:',['Lower and to the right','Higher and to the left','At the same place','Lower and to the left'],0,'On continuous cooling the steel spends only part of the time at each temperature, so incubation is delayed.'],
+ ['Austempering produces:',['Bainite, by an isothermal hold above Ms','Martensite, by a hold just above Ms then air cooling','Tempered martensite','Coarse pearlite'],0,'Martempering (marquenching) is the hold just above Ms followed by cooling to martensite with less distortion.'],
+ ['Pearlite formed at 600 °C rather than 700 °C is:',['Finer and harder','Coarser and softer','The same, only formed faster','Bainite'],0,'Interlamellar spacing falls roughly as 1/ΔT because carbon diffuses shorter distances at lower temperature.'],
+ ['Retained austenite after quenching increases when:',['Ms and Mf are lowered, e.g. by more carbon','The steel is cooled further below Mf','The steel is tempered','Cooling is slower than critical'],0,'More carbon pushes Mf below room temperature, leaving austenite untransformed.']];
+
+/* ---------- quiz ---------- */
+if(typeof Q!=='undefined'&&$('qs')){
+ const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length+7;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+ let done={};
+ const qRender=()=>{$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+  const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'};
+ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+ $('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+}
+/* ---------- deck navigation ---------- */
+{const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${i+1} · ${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+const mark=i=>{cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}};
+const go=(i,smooth=true)=>{i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);}
+const retheme=()=>{REDRAW.forEach(f=>f());if(typeof onTheme==='function')onTheme()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>

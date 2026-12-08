@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gating System & Riser Design</title>
+<meta name="claude:search" content="Interactive sand casting lesson. A labelled gating system (pouring basin, tapered sprue, sprue well, runner, ingates, riser) with Bernoulli velocity, choke flow rate, sprue taper, Reynolds number and top- versus bottom-gating fill time. A riser calculator applies Chvorinov's rule and modulus method, and shows feeding distance and how many risers a plate needs. Includes exam traps and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA an engineering wall chart you can point at, one diagram per page
+   PICTURE the live diagram itself, drawn to scale, driven by sliders and drags
+   COLOUR plain ground, carbon ink, molten orange for what you control; blue, red, green, violet for curves
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);
+--lb:light-dark(#2F6FB0,#7FB2EA);--lr:light-dark(#C23B30,#FF8A80);--lg:light-dark(#2E8B57,#6FD39B);--lv:light-dark(#7A4FB5,#B79BEA);--ly:light-dark(#A87A00,#E8C25A);
+--b:light-dark(#B5D0EA,#2A4B69);--r:light-dark(#F0ABA2,#70312D);--y:light-dark(#EEDB86,#695A1F);--o:light-dark(#F6BE8A,#7E4721);--s:light-dark(#CFD0D6,#4C4D55);--g:light-dark(#B9E0C6,#24553A);--v:light-dark(#D6C6EE,#47386A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 17px/1.1 Archivo,sans-serif;max-width:16em}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig.short{height:clamp(260px,42vh,400px)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg text.t{font-size:15px;font-weight:600}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig svg .dash{stroke-dasharray:5 4}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 96px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:96px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+.ctl select{padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;padding:0 14px}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tr,ul.tr{padding-left:20px;margin:0}ol.tr li,ul.tr li{margin-bottom:6px}
+.eq{font-size:17px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+</style>
+<header class="bar">
+<div class="brand">Casting · gating system · riser placement</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide" id="gating" data-t="Gating & fill time">
+<div class="wrap">
+<div class="head"><h2>Gating system and mould filling</h2><p>Metal accelerates down the sprue (Bernoulli), the narrowest section (the choke) sets the flow rate, and the gating position sets how fill time depends on height.</p></div>
+<div class="two"><div><div class="seg" id="gt" role="group" aria-label="Gating position"></div><div class="fig" id="sFig"></div>
+<div class="ctl"><label for="h">Sprue height h<sub>t</sub>, cm</label><input type="range" id="h" min="5" max="50" step="1"><input type="number" id="hn" min="5" max="50" step="1">
+<label for="hm">Mould cavity height h<sub>m</sub>, cm</label><input type="range" id="hm" min="2" max="40" step="1"><input type="number" id="hmn" min="2" max="40" step="1">
+<label for="Ag">Choke (ingate) area, cm²</label><input type="range" id="Ag" min="1" max="20" step="0.5"><input type="number" id="Agn" min="1" max="20" step="0.5">
+<label for="Vc">Casting volume, cm³</label><input type="range" id="Vc" min="500" max="30000" step="500"><input type="number" id="Vcn" min="500" max="30000" step="500"></div></div>
+<div class="card" id="sOut" aria-live="polite"></div></div>
+<p class="note" style="margin-top:14px">Ideal frictionless flow; real systems use a discharge coefficient of about 0.6–0.9. Bottom gating assumes the cavity has uniform cross-section A<sub>m</sub> = V/h<sub>m</sub>. Liquid steel: ρ ≈ 7000 kg/m³, μ ≈ 6 mPa·s for Reynolds number.</p>
+</div>
+</section>
+
+<section class="slide" id="riser" data-t="Riser design">
+<div class="wrap">
+<div class="head"><h2>Risers: solidify last, and close enough</h2><p>A riser must stay liquid longer than the section it feeds (Chvorinov) and sit within its feeding distance.</p></div>
+<div class="two"><div><div class="fig" id="rFig"></div>
+<div class="ctl"><label for="L">Plate length, mm</label><input type="range" id="L" min="100" max="1500" step="10"><input type="number" id="Ln" min="100" max="1500" step="10">
+<label for="Wd">Plate width, mm</label><input type="range" id="Wd" min="50" max="600" step="10"><input type="number" id="Wdn" min="50" max="600" step="10">
+<label for="T">Plate thickness, mm</label><input type="range" id="T" min="10" max="100" step="1"><input type="number" id="Tn" min="10" max="100" step="1">
+<label for="k">Riser safety factor on modulus</label><input type="range" id="k" min="1" max="1.5" step="0.05"><input type="number" id="kn" min="1" max="1.5" step="0.05"></div></div>
+<div class="card" id="rOut" aria-live="polite"></div></div>
+<p class="note" style="margin-top:14px">Chvorinov t = B(V/A)², with B = 2 min/cm² as an illustrative sand-mould value for steel. Cylindrical top riser with H = D sitting on the casting (top and side cool, base does not): V/A = D/5. Feeding distance for steel plates (rule of thumb): riser zone 2T each side, end zone 2.5T. Approximations; real practice uses chills, insulating sleeves and simulation.</p>
+</div>
+</section>
+
+<section class="slide" id="traps" data-t="Formulas & traps">
+<div class="wrap">
+<div class="head"><h2>Formulas and where marks are lost</h2><p>Gating fills the mould without damage; risering feeds shrinkage.</p></div>
+<div class="two"><div class="card">
+<div class="eq">Sprue base velocity: v = √(2gh<sub>t</sub>)</div>
+<div class="eq">Continuity: Q = A₁v₁ = A₂v₂;  sprue taper A<sub>top</sub>/A<sub>bottom</sub> = √(h<sub>bottom</sub>/h<sub>top</sub>)</div>
+<div class="eq">Top gating: t<sub>f</sub> = V / (A<sub>g</sub>√(2gh<sub>t</sub>))</div>
+<div class="eq">Bottom gating: t<sub>f</sub> = (A<sub>m</sub>/A<sub>g</sub>)·(2/√(2g))·[√h<sub>t</sub> − √(h<sub>t</sub> − h<sub>m</sub>)]</div>
+<div class="eq">Chvorinov: t<sub>s</sub> = B (V/A)ⁿ, n ≈ 2</div>
+<div class="eq">Gating ratio A<sub>sprue</sub>:A<sub>runner</sub>:A<sub>ingate</sub> — pressurised e.g. 1:0.75:0.5; unpressurised e.g. 1:2:2</div></div>
+<div class="card"><h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3><ol class="tr">
+<li><b>Bottom gating takes longer</b> than top gating for the same ingate area, because the head falls as metal rises; it is gentler (less erosion, less oxide).</li>
+<li><b>A straight sprue aspirates air</b>: the stream narrows as it speeds up, so the sprue should taper down.</li>
+<li><b>Sprue well</b> cushions the falling stream; <b>runner extension</b> traps the first, coldest, dirtiest metal.</li>
+<li><b>Riser must solidify last</b>: (V/A)<sub>riser</sub> ≥ 1.2 (V/A)<sub>casting</sub> roughly; t<sub>riser</sub> ≈ 1.25 t<sub>casting</sub>.</li>
+<li><b>Best riser shape</b> for given volume is the sphere, but a cylinder with H = D is the practical optimum.</li>
+<li><b>Feeding distance</b> limits riser spacing even when the riser is big enough; add risers or chills.</li>
+<li><b>Pressurised</b> systems (ingate smallest) keep runners full but jet; <b>unpressurised</b> (sprue smallest) fill quietly — used for Al and Mg.</li>
+</ol></div></div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button class="btn" id="qReset">Reset quiz</button></p>
+</div>
+</section>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDRAW=[];
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function segSet(el,k){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===String(k)))}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{const v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;if(n)n.value=dp==null?v:(+v).toFixed(dp)}
+function bind(id,cb,dp){const r=$(id),n=$(id+'n');if(n)link(r,n,cb);else r.addEventListener('input',cb);return{get:()=>+r.value,set:v=>setPair(r,n,v,dp)}}
+/* fig: svg in a .fig box, redraw on resize; draw(svg,W,H) returns markup */
+function fig(el,draw,label){const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');if(label)sv.setAttribute('aria-label',label);el.append(sv);
+ const api={sv,W:0,H:0,redraw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;api.W=W;api.H=H;sv.innerHTML=draw(W,H)}};
+ const ro=new ResizeObserver(()=>api.redraw());ro.observe(el);REDRAW.push(api.redraw);return api}
+/* axes helper: returns {X,Y,iX,iY,grid} for linear or log scales */
+function niceTicks(a,b,n){const span=b-a,raw=span/Math.max(2,n);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999);const r=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9*s;t+=s)r.push(+t.toFixed(10));return r}
+function axes(o){const{W,H}=o;const m=Object.assign({l:58,r:20,t:16,b:46},o.m||{});const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=!!o.xlog,ly=!!o.ylog;const fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;
+ const x0=fx(o.x[0]),x1=fx(o.x[1]),y0=fy(o.y[0]),y1=fy(o.y[1]);
+ const X=v=>m.l+(fx(v)-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-fy(v))/(y1-y0)*ph;
+ const iX=px=>{const u=x0+(px-m.l)/pw*(x1-x0);return lx?10**u:u},iY=py=>{const u=y1-(py-m.t)/ph*(y1-y0);return ly?10**u:u};
+ let s='';const xt=o.xt||(lx?decades(o.x):niceTicks(o.x[0],o.x[1],pw/90)),yt=o.yt||(ly?decades(o.y):niceTicks(o.y[0],o.y[1],ph/60));
+ const xf=o.xf||(v=>lx?sup10(v):+v.toFixed(6)),yf=o.yf||(v=>ly?sup10(v):+v.toFixed(6));
+ if(o.grid!==false){for(const t of xt)s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ph}" opacity=".6"/>`;for(const t of yt)s+=`<line class="grid" x1="${m.l}" x2="${m.l+pw}" y1="${Y(t)}" y2="${Y(t)}" opacity=".6"/>`}
+ const skip=W<520?2:1;xt.forEach((t,i)=>{if(i%skip===0)s+=`<text class="m" x="${X(t)}" y="${m.t+ph+17}" text-anchor="middle">${xf(t)}</text>`});
+ for(const t of yt)s+=`<text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+ if(o.xl)s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+ if(o.yl)s+=`<text class="m" transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ const clip=`<clipPath id="${o.id||'cp'}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>`;
+ return{X,Y,iX,iY,m,pw,ph,s,clip,cid:o.id||'cp'}}
+function decades([a,b]){const r=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)r.push(10**e);return r}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup10(v){const e=Math.round(Math.log10(v));if(e===0)return '1';if(e===1)return '10';return '10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[d]).join('')}
+const path=(pts,X,Y)=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function drag(sv,cb){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();cb(e.clientX-r.left,e.clientY-r.top)};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+/* flowsheet: nodes {id,x,y,w?,h?,t,s?,k?('in'|'out'|'unit'|'cell')}, edges [from,to,label?,opts{via?:[[x,y]],side?}] in a 100 x VH grid */
+function flowsheet(el,o){let cur=o.start||o.nodes[0].id;const N=Object.fromEntries(o.nodes.map(n=>[n.id,n]));const VH=o.vh||60;
+ const F=fig(el,(W,H)=>{const sc=Math.min(W/100,H/VH);const ox=(W-100*sc)/2,oy=(H-VH*sc)/2;const P=(x,y)=>[ox+x*sc,oy+y*sc];
+  const box=n=>{const w=(n.w||16)*sc,h=(n.h||7)*sc;const[cx,cy]=P(n.x,n.y);return{l:cx-w/2,r:cx+w/2,t:cy-h/2,b:cy+h/2,cx,cy,w,h}};
+  let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--mute)"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--hot)"/></marker></defs>`;
+  for(const e of o.edges){const a=box(N[e[0]]),b=box(N[e[1]]);const op=e[3]||{};const on=e[0]===cur||e[1]===cur;let pts;
+   if(op.via){const v=op.via.map(q=>P(q[0],q[1]));const f=v[0],l=v[v.length-1];const st=Math.abs(f[0]-a.cx)<1?[a.cx,f[1]>a.cy?a.b:a.t]:[f[0]>a.cx?a.r:a.l,a.cy];const en=Math.abs(l[0]-b.cx)<1?[b.cx,l[1]>b.cy?b.b:b.t]:[l[0]>b.cx?b.r:b.l,b.cy];pts=[op.from?P(...op.from):st,...v,op.to?P(...op.to):en]}
+   else if(Math.abs(a.cy-b.cy)<a.h/2)pts=[[b.cx>a.cx?a.r:a.l,(a.cy+b.cy)/2],[b.cx>a.cx?b.l:b.r,(a.cy+b.cy)/2]];
+   else if(Math.abs(a.cx-b.cx)<a.w/2)pts=[[(a.cx+b.cx)/2,b.cy>a.cy?a.b:a.t],[(a.cx+b.cx)/2,b.cy>a.cy?b.t:b.b]];
+   else pts=[[a.cx,b.cy>a.cy?a.b:a.t],[a.cx,b.cy],[b.cx>a.cx?b.l:b.r,b.cy]];
+   s+=`<path d="M${pts.map(q=>q.map(n=>n.toFixed(1)).join(',')).join('L')}" fill="none" stroke="${on?'var(--hot)':'var(--mute)'}" stroke-width="${on?3:1.6}" marker-end="url(#${on?'ah2':'ah'})"/>`;
+   if(e[2]){const i=Math.floor((pts.length-1)/2);const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;const hz=Math.abs(pts[i][1]-pts[i+1][1])<1;s+=`<text class="m" x="${mx+(hz?0:6)+(op.dx||0)*sc}" y="${my+(hz?-6:4)+(op.dy||0)*sc}" text-anchor="${hz?'middle':'start'}" style="${on?'fill:var(--ink);font-weight:600':''}">${e[2]}</text>`}}
+  for(const n of o.nodes){const b=box(n);const k=n.k||'unit';const fill=k==='in'?'var(--b)':k==='out'?'var(--g)':k==='waste'?'var(--r)':k==='cell'?'var(--o)':'var(--panel)';const on=n.id===cur;
+   s+=`<g data-n="${n.id}" style="cursor:pointer" tabindex="0" role="button" aria-label="${n.t}"><rect x="${b.l}" y="${b.t}" width="${b.w}" height="${b.h}" rx="${k==='unit'||k==='cell'?8:b.h/2}" fill="${fill}" stroke="${on?'var(--hot)':'var(--ink)'}" stroke-width="${on?3.5:1.2}"/><text class="f" x="${b.cx}" y="${b.cy+(n.s?-2:5)}" text-anchor="middle">${n.t}</text>${n.s?`<text class="m" x="${b.cx}" y="${b.cy+13}" text-anchor="middle">${n.s}</text>`:''}</g>`}
+  return s},o.label||'Process flowsheet');
+ const pick=id=>{cur=id;F.redraw();o.on&&o.on(N[id],o.order?o.order.indexOf(id):-1)};
+ F.sv.addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g)pick(g.dataset.n)});
+ F.sv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-n]');if(g){e.preventDefault();pick(g.dataset.n)}}});
+ const step=d=>{const ord=o.order||o.nodes.map(n=>n.id);let i=ord.indexOf(cur);i=Math.max(0,Math.min(ord.length-1,(i<0?0:i)+d));pick(ord[i])};
+ setTimeout(()=>pick(cur),0);return{F,pick,step,get cur(){return cur}}}
+const f2=(v,d=2)=>(+v).toFixed(d);
+const sig=(v,n=3)=>{if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e5||a<1e-3)return v.toExponential(n-1).replace('e',' × 10^').replace(/\^\+?(-?)(\d+)/,(m,s,d)=>'^'+s+d).replace(/\^(-?\d+)/,(m,e)=>(e.startsWith('-')?'⁻':'')+e.replace('-','').split('').map(d=>SUP[d]).join(''));return (+v.toPrecision(n)).toLocaleString('en-US',{maximumSignificantDigits:n})};
+const g=981;let gm='top';seg($('gt'),[['top','Top gating'],['bot','Bottom gating']],gm,v=>{gm=v;u()});
+const hb=bind('h',u),hmb=bind('hm',u),Agb=bind('Ag',u,1),Vcb=bind('Vc',u);
+function fl(){const ht=hb.get(),hm=Math.min(hmb.get(),ht-0.5),Ag=Agb.get(),V=Vcb.get();const v=Math.sqrt(2*g*ht);const Am=V/hm;
+ const tt=V/(Ag*v),tb=Am/Ag*2/Math.sqrt(2*g)*(Math.sqrt(ht)-Math.sqrt(ht-hm));const d=2*Math.sqrt(Ag/Math.PI)/100;const Re=7000*(v/100)*d/0.006;return{ht,hm,Ag,V,v,Am,tt,tb,Re,Q:Ag*v}}
+const sF=fig($('sFig'),(W,H)=>{const f=fl();const tot=(gm==='bot'?0:f.hm)+f.ht+9;const sc=Math.min((W-40)/100,(H-30)/tot);const ox=20,oy=H-(H-tot*sc)/2;const P=(x,y)=>[ox+x*sc,oy-y*sc];const pt=(x,y)=>P(x,y).map(n=>n.toFixed(1)).join(',');
+ const base=gm==='bot'?0:f.hm;const top=f.hm+f.ht*0+Math.max(f.ht,f.hm)+0;const yb=gm==='bot'?0:f.hm;const ytop=yb+f.ht;
+ let s=`<rect x="${P(0,ytop+8)[0]}" y="${P(0,ytop+8)[1]}" width="${100*sc}" height="${(ytop+8)*sc}" fill="var(--y)" opacity=".35"/>`;
+ const cx0=40,cx1=88;s+=`<rect x="${P(cx0,f.hm)[0]}" y="${P(cx0,f.hm)[1]}" width="${(cx1-cx0)*sc}" height="${f.hm*sc}" fill="var(--o)" stroke="var(--ink)" stroke-width="1.5"/><text class="f" x="${P((cx0+cx1)/2,f.hm/2)[0]}" y="${P(0,f.hm/2)[1]+5}" text-anchor="middle">casting cavity</text>`;
+ const rw=12;s+=`<rect x="${P(76,f.hm+Math.min(10,f.ht*0.5))[0]}" y="${P(0,f.hm+Math.min(10,f.ht*0.5))[1]}" width="${rw*sc}" height="${Math.min(10,f.ht*0.5)*sc}" fill="var(--r)" stroke="var(--ink)"/><text class="m" x="${P(82,0)[0]}" y="${P(0,f.hm+Math.min(10,f.ht*0.5))[1]-6}" text-anchor="middle">riser</text>`;
+ const wt=Math.sqrt(f.Ag)*0.9,wb=wt*Math.pow(1,0);const wtop=wt*Math.sqrt(Math.sqrt(f.ht/1)/Math.sqrt(f.ht/1)) ;const wTop=Math.max(2,wt*Math.pow(f.ht/2,0.25)),wBot=Math.max(1.2,wt);
+ s+=`<path d="M${pt(14-wTop/2,ytop)}L${pt(14-wBot/2,yb)}L${pt(14+wBot/2,yb)}L${pt(14+wTop/2,ytop)}Z" fill="var(--o)" stroke="var(--ink)" stroke-width="1.5"/>`;
+ s+=`<path d="M${pt(6,ytop+7)}L${pt(26,ytop+7)}L${pt(16+wTop/2,ytop)}L${pt(14-wTop/2,ytop)}Z" fill="var(--o)" stroke="var(--ink)" stroke-width="1.5"/><text class="m" x="${P(27,0)[0]}" y="${P(0,ytop+4)[1]}">pouring basin</text>`;
+ s+=`<rect x="${P(10,yb)[0]}" y="${P(0,yb)[1]}" width="${8*sc}" height="${3*sc}" fill="var(--o)" stroke="var(--ink)"/><text class="m" x="${P(9,0)[0]}" y="${P(0,yb-3)[1]+12}" text-anchor="end">well</text>`;
+ s+=`<rect x="${P(18,yb+2.4)[0]}" y="${P(0,yb+2.4)[1]}" width="${(cx0-18)*sc}" height="${2.4*sc}" fill="var(--o)" stroke="var(--ink)"/><text class="m" x="${P(29,0)[0]}" y="${P(0,yb+2.4)[1]-5}" text-anchor="middle">runner → ingate</text>`;
+ s+=`<text class="m" x="${P(14,0)[0]+wTop*sc/2+6}" y="${P(0,(ytop+yb)/2)[1]}">tapered sprue</text><line x1="${P(5,yb)[0]}" x2="${P(5,ytop)[0]}" y1="${P(5,yb)[1]}" y2="${P(5,ytop)[1]}" stroke="var(--ink)" marker-start="url(#aa)" marker-end="url(#aa)"/><text class="m" x="${P(4,0)[0]}" y="${P(0,(ytop+yb)/2)[1]}" text-anchor="end">h<tspan baseline-shift="sub" font-size="9">t</tspan></text>`;
+ s+=`<line x1="${P(0,yb+8+f.ht)[0]}" x2="${P(100,0)[0]}" y1="${P(0,f.hm)[1]}" y2="${P(0,f.hm)[1]}" stroke="var(--mute)" stroke-dasharray="6 4"/><text class="m" x="${P(99,0)[0]}" y="${P(0,f.hm)[1]-4}" text-anchor="end">${gm==='bot'?'':'parting line'}</text>`;
+ return `<defs><marker id="aa" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--ink)"/></marker></defs>`+s},'Gating system schematic');
+function u(){sF.redraw();const f=fl();const t=gm==='top'?f.tt:f.tb;const ratio=Math.sqrt(1/(1+f.ht/5));
+ $('sOut').innerHTML=`<div class="sub">${gm==='top'?'Top':'Bottom'} gating, h<sub>t</sub> = ${f.ht} cm, A<sub>g</sub> = ${f.Ag} cm²</div><div class="big">Fill time ${t.toFixed(1)} s</div><table><tbody><tr><td>Velocity at sprue base √(2gh)</td><td class="n">${(f.v/100).toFixed(2)} m/s</td></tr><tr><td>Flow rate A<sub>g</sub>v</td><td class="n">${(f.Q/1000).toFixed(2)} L/s</td></tr><tr><td>Top gating / bottom gating</td><td class="n">${f.tt.toFixed(1)} s / ${f.tb.toFixed(1)} s</td></tr><tr><td>Sprue taper for a 5 cm basin depth, A<sub>bottom</sub>/A<sub>top</sub></td><td class="n">${ratio.toFixed(2)}</td></tr><tr><td>Reynolds number at choke</td><td class="n">${sig(f.Re,2)}</td></tr></tbody></table><div class="hl">Bottom/top fill-time ratio = ${(f.tb/f.tt).toFixed(2)}; it is always ≥ 1 and reaches 2 when h<sub>m</sub> = h<sub>t</sub>. Re far above 2000 means turbulent flow, so ingates are kept at low velocity (≲ 0.5 m/s for Al) to avoid entraining oxide.</div>`}
+hb.set(20);hmb.set(10);Agb.set(5);Vcb.set(8000);u();
+/* riser */
+const Lb=bind('L',ur),Wb=bind('Wd',ur),Tb=bind('T',ur),kb=bind('k',ur,2);const B=2;
+function rs(){const L=Lb.get()/10,W=Wb.get()/10,T=Tb.get()/10;const V=L*W*T,A=2*(L*W+L*T+W*T),M=V/A;const D=5*kb.get()*1.2*M;const n=Math.max(1,Math.ceil((L*10-5*Tb.get())/(4*Tb.get())));return{L,W,T,V,A,M,D,ts:B*M*M,tr:B*(D/5)**2,n,Vr:Math.PI*D*D/4*D}}
+const rF=fig($('rFig'),(W,H)=>{const r=rs();const Tm=Tb.get(),Lm=Lb.get();const a=axes({W,H,x:[-Lm*0.05,Lm*1.05],y:[-Tm*0.5,Math.max(Tm*1.2+r.D*10,Lm*0.35)],xl:'Length along plate, mm',yl:'mm',id:'r1',grid:false});const{X,Y}=a;let s=a.s;
+ s+=`<rect x="${X(0)}" y="${Y(Tm)}" width="${X(Lm)-X(0)}" height="${Y(0)-Y(Tm)}" fill="var(--panel)" stroke="var(--ink)"/>`;
+ const n=r.n,Dm=r.D*10;const xs=[];if(n===1)xs.push(Lm/2);else{for(let i=0;i<n;i++)xs.push(2.5*Tm+2*Tm+i*(Lm-9*Tm)/(n-1))}
+ for(const x of xs){s+=`<rect x="${X(x-2*Tm)}" y="${Y(Tm)}" width="${X(x+2*Tm)-X(x-2*Tm)}" height="${Y(0)-Y(Tm)}" fill="var(--g)"/><rect x="${X(x-Dm/2)}" y="${Y(Tm+Dm)}" width="${X(x+Dm/2)-X(x-Dm/2)}" height="${Y(Tm)-Y(Tm+Dm)}" fill="var(--r)" stroke="var(--ink)"/>`}
+ s+=`<rect x="${X(0)}" y="${Y(Tm)}" width="${X(2.5*Tm)-X(0)}" height="${Y(0)-Y(Tm)}" fill="var(--b)"/><rect x="${X(Lm-2.5*Tm)}" y="${Y(Tm)}" width="${X(Lm)-X(Lm-2.5*Tm)}" height="${Y(0)-Y(Tm)}" fill="var(--b)"/>`;
+ let gap=[];const zones=[[0,2.5*Tm],[Lm-2.5*Tm,Lm],...xs.map(x=>[x-2*Tm,x+2*Tm])].sort((p,q)=>p[0]-q[0]);let cur=0;for(const z of zones){if(z[0]>cur+0.5)gap.push([cur,z[0]]);cur=Math.max(cur,z[1])}
+ for(const gp of gap)s+=`<rect x="${X(gp[0])}" y="${Y(Tm)}" width="${X(gp[1])-X(gp[0])}" height="${Y(0)-Y(Tm)}" fill="url(#hatch)" stroke="var(--lr)" stroke-width="2"/>`;
+ s+=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--panel)"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--lr)" stroke-width="3"/></pattern></defs>`;
+ s+=`<text class="m" x="${X(Lm/2)}" y="${Y(0)+16}" text-anchor="middle">green: riser feeding zone (2T each side) · blue: end zone (2.5T)${gap.length?' · hatched: unfed (porosity)':''}</text><text class="f" x="${X(xs[0])}" y="${Y(Tm+Dm)-8}" text-anchor="middle">D = ${Dm.toFixed(0)} mm</text>`;rF.gap=gap.length;return s},'Plate with risers and feeding zones');
+function ur(){rF.redraw();const r=rs();$('rOut').innerHTML=`<div class="sub">Plate ${Lb.get()} × ${Wb.get()} × ${Tb.get()} mm</div><div class="big">${r.n} riser${r.n>1?'s':''}, D = H ≈ ${(r.D*10).toFixed(0)} mm</div><table><tbody><tr><td>Casting modulus V/A</td><td class="n">${(r.M*10).toFixed(1)} mm</td></tr><tr><td>Casting solidification time</td><td class="n">${r.ts.toFixed(1)} min</td></tr><tr><td>Riser modulus (D/5)</td><td class="n">${(r.D/5*10).toFixed(1)} mm (×${(r.D/5/r.M).toFixed(2)})</td></tr><tr><td>Riser solidification time</td><td class="n">${r.tr.toFixed(1)} min</td></tr><tr><td>Riser volume, each</td><td class="n">${(r.Vr/1000).toFixed(2)} L</td></tr></tbody></table><div class="hl">Modulus of a wide plate ≈ T/2, so riser size depends mainly on thickness, while the number of risers depends on length ÷ thickness (feeding distance). The riser must also hold enough metal to feed ~3–6 % shrinkage.</div>`}
+Lb.set(600);Wb.set(200);Tb.set(40);kb.set(1.0);ur();
+
+const Q=[
+ ['Velocity of metal at the base of a sprue of height h (ideal) is:',['√(2gh)','2gh','gh/2','√(gh)'],0,'Bernoulli.'],
+ ['Sprues are tapered downward to:',['Prevent aspiration of air as the stream accelerates','Increase turbulence','Reduce fill time','Hold the riser'],0,'Continuity: faster stream is thinner.'],
+ ['For the same ingate area, bottom gating compared with top gating takes:',['Longer to fill','Shorter to fill','The same time','Zero time'],0,'Head decreases as metal rises.'],
+ ['When the mould height equals the sprue height, bottom/top fill-time ratio is:',['2','1','0.5','√2'],0,'2(√h − 0)/√h × ... = 2.'],
+ ['Chvorinov\'s rule gives solidification time proportional to:',['(V/A)²','V/A','A/V','V²'],0,'n ≈ 2.'],
+ ['A riser should solidify:',['After the casting section it feeds','Before the casting','At the same time','Never'],0,'Directional solidification toward the riser.'],
+ ['For a cylindrical riser with H = D on top of a casting (base not cooling), V/A is:',['D/5','D/6','D/4','D/2'],0,'πD³/4 ÷ (πD² + πD²/4).'],
+ ['The function of a runner extension is to:',['Trap the first cold, dirty metal','Feed shrinkage','Vent gases','Hold the core'],0,'Also called a runner well.'],
+ ['An unpressurised gating system has its smallest area at:',['The sprue (choke at sprue base)','The ingates','The runner','The riser'],0,'Used for Al, Mg.'],
+ ['Feeding distance limits mean a long thin plate needs:',['More risers or chills, even if each riser is large enough','One very large riser','A thinner runner','Higher pouring temperature only'],0,'Centreline porosity otherwise.']];
+
+/* ---------- quiz ---------- */
+if(typeof Q!=='undefined'&&$('qs')){
+ const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length+7;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+ let done={};
+ const qRender=()=>{$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+  const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'};
+ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+ $('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+}
+/* ---------- deck navigation ---------- */
+{const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${i+1} · ${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+const mark=i=>{cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}};
+const go=(i,smooth=true)=>{i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);}
+const retheme=()=>{REDRAW.forEach(f=>f());if(typeof onTheme==='function')onTheme()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>

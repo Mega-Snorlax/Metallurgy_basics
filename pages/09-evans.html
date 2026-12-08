@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evans & Passivation Explorer</title>
+<meta name="claude:search" content="Interactive corrosion-kinetics lesson. Build an Evans (mixed-potential) diagram from anodic and cathodic Tafel lines to find the corrosion potential and current, add oxygen-diffusion limiting current, convert current to corrosion rate, then explore the anodic polarisation curve of an active–passive metal and see how oxidiser strength decides active, unstable or passive corrosion. Includes exam traps and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA an engineering wall chart you can point at, one diagram per page
+   PICTURE the live diagram itself, drawn to scale, driven by sliders and drags
+   COLOUR plain ground, carbon ink, molten orange for what you control; blue, red, green, violet for curves
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);
+--lb:light-dark(#2F6FB0,#7FB2EA);--lr:light-dark(#C23B30,#FF8A80);--lg:light-dark(#2E8B57,#6FD39B);--lv:light-dark(#7A4FB5,#B79BEA);--ly:light-dark(#A87A00,#E8C25A);
+--b:light-dark(#B5D0EA,#2A4B69);--r:light-dark(#F0ABA2,#70312D);--y:light-dark(#EEDB86,#695A1F);--o:light-dark(#F6BE8A,#7E4721);--s:light-dark(#CFD0D6,#4C4D55);--g:light-dark(#B9E0C6,#24553A);--v:light-dark(#D6C6EE,#47386A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 17px/1.1 Archivo,sans-serif;max-width:16em}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig.short{height:clamp(260px,42vh,400px)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg text.t{font-size:15px;font-weight:600}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig svg .dash{stroke-dasharray:5 4}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 96px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:96px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+.ctl select{padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;padding:0 14px}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tr,ul.tr{padding-left:20px;margin:0}ol.tr li,ul.tr li{margin-bottom:6px}
+.eq{font-size:17px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+</style>
+<header class="bar">
+<div class="brand">Evans diagram · passivation</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide" id="evans" data-t="Evans diagram">
+<div class="wrap">
+<div class="head"><h2>Evans diagram: where anodic meets cathodic</h2><p>The metal corrodes at the potential where its dissolution current equals the cathodic current. Change the Tafel parameters and watch E<sub>corr</sub> and i<sub>corr</sub> move.</p></div>
+<div class="seg" id="pre"></div>
+<div class="two">
+<div><div class="fig" id="eFig"></div>
+<div class="ctl">
+<label for="Ea">Metal E_eq, V</label><input type="range" id="Ea" min="-1" max="0.4" step="0.01"><input type="number" id="Ean" min="-1" max="0.4" step="0.01">
+<label for="ia">log i₀ metal</label><input type="range" id="ia" min="-10" max="-3" step="0.1"><input type="number" id="ian" min="-10" max="-3" step="0.1">
+<label for="ba">Anodic b_a, V/dec</label><input type="range" id="ba" min="0.03" max="0.15" step="0.005"><input type="number" id="ban" min="0.03" max="0.15" step="0.005">
+<label for="Ec">Cathode E_eq, V</label><input type="range" id="Ec" min="-0.6" max="1.2" step="0.01"><input type="number" id="Ecn" min="-0.6" max="1.2" step="0.01">
+<label for="ic">log i₀ cathode</label><input type="range" id="ic" min="-12" max="-3" step="0.1"><input type="number" id="icn" min="-12" max="-3" step="0.1">
+<label for="bc">Cathodic b_c, V/dec</label><input type="range" id="bc" min="0.04" max="0.2" step="0.005"><input type="number" id="bcn" min="0.04" max="0.2" step="0.005">
+<label for="iL">log i_L (diffusion)</label><input type="range" id="iL" min="-7" max="0" step="0.1"><input type="number" id="iLn" min="-7" max="0" step="0.1">
+</div></div>
+<div class="card" id="eOut" aria-live="polite"></div>
+</div>
+<p class="note" style="margin-top:14px">Potentials vs SHE, currents in A/cm². Cathodic branch: Tafel plus concentration polarisation, η = −b<sub>c</sub> log(i/i₀) + (0.059/n) log(1 − i/i<sub>L</sub>). Presets use textbook-style values for illustration.</p>
+</div>
+</section>
+
+<section class="slide" id="passive" data-t="Active–passive">
+<div class="wrap">
+<div class="head"><h2>Anodic polarisation of an active–passive metal</h2><p>Past the primary passivation potential the current collapses as a protective film forms. Where the cathodic curve crosses decides the outcome.</p></div>
+<div class="seg" id="ox"></div>
+<div class="two">
+<div><div class="fig" id="pFig"></div>
+<div class="ctl"><label for="oE">Oxidiser E_eq, V</label><input type="range" id="oE" min="-0.4" max="1.6" step="0.01"><input type="number" id="oEn" min="-0.4" max="1.6" step="0.01">
+<label for="oi">log i₀ oxidiser</label><input type="range" id="oi" min="-12" max="-4" step="0.1"><input type="number" id="oin" min="-12" max="-4" step="0.1"></div></div>
+<div class="card" id="pOut" aria-live="polite"></div>
+</div>
+<p class="note" style="margin-top:14px">Schematic curve with typical magnitudes for a stainless-type alloy in acid: E<sub>pp</sub> = −0.10 V, i<sub>crit</sub> = 10⁻³, i<sub>pass</sub> = 10⁻⁷ A/cm², transpassive from +1.1 V.</p>
+</div>
+</section>
+
+<section class="slide" id="learn" data-t="Formulas & traps">
+<div class="wrap">
+<div class="head"><h2>Formulas and where marks are lost</h2><p>Mixed-potential theory: at E<sub>corr</sub> the sum of anodic currents equals the sum of cathodic currents, and no net current flows.</p></div>
+<div class="two">
+<div class="card">
+<div class="eq">Tafel: η = b log(i/i₀),  b = 2.303RT/(αnF) ≈ 0.118 V/decade for α = 0.5, n = 1, 25 °C</div>
+<div class="eq">Corrosion rate, mm/y = 3.27 × 10⁻³ · i<sub>corr</sub> (µA/cm²) · (M/n) / ρ</div>
+<div class="eq">Mass loss rate = i M / nF  (g cm⁻² s⁻¹)</div>
+<div class="eq">Stern–Geary: i<sub>corr</sub> = B / R<sub>p</sub>,  B = b<sub>a</sub>b<sub>c</sub> / [2.303 (b<sub>a</sub> + b<sub>c</sub>)]</div>
+<div class="eq">Limiting current: i<sub>L</sub> = nFDC<sub>b</sub>/δ</div>
+</div>
+<div class="card"><h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3><ol class="tr">
+<li><b>More active ≠ faster corrosion.</b> Zn in acid corrodes slower than Fe because H₂ evolution on Zn has a tiny i₀.</li>
+<li><b>Diffusion control:</b> in aerated neutral water, i<sub>corr</sub> ≈ i<sub>L</sub> of O₂; stirring or velocity raises it, metal kinetics barely matter.</li>
+<li><b>E<sub>corr</sub> is a mixed potential</b>, not an equilibrium potential: no single reaction is at equilibrium there.</li>
+<li><b>Passivity needs a cathodic current above i<sub>crit</sub></b> at E<sub>pp</sub>. Adding more oxidiser can reduce corrosion of an active–passive metal.</li>
+<li><b>Three intersections</b> mean an unstable state: the metal may be active or passive depending on history.</li>
+<li><b>Tafel extrapolation</b> of the linear parts of the measured curve back to E<sub>corr</sub> gives i<sub>corr</sub>.</li>
+<li><b>Cathodic protection</b> shifts the metal below E<sub>corr</sub>; anodic protection holds an active–passive metal in the passive range.</li>
+</ol></div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button class="btn" id="qReset">Reset quiz</button></p>
+</div>
+</section>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDRAW=[];
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function segSet(el,k){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===String(k)))}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{const v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;if(n)n.value=dp==null?v:(+v).toFixed(dp)}
+function bind(id,cb,dp){const r=$(id),n=$(id+'n');if(n)link(r,n,cb);else r.addEventListener('input',cb);return{get:()=>+r.value,set:v=>setPair(r,n,v,dp)}}
+/* fig: svg in a .fig box, redraw on resize; draw(svg,W,H) returns markup */
+function fig(el,draw,label){const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');if(label)sv.setAttribute('aria-label',label);el.append(sv);
+ const api={sv,W:0,H:0,redraw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;api.W=W;api.H=H;sv.innerHTML=draw(W,H)}};
+ const ro=new ResizeObserver(()=>api.redraw());ro.observe(el);REDRAW.push(api.redraw);return api}
+/* axes helper: returns {X,Y,iX,iY,grid} for linear or log scales */
+function niceTicks(a,b,n){const span=b-a,raw=span/Math.max(2,n);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999);const r=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9*s;t+=s)r.push(+t.toFixed(10));return r}
+function axes(o){const{W,H}=o;const m=Object.assign({l:58,r:20,t:16,b:46},o.m||{});const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=!!o.xlog,ly=!!o.ylog;const fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;
+ const x0=fx(o.x[0]),x1=fx(o.x[1]),y0=fy(o.y[0]),y1=fy(o.y[1]);
+ const X=v=>m.l+(fx(v)-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-fy(v))/(y1-y0)*ph;
+ const iX=px=>{const u=x0+(px-m.l)/pw*(x1-x0);return lx?10**u:u},iY=py=>{const u=y1-(py-m.t)/ph*(y1-y0);return ly?10**u:u};
+ let s='';const xt=o.xt||(lx?decades(o.x):niceTicks(o.x[0],o.x[1],pw/90)),yt=o.yt||(ly?decades(o.y):niceTicks(o.y[0],o.y[1],ph/60));
+ const xf=o.xf||(v=>lx?sup10(v):+v.toFixed(6)),yf=o.yf||(v=>ly?sup10(v):+v.toFixed(6));
+ if(o.grid!==false){for(const t of xt)s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ph}" opacity=".6"/>`;for(const t of yt)s+=`<line class="grid" x1="${m.l}" x2="${m.l+pw}" y1="${Y(t)}" y2="${Y(t)}" opacity=".6"/>`}
+ const skip=W<520?2:1;xt.forEach((t,i)=>{if(i%skip===0)s+=`<text class="m" x="${X(t)}" y="${m.t+ph+17}" text-anchor="middle">${xf(t)}</text>`});
+ for(const t of yt)s+=`<text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+ if(o.xl)s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+ if(o.yl)s+=`<text class="m" transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ const clip=`<clipPath id="${o.id||'cp'}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>`;
+ return{X,Y,iX,iY,m,pw,ph,s,clip,cid:o.id||'cp'}}
+function decades([a,b]){const r=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)r.push(10**e);return r}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup10(v){const e=Math.round(Math.log10(v));if(e===0)return '1';if(e===1)return '10';return '10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[d]).join('')}
+const path=(pts,X,Y)=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function drag(sv,cb){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();cb(e.clientX-r.left,e.clientY-r.top)};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+const f2=(v,d=2)=>(+v).toFixed(d);
+const sig=(v,n=3)=>{if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e5||a<1e-3)return v.toExponential(n-1).replace('e',' × 10^').replace(/\^\+?(-?)(\d+)/,(m,s,d)=>'^'+s+d).replace(/\^(-?\d+)/,(m,e)=>(e.startsWith('-')?'⁻':'')+e.replace('-','').split('').map(d=>SUP[d]).join(''));return (+v.toPrecision(n)).toLocaleString('en-US',{maximumSignificantDigits:n})};
+const LG=10**0;const F=96485;
+const S={Ea:bind('Ea',u1,2),ia:bind('ia',u1,1),ba:bind('ba',u1,3),Ec:bind('Ec',u1,2),ic:bind('ic',u1,1),bc:bind('bc',u1,3),iL:bind('iL',u1,1)};
+const PRE=[['Fe in acid, pH 1',{Ea:-0.44,ia:-7,ba:0.06,Ec:-0.06,ic:-6,bc:0.12,iL:0},{M:55.85,n:2,rho:7.87,m:'Fe'}],
+ ['Zn in acid, pH 1',{Ea:-0.76,ia:-5,ba:0.06,Ec:-0.06,ic:-10,bc:0.12,iL:0},{M:65.38,n:2,rho:7.13,m:'Zn'}],
+ ['Fe in aerated water, pH 7',{Ea:-0.44,ia:-7,ba:0.06,Ec:0.82,ic:-10,bc:0.12,iL:-5},{M:55.85,n:2,rho:7.87,m:'Fe'}],
+ ['…same, stirred (i_L ×10)',{Ea:-0.44,ia:-7,ba:0.06,Ec:0.82,ic:-10,bc:0.12,iL:-4},{M:55.85,n:2,rho:7.87,m:'Fe'}]];
+let MET=PRE[0][2];
+seg($('pre'),PRE.map((p,i)=>[i,p[0]]),0,i=>{const p=PRE[i];for(const k in p[1])S[k].set(p[1][k]);MET=p[2];u1()});
+const P=()=>Object.fromEntries(Object.entries(S).map(([k,v])=>[k,v.get()]));
+const Ean=(p,i)=>p.Ea+p.ba*Math.log10(i/10**p.ia);
+const Ecat=(p,i)=>{const iL=10**p.iL;if(i>=iL)return -5;return p.Ec-p.bc*Math.log10(i/10**p.ic)+0.0295*Math.log10(1-i/iL)};
+const ia_of=(p,E)=>10**(p.ia+(E-p.Ea)/p.ba);
+const ic_of=(p,E)=>{let lo=1e-16,hi=Math.min(10**p.iL,10)*0.9999999;if(Ecat(p,lo)<E)return 0;for(let k=0;k<80;k++){const m=Math.sqrt(lo*hi);if(Ecat(p,m)>E)lo=m;else hi=m}return Math.sqrt(lo*hi)};
+function corr(p){let lo=-16,hi=Math.min(p.iL,1);for(let k=0;k<80;k++){const m=(lo+hi)/2;if(Ean(p,10**m)<Ecat(p,10**m))lo=m;else hi=m}const i=10**((lo+hi)/2);return[i,Ean(p,i)]}
+const eF=fig($('eFig'),(W,H)=>{const p=P();const a=axes({W,H,x:[1e-12,1],y:[-1.0,1.2],xlog:1,xl:'Current density |i|, A/cm² (log)',yl:'Potential E, V vs SHE',id:'e1'});const{X,Y,m,pw}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ const A=[],C=[],N=[];for(let l=-12;l<=0;l+=0.02){const i=10**l;A.push([i,Ean(p,i)]);const e=Ecat(p,i);if(e>-4)C.push([i,e])}
+ const[ic,Ec]=corr(p);
+ for(let E=-1.0;E<=1.2;E+=0.004){const d=ia_of(p,E)-ic_of(p,E);N.push([Math.max(Math.abs(d),1e-13),E])}
+ s+=`<path d="${path(N,X,Y)}" fill="none" stroke="var(--mute)" stroke-width="2" opacity=".7"/>`;
+ s+=`<path d="${path(A,X,Y)}" fill="none" stroke="var(--lr)" stroke-width="3"/><path d="${path(C,X,Y)}" fill="none" stroke="var(--lb)" stroke-width="3"/>`;
+ s+=`<circle cx="${X(10**p.ia)}" cy="${Y(p.Ea)}" r="5" fill="var(--lr)"/><text class="f" x="${X(10**p.ia)+8}" y="${Y(p.Ea)+16}" style="fill:var(--lr)">M → Mⁿ⁺ + ne⁻ (i₀, E_eq)</text>`;
+ s+=`<circle cx="${X(10**p.ic)}" cy="${Y(p.Ec)}" r="5" fill="var(--lb)"/><text class="f" x="${X(10**p.ic)+8}" y="${Y(p.Ec)-8}" style="fill:var(--lb)">${p.Ec>0.5?'O₂ + 2H₂O + 4e⁻ → 4OH⁻':'2H⁺ + 2e⁻ → H₂'}</text>`;
+ if(p.iL<0)s+=`<line x1="${X(10**p.iL)}" x2="${X(10**p.iL)}" y1="${m.t}" y2="${Y(-1)}" stroke="var(--lb)" stroke-dasharray="3 4"/><text class="m" x="${X(10**p.iL)-4}" y="${Y(-0.95)}" text-anchor="end">i_L</text>`;
+ s+=`<line x1="${m.l}" x2="${X(ic)}" y1="${Y(Ec)}" y2="${Y(Ec)}" stroke="var(--hot)" stroke-dasharray="4 4"/><line x1="${X(ic)}" x2="${X(ic)}" y1="${Y(Ec)}" y2="${Y(-1)}" stroke="var(--hot)" stroke-dasharray="4 4"/><circle cx="${X(ic)}" cy="${Y(Ec)}" r="8" fill="var(--hot)" stroke="var(--panel)" stroke-width="2.5"/><text class="h" x="${X(ic)+12}" y="${Y(Ec)+5}">E_corr, i_corr</text>`;
+ s+=`<text class="m" x="${X(1e-11)}" y="${Y(1.12)}">grey: net measured current |i_a − i_c|</text>`;return s+'</g>'},'Evans diagram');
+function u1(){eF.redraw();const p=P();const[ic,Ec]=corr(p);const uA=ic*1e6;const CR=3.27e-3*uA*(MET.M/MET.n)/MET.rho;const B=p.ba*p.bc/(2.303*(p.ba+p.bc));const lim=p.iL<0&&ic>0.9*10**p.iL;
+ $('eOut').innerHTML=`<div class="sub">${lim?'Cathodic diffusion control':'Activation (Tafel) control'}</div><div class="big">i<sub>corr</sub> = ${sig(ic,2)} A/cm²</div><table><tbody><tr><td>E<sub>corr</sub></td><td class="n">${Ec.toFixed(3)} V</td></tr><tr><td>i<sub>corr</sub></td><td class="n">${sig(uA,3)} µA/cm²</td></tr><tr><td>Corrosion rate (${MET.m})</td><td class="n">${sig(CR,3)} mm/y</td></tr><tr><td>Stern–Geary B</td><td class="n">${(B*1000).toFixed(1)} mV</td></tr><tr><td>R<sub>p</sub> = B / i<sub>corr</sub></td><td class="n">${sig(B/ic,3)} Ω·cm²</td></tr></tbody></table>
+ <div class="hl">${lim?'The cathodic reaction cannot go faster than oxygen can diffuse in, so i_corr ≈ i_L. Stirring raises i_L and the corrosion rate.':'Both reactions are under charge-transfer control. A larger cathodic i₀ (a better catalyst for H₂) raises i_corr and E_corr.'}</div>
+ <p class="note">Corrosion rate uses 3.27 × 10⁻³ · i(µA/cm²) · (M/n)/ρ with M = ${MET.M}, n = ${MET.n}, ρ = ${MET.rho} g/cm³.</p>`}
+for(const k in PRE[0][1])S[k].set(PRE[0][1][k]);u1();
+
+/* ---------- slide 2: passivation ---------- */
+const AP={E0:-0.45,i0:-6,b:0.06,Epp:-0.10,icrit:-3,ipass:-7,Etp:1.1};
+const iact=E=>10**(AP.i0+(E-AP.E0)/AP.b);
+function ianode(E){if(E<AP.E0)return 0;const w=0.006;const act=Math.min(iact(E),10**AP.icrit*1.02);const sw=1/(1+Math.exp((E-AP.Epp)/w));const tp=E>AP.Etp?10**(AP.ipass+(E-AP.Etp)/0.05):0;return act*sw+10**AP.ipass*(1-sw)*(E>AP.E0+0.02?1:0)+tp}
+const oE=bind('oE',u2,2),oi=bind('oi',u2,1);
+const OXP=[['Weak oxidiser',0.0,-7],['Medium: unstable',0.6,-9],['Strong: passive',1.0,-8],['Very strong: transpassive',1.6,-8]];
+seg($('ox'),OXP.map((p,i)=>[i,p[0]]),1,i=>{oE.set(OXP[i][1]);oi.set(OXP[i][2]);u2()});
+const icat=E=>{const e=oE.get(),i0=10**oi.get();return E>=e?0:i0*10**((e-E)/0.12)};
+function inter(){const r=[];let prev=null;for(let E=-0.45;E<=1.6;E+=0.001){const d=Math.log10(ianode(E)+1e-14)-Math.log10(icat(E)+1e-14);if(prev!=null&&Math.sign(d)!==Math.sign(prev)&&icat(E)>0)r.push([E,icat(E)]);prev=d}return r}
+const pF=fig($('pFig'),(W,H)=>{const a=axes({W,H,x:[1e-9,1],y:[-0.6,1.6],xlog:1,xl:'Current density, A/cm² (log)',yl:'Potential E, V vs SHE',id:'p1'});const{X,Y,m,pw}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ s+=`<rect x="${m.l}" y="${Y(AP.Etp)}" width="${pw}" height="${Y(AP.Epp+0.05)-Y(AP.Etp)}" fill="var(--g)" opacity=".35"/><rect x="${m.l}" y="${Y(AP.Epp)}" width="${pw}" height="${Y(AP.E0)-Y(AP.Epp)}" fill="var(--r)" opacity=".3"/><rect x="${m.l}" y="${Y(1.6)}" width="${pw}" height="${Y(AP.Etp)-Y(1.6)}" fill="var(--y)" opacity=".35"/>`;
+ s+=`<text class="f" x="${X(1e-8)}" y="${Y(0.5)}">passive</text><text class="f" x="${X(1e-8)}" y="${Y(-0.3)}">active</text><text class="f" x="${X(1e-8)}" y="${Y(1.4)}">transpassive</text>`;
+ const A=[];for(let E=AP.E0+0.001;E<=1.6;E+=0.002)A.push([Math.max(ianode(E),1e-10),E]);s+=`<path d="${path(A,X,Y)}" fill="none" stroke="var(--lr)" stroke-width="3.5"/>`;
+ const C=[];for(let E=-0.6;E<=oE.get();E+=0.004){const i=icat(E);if(i>1e-10)C.push([i,E])}s+=`<path d="${path(C,X,Y)}" fill="none" stroke="var(--lb)" stroke-width="3"/>`;
+ s+=`<circle cx="${X(10**AP.icrit)}" cy="${Y(AP.Epp)}" r="5" fill="var(--ink)"/><text class="f" x="${X(10**AP.icrit)+8}" y="${Y(AP.Epp)+4}">E_pp, i_crit</text><text class="f" x="${X(10**AP.ipass)+8}" y="${Y(0.3)}">i_pass</text><text class="f" x="${X(10**AP.ipass)+8}" y="${Y(AP.Etp)+16}">E_tp</text>`;
+ for(const [E,i] of inter())s+=`<circle cx="${X(i)}" cy="${Y(E)}" r="8" fill="var(--hot)" stroke="var(--panel)" stroke-width="2.5"/>`;
+ return s+'</g>'},'Active-passive anodic curve with a cathodic curve');
+function u2(){pF.redraw();const r=inter();let st,tx;const inActive=r.filter(([E])=>E<AP.Epp),inPass=r.filter(([E])=>E>=AP.Epp&&E<AP.Etp),inTp=r.filter(([E])=>E>=AP.Etp);
+ if(r.length>=3){st='Unstable: active or passive';tx='Three intersections. The middle one is unstable; the metal sits in the active or the passive state depending on how it got there. A scratch can make it go active.'}
+ else if(inTp.length){st='Transpassive corrosion';tx='The oxidiser is so strong that the film itself dissolves (e.g. as CrO₄²⁻). Corrosion rises again.'}
+ else if(inPass.length){st='Spontaneous passivation';tx='The cathodic current exceeds i_crit at E_pp, so the metal passivates by itself and corrodes at i_pass.'}
+ else if(inActive.length){st='Active corrosion';tx='The cathodic curve meets the anodic curve in the active region. Corrosion rises as oxidiser strength rises, until passivation.'}
+ else{st='No intersection';tx='Move the oxidiser line.'}
+ const ic=r.length?Math.max(...r.map(x=>x[1])):0;
+ $('pOut').innerHTML=`<div class="sub">Oxidiser E_eq ${oE.get().toFixed(2)} V</div><div class="big">${st}</div><p>${tx}</p><table><tbody>${r.map(([E,i],k)=>`<tr><td>Intersection ${k+1}</td><td class="n">${E.toFixed(2)} V, ${sig(i,2)} A/cm²</td></tr>`).join('')}</tbody></table><div class="hl">Passivation needs the cathodic current to exceed i_crit = 10⁻³ A/cm² at E_pp. Alloying with Cr lowers i_crit and E_pp, making that easier.</div>`}
+oE.set(0.6);oi.set(-9);u2();
+
+const Q=[
+ ['At the corrosion potential, which statement is true?',['Total anodic current equals total cathodic current','The metal is at its equilibrium potential','No reaction occurs','i_corr = i₀ of the metal'],0,'E_corr is a mixed potential; net current is zero.'],
+ ['Zn (E° = −0.76 V) corrodes slower than Fe (−0.44 V) in the same acid mainly because:',['H₂ evolution on Zn has a much lower exchange current density','Zn is more noble','Zn passivates in acid','Zn has a higher Tafel slope'],0,'Kinetics, not just thermodynamics, set i_corr.'],
+ ['Iron in aerated neutral water corrodes at a rate controlled by:',['Oxygen diffusion (limiting current)','Iron dissolution kinetics','Hydrogen evolution','The Tafel slope of iron'],0,'The cathodic curve meets the anodic line on its vertical i_L part.'],
+ ['A Tafel slope of 0.118 V/decade corresponds to:',['α = 0.5, n = 1 at 25 °C','α = 1, n = 2','α = 0.5, n = 2','No physical meaning'],0,'b = 2.303RT/(αnF) = 0.0591/0.5.'],
+ ['i_corr = 10 µA/cm² for iron (M = 55.85, n = 2, ρ = 7.87). Corrosion rate is about:',['0.116 mm/y','1.16 mm/y','0.0116 mm/y','11.6 mm/y'],0,'3.27e-3 × 10 × 27.9 / 7.87 ≈ 0.116 mm/y.'],
+ ['For an active–passive metal, spontaneous passivation requires:',['Cathodic current greater than i_crit at E_pp','A weak oxidiser','Removing all oxygen','A potential below E_corr'],0,'Only then does the cathodic curve meet the anodic one in the passive range only.'],
+ ['Three intersections of anodic and cathodic curves indicate:',['An unstable state: active or passive depending on history','Maximum corrosion','Transpassivity','Cathodic protection'],0,'The middle intersection is electrically unstable.'],
+ ['In the Stern–Geary relation i_corr = B/R_p, R_p is:',['The slope dE/di near E_corr','The solution resistance','The Tafel slope','The film resistance only'],0,'Polarisation resistance from a small linear sweep.'],
+ ['Increasing solution velocity in aerated water typically:',['Raises i_L and the corrosion rate of Fe','Lowers the corrosion rate of Fe','Has no effect','Passivates Fe'],0,'Thinner diffusion layer, larger limiting current.'],
+ ['Anodic protection works only for metals that:',['Show an active–passive transition','Are noble','Corrode under diffusion control','Have high i₀ for H₂'],0,'It holds the metal at a potential in its passive range.']];
+
+/* ---------- quiz ---------- */
+if(typeof Q!=='undefined'&&$('qs')){
+ const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length+7;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+ let done={};
+ const qRender=()=>{$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+  const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'};
+ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+ $('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+}
+/* ---------- deck navigation ---------- */
+{const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${i+1} · ${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+const mark=i=>{cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}};
+const go=(i,smooth=true)=>{i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);}
+const retheme=()=>{REDRAW.forEach(f=>f());if(typeof onTheme==='function')onTheme()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>

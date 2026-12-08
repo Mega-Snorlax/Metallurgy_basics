@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constitutional Supercooling</title>
+<meta name="claude:search" content="Interactive lesson on constitutional supercooling at a solidifying alloy front. Change thermal gradient, growth velocity, alloy content and partition coefficient to compare the liquidus temperature ahead of the interface with the actual temperature, see when a supercooled zone appears, and place the result on a gradient–velocity solidification map of planar, cellular and dendritic growth. Includes exam traps and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA an engineering wall chart you can point at, one diagram per page
+   PICTURE the live diagram itself, drawn to scale, driven by sliders and drags
+   COLOUR plain ground, carbon ink, molten orange for what you control; blue, red, green, violet for curves
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);
+--lb:light-dark(#2F6FB0,#7FB2EA);--lr:light-dark(#C23B30,#FF8A80);--lg:light-dark(#2E8B57,#6FD39B);--lv:light-dark(#7A4FB5,#B79BEA);--ly:light-dark(#A87A00,#E8C25A);
+--b:light-dark(#B5D0EA,#2A4B69);--r:light-dark(#F0ABA2,#70312D);--y:light-dark(#EEDB86,#695A1F);--o:light-dark(#F6BE8A,#7E4721);--s:light-dark(#CFD0D6,#4C4D55);--g:light-dark(#B9E0C6,#24553A);--v:light-dark(#D6C6EE,#47386A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 17px/1.1 Archivo,sans-serif;max-width:16em}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig.short{height:clamp(260px,42vh,400px)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg text.t{font-size:15px;font-weight:600}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig svg .dash{stroke-dasharray:5 4}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 96px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:96px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+.ctl select{padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;padding:0 14px}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tr,ul.tr{padding-left:20px;margin:0}ol.tr li,ul.tr li{margin-bottom:6px}
+.eq{font-size:17px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+</style>
+<header class="bar">
+<div class="brand">Constitutional supercooling</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide" id="front" data-t="Ahead of the front">
+<div class="wrap">
+<div class="head"><h2>Liquidus ahead of the front vs actual temperature</h2><p>Solute rejected by the growing solid piles up in front of it, so the local liquidus temperature rises with distance. If the real temperature rises more slowly, the liquid there is supercooled by composition alone.</p></div>
+<div class="two">
+<div><div class="fig" id="fFig"></div>
+<div class="ctl">
+<label for="G">Gradient G, K/mm</label><input type="range" id="G" min="0" max="3" step="0.01"><span class="k" id="Gv" style="font-weight:600"></span>
+<label for="V">Velocity V, µm/s</label><input type="range" id="V" min="-1" max="3" step="0.01"><span class="k" id="Vv" style="font-weight:600"></span>
+<label for="C0">Alloy C₀, wt%</label><input type="range" id="C0" min="0.05" max="6" step="0.05"><input type="number" id="C0n" min="0.05" max="6" step="0.05">
+<label for="k">Partition coeff. k</label><input type="range" id="k" min="0.05" max="0.95" step="0.01"><input type="number" id="kn" min="0.05" max="0.95" step="0.01">
+</div></div>
+<div class="card" id="fOut" aria-live="polite"></div>
+</div>
+<p class="note" style="margin-top:14px">Steady-state planar front: C<sub>L</sub>(x) = C₀[1 + ((1 − k)/k) e<sup>−Vx/D</sup>], T<sub>L</sub>(x) = T<sub>m</sub> + mC<sub>L</sub>(x). Defaults are close to Al–Cu: m = −3.4 K per wt%, D = 3 × 10⁻⁹ m²/s. Gradient and velocity sliders are log₁₀ scales.</p>
+</div>
+</section>
+
+<section class="slide" id="map" data-t="G–V map">
+<div class="wrap">
+<div class="head"><h2>Solidification map: gradient vs velocity</h2><p>The ratio G/V sets the morphology; the product G·V (the cooling rate) sets how fine it is.</p></div>
+<div class="two"><div class="fig" id="mFig"></div><div class="card" id="mOut" aria-live="polite"></div></div>
+<p class="note" style="margin-top:14px">Region boundaries other than the planar limit are schematic: cellular growth is taken up to G/V one tenth of the critical value, equiaxed growth below one thousandth of it.</p>
+</div>
+</section>
+
+<section class="slide" id="traps" data-t="Formulas & traps">
+<div class="wrap">
+<div class="head"><h2>Formulas and where marks are lost</h2><p>The criterion compares the slope of the actual temperature with the slope of the liquidus at the interface.</p></div>
+<div class="two"><div class="card">
+<div class="eq">Planar front is stable if  G/V ≥ ΔT₀/D</div>
+<div class="eq">ΔT₀ = −mC₀(1 − k)/k  (freezing range of the alloy)</div>
+<div class="eq">Diffusion boundary layer thickness ≈ D/V</div>
+<div class="eq">Cooling rate Ṫ = G·V; dendrite arm spacing λ₂ ∝ Ṫ<sup>−n</sup>, n ≈ 1/3</div>
+</div>
+<div class="card"><h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3><ol class="tr">
+<li><b>Pure metals</b> have no constitutional supercooling (k = 1 or C₀ = 0); a planar front breaks down only with a negative thermal gradient.</li>
+<li><b>Raise G or lower V</b> to keep a planar front; this is how single crystals and directionally solidified blades are grown.</li>
+<li><b>Morphology sequence</b> as G/V falls: planar → cellular → columnar dendritic → equiaxed dendritic.</li>
+<li><b>Higher C₀ or smaller k</b> widens the freezing range and promotes dendrites.</li>
+<li><b>G/V decides the shape, G·V decides the scale.</b> Don’t mix them up.</li>
+<li><b>Equiaxed zone</b> in an ingot centre forms where G is low and the whole melt ahead is supercooled.</li>
+</ol></div></div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button class="btn" id="qReset">Reset quiz</button></p>
+</div>
+</section>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDRAW=[];
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function segSet(el,k){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===String(k)))}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{const v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;if(n)n.value=dp==null?v:(+v).toFixed(dp)}
+function bind(id,cb,dp){const r=$(id),n=$(id+'n');if(n)link(r,n,cb);else r.addEventListener('input',cb);return{get:()=>+r.value,set:v=>setPair(r,n,v,dp)}}
+/* fig: svg in a .fig box, redraw on resize; draw(svg,W,H) returns markup */
+function fig(el,draw,label){const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');if(label)sv.setAttribute('aria-label',label);el.append(sv);
+ const api={sv,W:0,H:0,redraw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;api.W=W;api.H=H;sv.innerHTML=draw(W,H)}};
+ const ro=new ResizeObserver(()=>api.redraw());ro.observe(el);REDRAW.push(api.redraw);return api}
+/* axes helper: returns {X,Y,iX,iY,grid} for linear or log scales */
+function niceTicks(a,b,n){const span=b-a,raw=span/Math.max(2,n);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999);const r=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9*s;t+=s)r.push(+t.toFixed(10));return r}
+function axes(o){const{W,H}=o;const m=Object.assign({l:58,r:20,t:16,b:46},o.m||{});const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=!!o.xlog,ly=!!o.ylog;const fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;
+ const x0=fx(o.x[0]),x1=fx(o.x[1]),y0=fy(o.y[0]),y1=fy(o.y[1]);
+ const X=v=>m.l+(fx(v)-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-fy(v))/(y1-y0)*ph;
+ const iX=px=>{const u=x0+(px-m.l)/pw*(x1-x0);return lx?10**u:u},iY=py=>{const u=y1-(py-m.t)/ph*(y1-y0);return ly?10**u:u};
+ let s='';const xt=o.xt||(lx?decades(o.x):niceTicks(o.x[0],o.x[1],pw/90)),yt=o.yt||(ly?decades(o.y):niceTicks(o.y[0],o.y[1],ph/60));
+ const xf=o.xf||(v=>lx?sup10(v):+v.toFixed(6)),yf=o.yf||(v=>ly?sup10(v):+v.toFixed(6));
+ if(o.grid!==false){for(const t of xt)s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ph}" opacity=".6"/>`;for(const t of yt)s+=`<line class="grid" x1="${m.l}" x2="${m.l+pw}" y1="${Y(t)}" y2="${Y(t)}" opacity=".6"/>`}
+ const skip=W<520?2:1;xt.forEach((t,i)=>{if(i%skip===0)s+=`<text class="m" x="${X(t)}" y="${m.t+ph+17}" text-anchor="middle">${xf(t)}</text>`});
+ for(const t of yt)s+=`<text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+ if(o.xl)s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+ if(o.yl)s+=`<text class="m" transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ const clip=`<clipPath id="${o.id||'cp'}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>`;
+ return{X,Y,iX,iY,m,pw,ph,s,clip,cid:o.id||'cp'}}
+function decades([a,b]){const r=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)r.push(10**e);return r}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup10(v){const e=Math.round(Math.log10(v));if(e===0)return '1';if(e===1)return '10';return '10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[d]).join('')}
+const path=(pts,X,Y)=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function drag(sv,cb){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();cb(e.clientX-r.left,e.clientY-r.top)};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+const f2=(v,d=2)=>(+v).toFixed(d);
+const sig=(v,n=3)=>{if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e5||a<1e-3)return v.toExponential(n-1).replace('e',' × 10^').replace(/\^\+?(-?)(\d+)/,(m,s,d)=>'^'+s+d).replace(/\^(-?\d+)/,(m,e)=>(e.startsWith('-')?'⁻':'')+e.replace('-','').split('').map(d=>SUP[d]).join(''));return (+v.toPrecision(n)).toLocaleString('en-US',{maximumSignificantDigits:n})};
+const m=-3.4,Dl=3e-9,Tm=660;
+const G=bind('G',u),V=bind('V',u),C0=bind('C0',u,2),k=bind('k',u,2);
+const par=()=>({G:10**G.get()*1000,V:10**V.get()*1e-6,C0:C0.get(),k:k.get()});
+const dT0=p=>-m*p.C0*(1-p.k)/p.k;
+const crit=p=>dT0(p)/Dl;
+function morph(p){const r=(p.G/p.V)/crit(p);if(r>=1)return['Planar','var(--lb)'];if(r>=0.1)return['Cellular','var(--lg)'];if(r>=0.001)return['Columnar dendritic','var(--hot)'];return['Equiaxed dendritic','var(--lr)']}
+const fF=fig($('fFig'),(W,H)=>{const p=par();const L=Dl/p.V;const xm=5*L;const Ti=Tm+m*p.C0/p.k;const TL=x=>Tm+m*p.C0*(1+(1-p.k)/p.k*Math.exp(-p.V*x/Dl));const Ta=x=>Ti+p.G*x;
+ const ymin=Ti-2,ymax=Math.max(Tm+m*p.C0+4,Ti+8);const a=axes({W,H,x:[0,xm*1e6],y:[ymin,ymax],xl:'Distance ahead of the interface, µm',yl:'Temperature, °C',id:'f1'});const{X,Y,m:mm,ph}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ const A=[],B=[];for(let i=0;i<=300;i++){const x=xm*i/300;A.push([x*1e6,TL(x)]);B.push([x*1e6,Ta(x)])}
+ const sup=[];for(let i=0;i<=300;i++){const x=xm*i/300;if(TL(x)>Ta(x))sup.push(x)}
+ if(sup.length){const pts=[];for(const x of sup)pts.push([x*1e6,TL(x)]);for(const x of sup.slice().reverse())pts.push([x*1e6,Ta(x)]);s+=`<path d="${path(pts,X,Y)}Z" fill="var(--hot)" opacity=".3"/>`}
+ s+=`<rect x="${mm.l}" y="${mm.t}" width="${X(0)-mm.l+2}" height="${ph}" fill="var(--b)"/>`;
+ s+=`<path d="${path(A,X,Y)}" fill="none" stroke="var(--lr)" stroke-width="3"/><path d="${path(B,X,Y)}" fill="none" stroke="var(--lb)" stroke-width="3"/>`;
+ s+=`<line x1="${X(L*1e6)}" x2="${X(L*1e6)}" y1="${mm.t}" y2="${mm.t+ph}" stroke="var(--mute)" stroke-dasharray="3 4"/><text class="m" x="${X(L*1e6)+4}" y="${mm.t+ph-8}">D/V = ${sig(L*1e6,2)} µm</text>`;
+ s+=`<text class="f" x="${X(xm*0.97e6)}" y="${Y(TL(xm*0.97))-8}" text-anchor="end" style="fill:var(--lr)">liquidus T_L(x)</text><text class="f" x="${X(xm*0.6e6)}" y="${Y(Ta(xm*0.6))+(Ta(xm*0.6)>TL(xm*0.6)?-8:18)}" style="fill:var(--lb)">actual T = T_i + Gx</text>`;
+ if(sup.length)s+=`<text class="h" x="${X(sup[Math.floor(sup.length/2)]*1e6)}" y="${Y((TL(sup[Math.floor(sup.length/2)])+Ta(sup[Math.floor(sup.length/2)]))/2)+4}" text-anchor="middle">supercooled</text>`;
+ return s+'</g>'},'Liquidus and actual temperature ahead of the front');
+function u(){const p=par();$('Gv').textContent=sig(p.G/1000,3)+' K/mm';$('Vv').textContent=sig(p.V*1e6,3)+' µm/s';fF.redraw();mF.redraw();const r=(p.G/p.V)/crit(p);const mo=morph(p);const Gc=crit(p)*p.V/1000;
+ $('fOut').innerHTML=`<div class="sub">${p.C0} wt% solute, k = ${p.k}</div><div class="big" style="color:${mo[1]}">${mo[0]}</div><table><tbody><tr><td>Freezing range ΔT₀</td><td class="n">${dT0(p).toFixed(1)} K</td></tr><tr><td>G/V actual</td><td class="n">${sig(p.G/p.V/1e9,3)} K·s/mm²</td></tr><tr><td>ΔT₀/D (needed)</td><td class="n">${sig(crit(p)/1e9,3)} K·s/mm²</td></tr><tr><td>Ratio</td><td class="n">${sig(r,3)}</td></tr><tr><td>G needed for planar at this V</td><td class="n">${sig(Gc,3)} K/mm</td></tr><tr><td>Cooling rate G·V</td><td class="n">${sig(p.G*p.V,3)} K/s</td></tr></tbody></table><div class="hl">${r>=1?'The actual gradient is steeper than the liquidus at the interface: any bump on the front meets hotter liquid and melts back.':'A bump on the front reaches liquid below its liquidus and grows: the planar front breaks down.'}</div>`;
+ $('mOut').innerHTML=`<div class="sub">G = ${sig(p.G/1000,3)} K/mm, V = ${sig(p.V*1e6,3)} µm/s</div><div class="big" style="color:${mo[1]}">${mo[0]}</div><p>Lines of constant G/V run at 45° on this log–log map; moving along them changes only the scale of the structure. Lines of constant G·V (dashed) are cooling rate.</p><p class="note">Drag on the map to change G and V together.</p>`}
+const mF=fig($('mFig'),(W,H)=>{const p=par();const c=crit(p);const a=axes({W,H,x:[0.1,1000],y:[1,1000],xlog:1,ylog:1,xl:'Growth velocity V, µm/s (log)',yl:'Gradient G, K/mm (log)',id:'m1'});const{X,Y,m:mm,pw,ph}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ const line=f=>[[0.1,c*f*0.1e-6/1000],[1000,c*f*1000e-6/1000]];const poly=(f1,f2)=>{const A=line(f1),B=line(f2);return `M${X(A[0][0])},${Y(A[0][1])}L${X(A[1][0])},${Y(A[1][1])}L${X(B[1][0])},${Y(B[1][1])}L${X(B[0][0])},${Y(B[0][1])}Z`};
+ s+=`<path d="${poly(1,1e6)}" fill="var(--b)" opacity=".6"/><path d="${poly(0.1,1)}" fill="var(--g)" opacity=".6"/><path d="${poly(0.001,0.1)}" fill="var(--o)" opacity=".6"/><path d="${poly(1e-7,0.001)}" fill="var(--r)" opacity=".6"/>`;
+ for(const cr of [0.1,1,10,100,1000]){s+=`<line x1="${X(0.1)}" y1="${Y(cr/(0.1e-6)/1000)}" x2="${X(1000)}" y2="${Y(cr/(1000e-6)/1000)}" stroke="var(--mute)" stroke-dasharray="3 5"/>`}
+ s+=`<text class="f" x="${X(0.15)}" y="${Y(600)}">planar</text><text class="f" x="${X(1.5)}" y="${Y(Math.min(800,c*0.3*1.5e-6/1000))}">cellular</text><text class="f" x="${X(900)}" y="${Y(Math.min(700,c*0.01*400e-6/1000))}" text-anchor="end">columnar dendritic</text><text class="f" x="${X(300)}" y="${Y(1.6)}" text-anchor="middle">equiaxed</text>`;
+ s+=`<circle cx="${X(p.V*1e6)}" cy="${Y(p.G/1000)}" r="8" fill="var(--hot)" stroke="var(--panel)" stroke-width="2.5"/>`;mF.a=a;return s+'</g>'},'G–V solidification map');
+drag(mF.sv,(px,py)=>{if(!mF.a)return;V.set(+Math.log10(clamp(mF.a.iX(px),0.1,1000)).toFixed(2));G.set(+Math.log10(clamp(mF.a.iY(py),1,1000)).toFixed(2));u()});
+G.set(1.5);V.set(1);C0.set(2);k.set(0.17);u();
+
+const Q=[
+ ['A planar solid–liquid interface in an alloy is stable when:',['G/V ≥ ΔT₀/D','G·V ≥ ΔT₀/D','G/V ≤ ΔT₀/D','V/G ≥ D/ΔT₀ only for pure metals'],0,'The actual gradient must exceed the liquidus gradient at the interface.'],
+ ['To keep a planar front at a higher growth rate, you must:',['Raise the thermal gradient G in proportion','Lower G','Add more solute','Lower the diffusivity'],0,'Hold G/V constant.'],
+ ['Constitutional supercooling is caused by:',['Solute rejected ahead of the front raising the local liquidus','Heat flow from solid to liquid','Impurities on the mould wall','Negative thermal gradient only'],0,'The liquid near the front is solute-rich (for k < 1).'],
+ ['The freezing range ΔT₀ of an alloy with m = −3.4 K/%, C₀ = 2 %, k = 0.17 is about:',['33 K','6.8 K','40 K','1.4 K'],0,'3.4 × 2 × 0.83 / 0.17 ≈ 33 K.'],
+ ['As G/V decreases, the morphology changes:',['Planar → cellular → columnar dendritic → equiaxed','Equiaxed → dendritic → planar','Cellular → planar → dendritic','It does not change'],0,'More constitutional supercooling, more unstable front.'],
+ ['The product G·V controls:',['The cooling rate and hence the fineness (arm spacing)','The morphology type','The partition coefficient','The liquidus slope'],0,'λ₂ decreases as cooling rate rises.'],
+ ['Pure metals solidifying with a positive gradient have:',['No constitutional supercooling; the front is planar','Dendrites always','Cells','An equiaxed zone'],0,'No solute, no solute pile-up.'],
+ ['The thickness of the solute boundary layer ahead of the front is about:',['D/V','V/D','DV','G/V'],0,'Exponential decay length of C_L(x).'],
+ ['Smaller k (k < 1) means:',['More solute rejection and a larger ΔT₀','Less solute rejection','No segregation','Planar growth always'],0,'ΔT₀ ∝ (1 − k)/k.'],
+ ['Single-crystal turbine blades are grown with:',['High G and low V','Low G and high V','No gradient','Equiaxed solidification'],0,'High G/V keeps the front planar or cellular.']];
+
+/* ---------- quiz ---------- */
+if(typeof Q!=='undefined'&&$('qs')){
+ const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length+7;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+ let done={};
+ const qRender=()=>{$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+  const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'};
+ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+ $('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+}
+/* ---------- deck navigation ---------- */
+{const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${i+1} · ${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+const mark=i=>{cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}};
+const go=(i,smooth=true)=>{i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);}
+const retheme=()=>{REDRAW.forEach(f=>f());if(typeof onTheme==='function')onTheme()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>

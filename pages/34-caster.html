@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Continuous Casting</title>
+<meta name="claude:search" content="Interactive continuous casting lesson. A curved slab caster with ladle, tundish, submerged entry nozzle, oscillating water-cooled mould, foot rolls, spray zones and torch cut. Change casting speed, slab thickness and superheat to see the liquid core, shell thickness at mould exit and the metallurgical length from the square-root law. Includes exam traps and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA an engineering wall chart you can point at, one diagram per page
+   PICTURE the live diagram itself, drawn to scale, driven by sliders and drags
+   COLOUR plain ground, carbon ink, molten orange for what you control; blue, red, green, violet for curves
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);
+--lb:light-dark(#2F6FB0,#7FB2EA);--lr:light-dark(#C23B30,#FF8A80);--lg:light-dark(#2E8B57,#6FD39B);--lv:light-dark(#7A4FB5,#B79BEA);--ly:light-dark(#A87A00,#E8C25A);
+--b:light-dark(#B5D0EA,#2A4B69);--r:light-dark(#F0ABA2,#70312D);--y:light-dark(#EEDB86,#695A1F);--o:light-dark(#F6BE8A,#7E4721);--s:light-dark(#CFD0D6,#4C4D55);--g:light-dark(#B9E0C6,#24553A);--v:light-dark(#D6C6EE,#47386A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 17px/1.1 Archivo,sans-serif;max-width:16em}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig.short{height:clamp(260px,42vh,400px)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg text.t{font-size:15px;font-weight:600}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig svg .dash{stroke-dasharray:5 4}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 96px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:96px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+.ctl select{padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;padding:0 14px}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tr,ul.tr{padding-left:20px;margin:0}ol.tr li,ul.tr li{margin-bottom:6px}
+.eq{font-size:17px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+</style>
+<header class="bar">
+<div class="brand">Continuous caster · shell growth · metallurgical length</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide" id="caster" data-t="Caster">
+<div class="wrap">
+<div class="head"><h2>Curved slab caster</h2><p>The liquid core (orange) shrinks as the shell thickens. Where it closes is the metallurgical length. Click a part to learn what it does.</p></div>
+<div class="fig" id="mFig" style="height:clamp(300px,50vh,520px)"></div>
+<div class="two" style="margin-top:14px"><div class="ctl" style="margin-top:0"><label for="v">Casting speed, m/min</label><input type="range" id="v" min="0.5" max="3" step="0.05"><input type="number" id="vn" min="0.5" max="3" step="0.05">
+<label for="D">Slab thickness, mm</label><input type="range" id="D" min="150" max="300" step="5"><input type="number" id="Dn" min="150" max="300" step="5">
+<label for="sh">Superheat, °C</label><input type="range" id="sh" min="10" max="50" step="1"><input type="number" id="shn" min="10" max="50" step="1"></div>
+<div class="card" id="mOut" aria-live="polite"></div></div>
+</div>
+</section>
+
+<section class="slide" id="shell" data-t="Shell growth">
+<div class="wrap">
+<div class="head"><h2>Shell thickness: the square-root law</h2><p>s = K√t. Solidification ends when s reaches half the thickness, so the metallurgical length is L = v·(D/2K)².</p></div>
+<div class="two"><div class="fig" id="sFig"></div><div class="card" id="sOut" aria-live="polite"></div></div>
+<p class="note" style="margin-top:14px">Model: K ≈ 20 mm/min<sup>½</sup> in the mould (air gap and mould flux limit heat transfer), ≈ 27 mm/min<sup>½</sup> under the sprays, reduced slightly by superheat; mould 0.8 m; machine metallurgical length 38 m. Typical textbook values; real K depends on grade and cooling practice.</p>
+</div>
+</section>
+
+<section class="slide" id="traps" data-t="Formulas & traps">
+<div class="wrap">
+<div class="head"><h2>Formulas and where marks are lost</h2><p>Productivity rises with speed, but the shell must survive mould exit and the core must close before the cut.</p></div>
+<div class="two"><div class="card">
+<div class="eq">s = K √t,  t = z / v</div>
+<div class="eq">Metallurgical length: L<sub>m</sub> = v (D / 2K)²</div>
+<div class="eq">Full solidification time: t<sub>f</sub> = (D / 2K)²</div>
+<div class="eq">Throughput (t/min) = ρ · W · D · v</div>
+<p class="note">Doubling the speed doubles L<sub>m</sub>; doubling the thickness quadruples it.</p></div>
+<div class="card"><h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3><ol class="tr">
+<li><b>Mould removes only ~10–20 % of the heat</b> but forms the shell; the sprays and radiation remove most of it.</li>
+<li><b>Breakout</b>: a thin shell at mould exit tears and liquid steel escapes. Caused by too high a speed, sticking or poor lubrication.</li>
+<li><b>Mould oscillation with negative strip</b> (mould moves down faster than the strand) stops sticking; it leaves oscillation marks.</li>
+<li><b>Mould flux</b> lubricates, insulates the meniscus, absorbs inclusions and controls heat flux.</li>
+<li><b>Tundish</b> is a buffer and inclusion-float-out vessel; the SEN prevents reoxidation.</li>
+<li><b>Centreline segregation</b> forms where the core closes; soft reduction near L<sub>m</sub> and electromagnetic stirring reduce it.</li>
+<li><b>High superheat</b> thins the shell and widens the columnar zone; low superheat risks nozzle freezing.</li>
+</ol></div></div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button class="btn" id="qReset">Reset quiz</button></p>
+</div>
+</section>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDRAW=[];
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function segSet(el,k){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===String(k)))}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{const v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;if(n)n.value=dp==null?v:(+v).toFixed(dp)}
+function bind(id,cb,dp){const r=$(id),n=$(id+'n');if(n)link(r,n,cb);else r.addEventListener('input',cb);return{get:()=>+r.value,set:v=>setPair(r,n,v,dp)}}
+/* fig: svg in a .fig box, redraw on resize; draw(svg,W,H) returns markup */
+function fig(el,draw,label){const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');if(label)sv.setAttribute('aria-label',label);el.append(sv);
+ const api={sv,W:0,H:0,redraw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;api.W=W;api.H=H;sv.innerHTML=draw(W,H)}};
+ const ro=new ResizeObserver(()=>api.redraw());ro.observe(el);REDRAW.push(api.redraw);return api}
+/* axes helper: returns {X,Y,iX,iY,grid} for linear or log scales */
+function niceTicks(a,b,n){const span=b-a,raw=span/Math.max(2,n);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999);const r=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9*s;t+=s)r.push(+t.toFixed(10));return r}
+function axes(o){const{W,H}=o;const m=Object.assign({l:58,r:20,t:16,b:46},o.m||{});const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=!!o.xlog,ly=!!o.ylog;const fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;
+ const x0=fx(o.x[0]),x1=fx(o.x[1]),y0=fy(o.y[0]),y1=fy(o.y[1]);
+ const X=v=>m.l+(fx(v)-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-fy(v))/(y1-y0)*ph;
+ const iX=px=>{const u=x0+(px-m.l)/pw*(x1-x0);return lx?10**u:u},iY=py=>{const u=y1-(py-m.t)/ph*(y1-y0);return ly?10**u:u};
+ let s='';const xt=o.xt||(lx?decades(o.x):niceTicks(o.x[0],o.x[1],pw/90)),yt=o.yt||(ly?decades(o.y):niceTicks(o.y[0],o.y[1],ph/60));
+ const xf=o.xf||(v=>lx?sup10(v):+v.toFixed(6)),yf=o.yf||(v=>ly?sup10(v):+v.toFixed(6));
+ if(o.grid!==false){for(const t of xt)s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ph}" opacity=".6"/>`;for(const t of yt)s+=`<line class="grid" x1="${m.l}" x2="${m.l+pw}" y1="${Y(t)}" y2="${Y(t)}" opacity=".6"/>`}
+ const skip=W<520?2:1;xt.forEach((t,i)=>{if(i%skip===0)s+=`<text class="m" x="${X(t)}" y="${m.t+ph+17}" text-anchor="middle">${xf(t)}</text>`});
+ for(const t of yt)s+=`<text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+ if(o.xl)s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+ if(o.yl)s+=`<text class="m" transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ const clip=`<clipPath id="${o.id||'cp'}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>`;
+ return{X,Y,iX,iY,m,pw,ph,s,clip,cid:o.id||'cp'}}
+function decades([a,b]){const r=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)r.push(10**e);return r}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup10(v){const e=Math.round(Math.log10(v));if(e===0)return '1';if(e===1)return '10';return '10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[d]).join('')}
+const path=(pts,X,Y)=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function drag(sv,cb){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();cb(e.clientX-r.left,e.clientY-r.top)};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+const f2=(v,d=2)=>(+v).toFixed(d);
+const sig=(v,n=3)=>{if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e5||a<1e-3)return v.toExponential(n-1).replace('e',' × 10^').replace(/\^\+?(-?)(\d+)/,(m,s,d)=>'^'+s+d).replace(/\^(-?\d+)/,(m,e)=>(e.startsWith('-')?'⁻':'')+e.replace('-','').split('').map(d=>SUP[d]).join(''));return (+v.toPrecision(n)).toLocaleString('en-US',{maximumSignificantDigits:n})};
+const v=bind('v',u,2),D=bind('D',u),sh=bind('sh',u);const Rr=9,ML=0.8,LMX=38,CUT=42;
+const Km=()=>20*(1-0.004*(sh.get()-20)),Ks=()=>27*(1-0.004*(sh.get()-20));
+function s_of(z,vv=v.get()){const t=z/vv;const tm=ML/vv;if(t<=tm)return Km()*Math.sqrt(t);const s0=Km()*Math.sqrt(tm);const t0=(s0/Ks())**2;return Ks()*Math.sqrt(t0+t-tm)}
+function Lm(vv=v.get()){const h=D.get()/2;let lo=0,hi=400;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(s_of(m,vv)<h)lo=m;else hi=m}return(lo+hi)/2}
+const P=s=>{if(s<1)return[[0,s],[1,0]];const ar=Math.PI/2*Rr;if(s<1+ar){const f=(s-1)/Rr;return[[Rr-Rr*Math.cos(f),1+Rr*Math.sin(f)],[Math.cos(f),-Math.sin(f)]]}return[[Rr+(s-1-ar),1+Rr],[0,-1]]};
+const PARTS={ladle:['Ladle','Treated steel (150–300 t) arrives from secondary metallurgy. A shroud protects the stream from air.'],tund:['Tundish','Buffer between ladle and mould so the strand keeps casting during ladle change; dams and weirs help inclusions float into the cover flux.'],mould:['Water-cooled copper mould','About 0.8 m long, oscillating with negative strip. Forms a 10–20 mm shell at exit; mould flux lubricates and controls heat transfer.'],spray:['Secondary cooling (sprays)','Water or air-mist sprays between support rolls extract most of the heat and grow the shell. Too much cooling cracks the surface; too little causes bulging.'],core:['Liquid core and metallurgical length','The liquid pool closes at L_m. Soft reduction rolls near L_m squeeze out enriched liquid to cut centreline segregation.'],cut:['Torch cut-off','Oxy-fuel torches cut the fully solid strand into slabs. The core must close before here.']};
+let pc='core';
+const mF=fig($('mFig'),(W,H)=>{const x0=-4,x1=Rr+CUT-1-Math.PI/2*Rr+2,y0=-6.5,y1=1+Rr+2.5;const sc=Math.min((W-20)/(x1-x0),(H-20)/(y1-y0));const ox=(W-(x1-x0)*sc)/2-x0*sc,oy=(H-(y1-y0)*sc)/2-y0*sc;const T=(x,y)=>[ox+x*sc,oy+y*sc];const pt=p=>T(p[0],p[1]).map(n=>n.toFixed(1)).join(',');
+ const ex=6;const hw=D.get()/1000/2*ex;const L=Lm();const hi=k=>k===pc?'stroke="var(--hot)" stroke-width="3.5"':'stroke="var(--ink)" stroke-width="1"';
+ const A=[],B=[],C1=[],C2=[];for(let s=0;s<=CUT;s+=0.1){const[p,n]=P(s);A.push([p[0]-n[0]*hw,p[1]-n[1]*hw]);B.push([p[0]+n[0]*hw,p[1]+n[1]*hw]);if(s<=L){const c=hw*(1-s_of(s)/(D.get()/2));C1.push([p[0]-n[0]*c,p[1]-n[1]*c]);C2.push([p[0]+n[0]*c,p[1]+n[1]*c])}}
+ let g=`<path data-p="spray" d="M${A.map(pt).join('L')}L${B.reverse().map(pt).join('L')}Z" fill="var(--s)" ${hi('spray')}/>`;
+ if(C1.length>1)g+=`<path data-p="core" d="M${C1.map(pt).join('L')}L${C2.reverse().map(pt).join('L')}Z" fill="var(--o)" ${hi('core')}/>`;
+ for(let s=1.2;s<Math.min(25,CUT);s+=1.1){const[p,n]=P(s);for(const k of [-1,1]){const q=T(p[0]+n[0]*(hw+0.35)*k,p[1]+n[1]*(hw+0.35)*k);g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${Math.max(2,0.25*sc)}" fill="var(--panel)" stroke="var(--mute)"/>`}
+  if(s<20){const q=T(p[0]-n[0]*(hw+0.9),p[1]-n[1]*(hw+0.9));g+=`<circle data-p="spray" cx="${q[0]}" cy="${q[1]}" r="${Math.max(1.5,0.12*sc)}" fill="var(--lb)"/>`}}
+ const mt=T(-hw-0.25,-0.05),mb=T(hw+0.25,ML);g+=`<rect data-p="mould" x="${mt[0]}" y="${mt[1]}" width="${mb[0]-mt[0]}" height="${mb[1]-mt[1]}" fill="var(--lr)" opacity=".55" ${hi('mould')}/>`;
+ const t1=T(-2.6,-2.4),t2=T(2.6,-0.9);g+=`<path data-p="tund" d="M${T(-2.6,-2.4)}L${T(2.6,-2.4)}L${T(2.1,-0.9)}L${T(-2.1,-0.9)}Z" fill="var(--y)" ${hi('tund')}/><line x1="${T(0,-0.9)[0]}" y1="${T(0,-0.9)[1]}" x2="${T(0,0.3)[0]}" y2="${T(0,0.3)[1]}" stroke="var(--ink)" stroke-width="${Math.max(2,0.15*sc)}"/>`;
+ g+=`<path data-p="ladle" d="M${T(-2,-6.3)}L${T(2,-6.3)}L${T(1.6,-3.4)}L${T(-1.6,-3.4)}Z" fill="var(--o)" ${hi('ladle')}/><line x1="${T(0,-3.4)[0]}" y1="${T(0,-3.4)[1]}" x2="${T(0,-2.3)[0]}" y2="${T(0,-2.3)[1]}" stroke="var(--ink)" stroke-width="2"/>`;
+ const[cp]=P(CUT-0.5);const c=T(cp[0],cp[1]-hw-0.8);g+=`<path data-p="cut" d="M${c[0]-8},${c[1]-14}L${c[0]+8},${c[1]-14}L${c[0]},${c[1]}Z" fill="var(--hot)" ${hi('cut')}/>`;
+ const[lp]=P(Math.min(L,CUT));const lq=T(lp[0],lp[1]);g+=`<line x1="${lq[0]}" y1="${lq[1]-30}" x2="${lq[0]}" y2="${lq[1]+30}" stroke="var(--hot)" stroke-width="2" stroke-dasharray="4 3"/><text class="f" x="${lq[0]}" y="${L>CUT-8?lq[1]+48:lq[1]-36}" text-anchor="${L>CUT-8?'end':'middle'}">L<tspan baseline-shift="sub" font-size="10">m</tspan> = ${L.toFixed(1)} m${L>CUT?' (past cut!)':''}</text>`;
+ const lab=(x,y,t,a='start')=>{const q=T(x,y);return`<text class="f" x="${q[0]}" y="${q[1]}" text-anchor="${a}">${t}</text>`};
+ g+=lab(2.4,-5,'ladle')+lab(2.9,-1.6,'tundish')+lab(-hw-0.6,0.5,'mould','end')+lab(-0.6,1.6,'SEN','end')+lab(Rr*0.15,Rr*0.75,'spray zones','end')+lab(Rr+CUT-1-Math.PI/2*Rr-0.5,1+Rr-hw-1.6,'torch cut','end')+lab(Rr+6,1+Rr+hw+1.4,'support & withdrawal rolls');
+ return g},'Continuous slab caster schematic');
+mF.sv.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){pc=p.dataset.p;u()}});
+const sF=fig($('sFig'),(W,H)=>{const xm=Math.max(45,Lm()*1.1);const a=axes({W,H,x:[0,xm],y:[0,160],xl:'Distance below meniscus, m',yl:'Shell thickness, mm',id:'s1'});const{X,Y,m,ph,pw}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ s+=`<rect x="${X(0)}" y="${m.t}" width="${X(ML)-X(0)}" height="${ph}" fill="var(--r)" opacity=".35"/><text class="m" x="${X(ML)+4}" y="${m.t+14}">mould</text>`;
+ s+=`<line x1="${m.l}" x2="${m.l+pw}" y1="${Y(D.get()/2)}" y2="${Y(D.get()/2)}" stroke="var(--ink)" stroke-dasharray="5 4"/><text class="m" x="${m.l+pw-4}" y="${Y(D.get()/2)+16}" text-anchor="end">D/2 = ${D.get()/2} mm: fully solid</text>`;
+ s+=`<line x1="${m.l}" x2="${m.l+pw}" y1="${Y(10)}" y2="${Y(10)}" stroke="var(--lr)" stroke-dasharray="3 4"/><text class="m" x="${X(xm*0.5)}" y="${Y(10)-6}">~10 mm: breakout risk below at mould exit</text>`;
+ s+=`<line x1="${X(LMX)}" x2="${X(LMX)}" y1="${m.t}" y2="${m.t+ph}" stroke="var(--mute)" stroke-dasharray="6 4"/><text class="m" x="${X(LMX)-4}" y="${m.t+30}" text-anchor="end">machine limit ${LMX} m</text>`;
+ for(const vv of [0.8,1.2,1.8,2.5]){if(Math.abs(vv-v.get())<0.05)continue;const Pp=[];for(let z=0;z<=xm;z+=0.1){const t=s_of(z,vv);if(t>D.get()/2)break;Pp.push([z,t])}s+=`<path d="${path(Pp,X,Y)}" fill="none" stroke="var(--mute)" stroke-width="1.3"/><text class="m" x="${X(Pp[Pp.length-1][0])}" y="${Y(Pp[Pp.length-1][1])-6}" text-anchor="end">${vv} m/min</text>`}
+ const Pp=[];for(let z=0;z<=xm;z+=0.05){const t=s_of(z);Pp.push([z,Math.min(t,D.get()/2)]);if(t>D.get()/2)break}s+=`<path d="${path(Pp,X,Y)}" fill="none" stroke="var(--hot)" stroke-width="3.5"/>`;
+ const L=Lm();s+=`<circle cx="${X(L)}" cy="${Y(D.get()/2)}" r="7" fill="var(--hot)"/><circle cx="${X(ML)}" cy="${Y(s_of(ML))}" r="6" fill="var(--ink)"/>`;return s+'</g>'},'Shell thickness against distance');
+function u(){mF.redraw();sF.redraw();const L=Lm(),se=s_of(ML),tf=L/v.get();const tp=7.6*1.6*D.get()/1000*v.get();
+ const st=se<10?['Breakout risk at mould exit','var(--lr)']:L>LMX?['Liquid core past machine end','var(--lr)']:['Safe operating window','var(--lg)'];
+ $('mOut').innerHTML=`<div class="big" style="color:${st[1]}">${st[0]}</div><table><tbody><tr><td>Shell at mould exit</td><td class="n">${se.toFixed(1)} mm</td></tr><tr><td>Metallurgical length</td><td class="n">${L.toFixed(1)} m</td></tr><tr><td>Solidification time</td><td class="n">${tf.toFixed(1)} min</td></tr><tr><td>Throughput (1.6 m wide)</td><td class="n">${tp.toFixed(1)} t/min</td></tr></tbody></table><div class="hl"><b>${PARTS[pc][0]}.</b> ${PARTS[pc][1]}</div>`;
+ const vmax=(()=>{let lo=0.3,hi=6;for(let i=0;i<40;i++){const m=(lo+hi)/2;const ok=Lm(m)<=LMX&&s_of(ML,m)>=10;if(ok)lo=m;else hi=m}return lo})();
+ $('sOut').innerHTML=`<div class="sub">v = ${v.get()} m/min, D = ${D.get()} mm, superheat ${sh.get()} °C</div><div class="big">L<sub>m</sub> = ${L.toFixed(1)} m</div><table><tbody><tr><td>K in mould / sprays</td><td class="n">${Km().toFixed(1)} / ${Ks().toFixed(1)} mm/min<sup>½</sup></td></tr><tr><td>Shell at mould exit (black dot)</td><td class="n">${se.toFixed(1)} mm</td></tr><tr><td>Maximum safe speed (this D)</td><td class="n">${vmax.toFixed(2)} m/min</td></tr><tr><td>Check: v(D/2K<sub>s</sub>)²</td><td class="n">${(v.get()*(D.get()/2/Ks())**2).toFixed(1)} m</td></tr></tbody></table><div class="hl">Grey curves are other speeds. Each one is the same √t curve stretched along z, so higher speed pushes L<sub>m</sub> down the machine.</div>`}
+v.set(1.2);D.set(230);sh.set(25);u();
+
+const Q=[
+ ['Shell thickness in continuous casting follows:',['s = K√t','s = Kt','s = K/t','s = Kt²'],0,'Parabolic solidification law.'],
+ ['Doubling casting speed (other things equal) makes the metallurgical length:',['Double','Half','Four times','Unchanged'],0,'L = v(D/2K)².'],
+ ['Doubling slab thickness makes the metallurgical length:',['Four times','Double','Half','Unchanged'],0,'D² dependence.'],
+ ['A breakout is caused mainly by:',['A shell too thin or torn at mould exit','Too long a machine','Low superheat','Too many rolls'],0,'Liquid steel escapes.'],
+ ['Negative strip in mould oscillation means:',['The mould moves down faster than the strand for part of the cycle','The mould stops','The strand moves upward','No lubrication'],0,'Prevents sticking.'],
+ ['Most of the heat in a caster is removed by:',['Secondary spray cooling and radiation','The mould','The tundish','The ladle'],0,'Mould takes about 10–20 %.'],
+ ['The tundish mainly:',['Buffers flow and lets inclusions float out','Adds alloying elements','Cuts the strand','Oxidises carbon'],0,'Also allows sequence casting.'],
+ ['Centreline segregation is reduced by:',['Soft reduction near the metallurgical length and EMS','Higher superheat','Faster casting','Removing the mould flux'],0,'Squeezes out enriched liquid.'],
+ ['Mould powder (flux) does NOT:',['Add carbon to deoxidise the steel','Lubricate the shell','Insulate the meniscus','Absorb inclusions'],0,'It is not a deoxidiser.'],
+ ['With K = 25 mm/min^½ and D = 250 mm, the full solidification time is:',['25 min','10 min','5 min','100 min'],0,'(125/25)² = 25 min.']];
+
+/* ---------- quiz ---------- */
+if(typeof Q!=='undefined'&&$('qs')){
+ const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length+7;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+ let done={};
+ const qRender=()=>{$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+  const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'};
+ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+ $('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+}
+/* ---------- deck navigation ---------- */
+{const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${i+1} · ${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+const mark=i=>{cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}};
+const go=(i,smooth=true)=>{i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);}
+const retheme=()=>{REDRAW.forEach(f=>f());if(typeof onTheme==='function')onTheme()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>

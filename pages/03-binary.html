@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Phase Diagrams</title>
+<meta name="claude:search" content="Interactive lesson on binary phase diagrams: isomorphous (Cu–Ni), eutectic (Pb–Sn) and peritectic systems. Drag a point to read phases, tie-line compositions and lever-rule fractions, generate the cooling curve of any alloy, and review the invariant reactions and the phase rule, with a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA an engineering wall chart you can point at, one diagram per page
+   PICTURE the live diagram itself, drawn to scale, driven by sliders and drags
+   COLOUR plain ground, carbon ink, molten orange for what you control; blue, red, green, violet for curves
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);
+--lb:light-dark(#2F6FB0,#7FB2EA);--lr:light-dark(#C23B30,#FF8A80);--lg:light-dark(#2E8B57,#6FD39B);--lv:light-dark(#7A4FB5,#B79BEA);--ly:light-dark(#A87A00,#E8C25A);
+--b:light-dark(#B5D0EA,#2A4B69);--r:light-dark(#F0ABA2,#70312D);--y:light-dark(#EEDB86,#695A1F);--o:light-dark(#F6BE8A,#7E4721);--s:light-dark(#CFD0D6,#4C4D55);--g:light-dark(#B9E0C6,#24553A);--v:light-dark(#D6C6EE,#47386A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 17px/1.1 Archivo,sans-serif;max-width:16em}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig.short{height:clamp(260px,42vh,400px)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg text.t{font-size:15px;font-weight:600}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig svg .dash{stroke-dasharray:5 4}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 96px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:96px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+.ctl select{padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;padding:0 14px}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tr,ul.tr{padding-left:20px;margin:0}ol.tr li,ul.tr li{margin-bottom:6px}
+.eq{font-size:17px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+</style>
+<header class="bar">
+<div class="brand">Binary phase diagrams</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide" id="explore" data-t="Diagram & lever">
+<div class="wrap">
+<div class="head"><h2>Read any point on a binary diagram</h2><p>Pick a system, then drag anywhere. In a two-phase field the tie line gives each phase’s composition, and the lever rule gives how much of each.</p></div>
+<div class="seg" id="sys"></div>
+<div class="two">
+<div>
+<div class="fig" id="dFig"></div>
+<div class="ctl">
+<label for="x">Composition</label><input type="range" id="x" min="0" max="100" step="0.1"><input type="number" id="xn" min="0" max="100" step="0.1">
+<label for="T">Temperature, °C</label><input type="range" id="T" min="0" max="1500" step="1"><input type="number" id="Tn" min="0" max="1500" step="1">
+</div>
+</div>
+<div class="card" id="dOut" aria-live="polite"></div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="cooling" data-t="Cooling curves">
+<div class="wrap">
+<div class="head"><h2>Cooling curves from the diagram</h2><p>Cooling at a steady rate of heat removal, the curve bends where solid starts to form (latent heat slows cooling) and goes flat at an invariant reaction.</p></div>
+<div class="seg" id="sys2"></div>
+<div class="half">
+<div class="fig" id="ccD"></div>
+<div class="fig" id="ccF"></div>
+</div>
+<div class="two" style="margin-top:14px">
+<div class="card"><div class="ctl" style="margin-top:0"><label for="cx">Composition</label><input type="range" id="cx" min="0" max="100" step="0.1"><input type="number" id="cxn" min="0" max="100" step="0.1"></div><div class="seg" id="cpre" style="margin-top:10px"></div></div>
+<div class="card" id="ccOut" aria-live="polite"></div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="reactions" data-t="Invariant reactions">
+<div class="wrap">
+<div class="head"><h2>Invariant reactions and the phase rule</h2><p>Three phases in equilibrium in a binary system at fixed pressure leave no freedom: F = C − P + 1 = 2 − 3 + 1 = 0. Each reaction is a horizontal line.</p></div>
+<div class="two">
+<div class="card scroll">
+<table>
+<thead><tr><th>Reaction</th><th>On cooling</th><th>Shape</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Eutectic</td><td>L → α + β</td><td>V meeting the line from above</td><td>Pb–Sn, 183 °C; Fe–C, 1148 °C</td></tr>
+<tr><td>Eutectoid</td><td>γ → α + β</td><td>V, all solid</td><td>Fe–C, 727 °C</td></tr>
+<tr><td>Peritectic</td><td>L + α → β</td><td>Λ: new solid forms under the line</td><td>Fe–C, ≈1495 °C</td></tr>
+<tr><td>Peritectoid</td><td>α + β → γ</td><td>Λ, all solid</td><td>Common in intermetallic systems</td></tr>
+<tr><td>Monotectic</td><td>L₁ → L₂ + α</td><td>Two-liquid dome above the line</td><td>Cu–Pb</td></tr>
+<tr><td>Metatectic</td><td>β → L + α</td><td>Solid melts partly on cooling</td><td>Rare</td></tr>
+<tr><td>Syntectic</td><td>L₁ + L₂ → α</td><td>Two liquids give one solid</td><td>Rare</td></tr>
+</tbody></table>
+<p class="note" style="margin-top:10px">Memory aid: “-tectic” has a liquid, “-tectoid” is all solid. “Eu-” splits one phase into two; “peri-” joins two into one.</p>
+</div>
+<div class="card">
+<h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3>
+<ol class="tr">
+<li><b>The lever arm is opposite.</b> The fraction of α uses the distance from C₀ to the <i>other</i> phase boundary.</li>
+<li><b>Tie lines exist only in two-phase fields.</b> In a single-phase field the composition is just C₀.</li>
+<li><b>On an invariant line the lever is undefined</b> until the reaction is complete: use T + ε or T − ε.</li>
+<li><b>Phase vs microconstituent.</b> Just below a eutectic, “primary α” and “eutectic” are constituents; total α also counts the α inside the eutectic.</li>
+<li><b>Isomorphous needs full solubility</b>: Hume-Rothery rules, i.e. atomic sizes within ≈15 %, same crystal structure, similar electronegativity and valence (Cu–Ni).</li>
+<li><b>Coring.</b> Fast cooling of an isomorphous alloy leaves composition gradients; the first solid is richer in the high-melting component, and the effective solidus is depressed.</li>
+<li><b>Cooling-curve shapes.</b> Pure metal and eutectic alloy: one plateau. Isomorphous alloy: two slope breaks, no plateau. Off-eutectic alloy: a slope break, then a plateau.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button class="btn" id="qReset">Reset quiz</button></p>
+</div>
+</section>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDRAW=[];
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function segSet(el,k){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===String(k)))}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{const v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;if(n)n.value=dp==null?v:(+v).toFixed(dp)}
+function bind(id,cb,dp){const r=$(id),n=$(id+'n');if(n)link(r,n,cb);else r.addEventListener('input',cb);return{get:()=>+r.value,set:v=>setPair(r,n,v,dp)}}
+/* fig: svg in a .fig box, redraw on resize; draw(svg,W,H) returns markup */
+function fig(el,draw,label){const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');if(label)sv.setAttribute('aria-label',label);el.append(sv);
+ const api={sv,W:0,H:0,redraw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;api.W=W;api.H=H;sv.innerHTML=draw(W,H)}};
+ const ro=new ResizeObserver(()=>api.redraw());ro.observe(el);REDRAW.push(api.redraw);return api}
+/* axes helper: returns {X,Y,iX,iY,grid} for linear or log scales */
+function niceTicks(a,b,n){const span=b-a,raw=span/Math.max(2,n);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999);const r=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9*s;t+=s)r.push(+t.toFixed(10));return r}
+function axes(o){const{W,H}=o;const m=Object.assign({l:58,r:20,t:16,b:46},o.m||{});const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=!!o.xlog,ly=!!o.ylog;const fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;
+ const x0=fx(o.x[0]),x1=fx(o.x[1]),y0=fy(o.y[0]),y1=fy(o.y[1]);
+ const X=v=>m.l+(fx(v)-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-fy(v))/(y1-y0)*ph;
+ const iX=px=>{const u=x0+(px-m.l)/pw*(x1-x0);return lx?10**u:u},iY=py=>{const u=y1-(py-m.t)/ph*(y1-y0);return ly?10**u:u};
+ let s='';const xt=o.xt||(lx?decades(o.x):niceTicks(o.x[0],o.x[1],pw/90)),yt=o.yt||(ly?decades(o.y):niceTicks(o.y[0],o.y[1],ph/60));
+ const xf=o.xf||(v=>lx?sup10(v):+v.toFixed(6)),yf=o.yf||(v=>ly?sup10(v):+v.toFixed(6));
+ if(o.grid!==false){for(const t of xt)s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ph}" opacity=".6"/>`;for(const t of yt)s+=`<line class="grid" x1="${m.l}" x2="${m.l+pw}" y1="${Y(t)}" y2="${Y(t)}" opacity=".6"/>`}
+ const skip=W<520?2:1;xt.forEach((t,i)=>{if(i%skip===0)s+=`<text class="m" x="${X(t)}" y="${m.t+ph+17}" text-anchor="middle">${xf(t)}</text>`});
+ for(const t of yt)s+=`<text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+ if(o.xl)s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+ if(o.yl)s+=`<text class="m" transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ const clip=`<clipPath id="${o.id||'cp'}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>`;
+ return{X,Y,iX,iY,m,pw,ph,s,clip,cid:o.id||'cp'}}
+function decades([a,b]){const r=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)r.push(10**e);return r}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup10(v){const e=Math.round(Math.log10(v));if(e===0)return '1';if(e===1)return '10';return '10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[d]).join('')}
+const path=(pts,X,Y)=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function drag(sv,cb){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();cb(e.clientX-r.left,e.clientY-r.top)};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+const f2=(v,d=2)=>(+v).toFixed(d);
+const sig=(v,n=3)=>{if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e5||a<1e-3)return v.toExponential(n-1).replace('e',' × 10^').replace(/\^\+?(-?)(\d+)/,(m,s,d)=>'^'+s+d).replace(/\^(-?\d+)/,(m,e)=>(e.startsWith('-')?'⁻':'')+e.replace('-','').split('').map(d=>SUP[d]).join(''));return (+v.toPrecision(n)).toLocaleString('en-US',{maximumSignificantDigits:n})};
+const PHC={L:'var(--o)',a:'var(--b)',b:'var(--g)'};
+const PHN={L:'Liquid',a:'α',b:'β'},PHS={L:'L',a:'α',b:'β'};
+const inv=(f,T,lo,hi)=>{let a=lo,b=hi;const up=f(hi)>f(lo);for(let i=0;i<50;i++){const m=(a+b)/2;if((f(m)<T)===up)a=m;else b=m}return(a+b)/2};
+/* ---- systems ---- */
+const CuNi=(()=>{const TL=x=>1085+3.7*x+224.5*(x/100)*(1-x/100),TS=x=>1085+3.7*x+31.7*(x/100)*(1-x/100);const xL=T=>inv(TL,T,0,100),xS=T=>inv(TS,T,0,100);
+ return{k:'iso',n:'Isomorphous (Cu–Ni)',A:'Cu',B:'Ni',u:'wt% Ni',x:[0,100],y:[1000,1500],x0:35,T0:1250,
+  field:(x,T)=>T>=TL(x)?'L':T<=TS(x)?'a':'La',tie:(k,T)=>k==='La'?[['L',xL(T)],['a',xS(T)]]:null,
+  lines:[[x=>TL(x),'liquidus'],[x=>TS(x),'solidus']],inv:[],
+  labels:[['L',[[30,1420]]],['a',[[70,1150]]],['La',[[45,1295],[60,1360]]]],names:{a:'α (FCC Cu–Ni solid solution)'},
+  pre:[[0,'Pure Cu'],[35,'35 % Ni'],[60,'60 % Ni'],[100,'Pure Ni']]}})();
+const PbSn=(()=>{const TE=183,cE=61.9,ca=18.3,cb=97.8;const TL1=x=>327-144*x/cE,TL2=x=>232-49*(100-x)/(100-cE),TSa=x=>327-144*x/ca,TSb=x=>232-49*(100-x)/(100-cb);
+ const xL1=T=>cE*(327-T)/144,xL2=T=>100-(100-cE)*(232-T)/49,xSa=T=>ca*(327-T)/144,xSb=T=>100-(100-cb)*(232-T)/49,xa=T=>2+16.3*(Math.max(T,0)/TE)**3,xb=T=>99.5-1.7*(Math.max(T,0)/TE)**0.63;
+ return{k:'eut',n:'Eutectic (Pb–Sn)',A:'Pb',B:'Sn',u:'wt% Sn',x:[0,100],y:[0,350],x0:40,T0:150,
+  field:(x,T)=>{if(T>TE){if(x<=cE)return T>=TL1(x)?'L':x<=xSa(T)?'a':'La';return T>=TL2(x)?'L':x>=xSb(T)?'b':'Lb'}return x<=xa(T)?'a':x>=xb(T)?'b':'ab'},
+  tie:(k,T)=>k==='La'?[['a',xSa(T)],['L',xL1(T)]]:k==='Lb'?[['L',xL2(T)],['b',xSb(T)]]:k==='ab'?[['a',xa(T)],['b',xb(T)]]:null,
+  poly:[[[0,327],[cE,TE],[100,232]],[[0,327],[ca,TE],[cb,TE],[100,232]],[...Array.from({length:30},(_,i)=>{const T=TE*(1-i/29);return[xa(T),T]})],[...Array.from({length:30},(_,i)=>{const T=TE*(1-i/29);return[xb(T),T]})]],
+  inv:[{T:TE,x1:ca,x2:cb,xm:cE,n:'Eutectic',eq:'L (61.9 % Sn) → α (18.3 % Sn) + β (97.8 % Sn)'}],
+  labels:[['L',[[50,290]]],['a',[[6,200],[5,100]]],['b',[[99,150]]],['La',[[30,230]]],['Lb',[[78,195]]],['ab',[[55,90]]]],names:{a:'α (Pb-rich)',b:'β (Sn-rich)'},
+  pre:[[0,'Pure Pb'],[10,'10 % Sn'],[40,'40 % Sn'],[61.9,'Eutectic 61.9 %'],[80,'80 % Sn']]}})();
+const Peri=(()=>{const TL1=x=>1000-200*x/60,TL2=x=>800-200*(x-60)/40;const xSa=T=>20*(1000-T)/200,xL1=T=>60*(1000-T)/200,xSb=T=>35+65*(800-T)/200,xL2=T=>60+40*(800-T)/200,xa=T=>20-10*(800-T)/500,xbl=T=>35+10*(800-T)/500;
+ return{k:'per',n:'Peritectic (A–B, schematic)',A:'A',B:'B',u:'wt% B',x:[0,100],y:[300,1100],x0:30,T0:850,
+  field:(x,T)=>{if(T>800){if(x>60||T>=TL1(x))return 'L';return x<=xSa(T)?'a':'La'}if(x<=xa(T))return 'a';if(x<xbl(T))return 'ab';if(x<=xSb(T))return 'b';return T>=TL2(x)?'L':'Lb'},
+  tie:(k,T)=>k==='La'?[['a',xSa(T)],['L',xL1(T)]]:k==='ab'?[['a',xa(T)],['b',xbl(T)]]:k==='Lb'?[['b',xSb(T)],['L',xL2(T)]]:null,
+  poly:[[[0,1000],[60,800],[100,600]],[[0,1000],[20,800],[60,800]],[[35,800],[100,600]],[[20,800],[10,300]],[[35,800],[45,300]]],
+  inv:[{T:800,x1:20,x2:60,xm:35,n:'Peritectic',eq:'L (60 % B) + α (20 % B) → β (35 % B)'}],
+  labels:[['L',[[60,1000]]],['a',[[6,600]]],['b',[[70,450]]],['La',[[30,880]]],['Lb',[[75,720]]],['ab',[[27,550]]]],names:{a:'α',b:'β'},
+  pre:[[10,'10 % B'],[25,'25 % B'],[35,'35 % B (peritectic β)'],[50,'50 % B'],[80,'80 % B']]}})();
+const SYS={iso:CuNi,eut:PbSn,per:Peri};
+function phasesAt(S,x,T){const k=S.field(x,T),t=S.tie(k,T);if(!t)return{k,t:null,list:[[k,x,1]]};const w=(t[1][1]-x)/(t[1][1]-t[0][1]);return{k,t,list:[[t[0][0],t[0][1],w],[t[1][0],t[1][1],1-w]]}}
+const fName=(S,k)=>k.length===1?(S.names[k]||PHN[k]):k.split('').map(c=>PHN[c]).join(' + ');
+const fx=v=>v.toFixed(1);
+/* ---- diagram renderer (canvas raster + svg) ---- */
+const css=document.createElement('i');css.style.display='none';document.body.append(css);
+const rgb=v=>{css.style.color=v;return getComputedStyle(css).color.match(/[\d.]+/g).slice(0,3).map(Number)};
+function Diagram(el,o){const cv=document.createElement('canvas');el.append(cv);let cache='';const st=Object.assign({S:CuNi,x:35,T:1250,point:true,vline:null},o||{});
+ const F=fig(el,(W,H)=>{const S=st.S;const a=axes({W,H,x:S.x,y:S.y,xl:`Composition, ${S.u}`,yl:'Temperature, °C',id:'d'+(o&&o.id||'0'),m:{r:16,t:24}});const{X,Y,iX,iY,m,pw,ph}=a;
+  const key=S.k+W+H+rgb('var(--panel)');if(key!==cache){cache=key;cv.width=W;cv.height=H;const ctx=cv.getContext('2d');const img=ctx.createImageData(W,H);const D=img.data;const bg=rgb('var(--panel)');const C={L:rgb('var(--o)'),a:rgb('var(--b)'),b:rgb('var(--g)')};const col={};
+   for(let y=Math.ceil(m.t);y<m.t+ph;y++){const T=iY(y+.5);for(let x=Math.ceil(m.l);x<m.l+pw;x++){const k=S.field(iX(x+.5),T);let c=col[k];if(!c){const p=k.split('');c=p.length===1?C[p[0]]:C[p[0]].map((v,i)=>Math.round((v+C[p[1]][i])/2*0.58+bg[i]*0.42));col[k]=c}const i=(y*W+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}}ctx.putImageData(img,0,0)}
+  let s=a.s.replace(/<line class="grid"[^>]*>/g,'')+`<defs>${a.clip}</defs><text class="t" x="${m.l}" y="16">${S.A}</text><text class="t" x="${m.l+pw}" y="16" text-anchor="end">${S.B}</text><g clip-path="url(#${a.cid})">`;
+  if(S.lines)for(const [f] of S.lines){const pts=[];for(let x=0;x<=100;x+=0.5)pts.push([x,f(x)]);s+=`<path class="ln" d="${path(pts,X,Y)}"/>`}
+  if(S.poly)for(const p of S.poly)s+=`<path class="ln" d="${path(p,X,Y)}"/>`;
+  for(const v of S.inv)s+=`<line x1="${X(v.x1)}" x2="${X(v.x2)}" y1="${Y(v.T)}" y2="${Y(v.T)}" stroke="var(--ink)" stroke-width="2.4"/><circle cx="${X(v.xm)}" cy="${Y(v.T)}" r="4" fill="var(--ink)"/><text class="m" x="${X(v.xm)+6}" y="${Y(v.T)-7}">${v.n.toLowerCase()} ${v.T} °C</text>`;
+  for(const [k,an] of S.labels)for(const [x,T] of an){const l=fName(S,k).replace(/ \(.*\)/,'');const w=l.length*3.8+4;if(S.field(iX(X(x)-w),T)===k&&S.field(iX(X(x)+w),T)===k){s+=`<text class="f" x="${X(x)}" y="${Y(T)+4}" text-anchor="middle">${l}</text>`;break}}
+  if(st.vline!=null)s+=`<line x1="${X(st.vline)}" x2="${X(st.vline)}" y1="${m.t}" y2="${m.t+ph}" stroke="var(--hot)" stroke-width="2" stroke-dasharray="4 4"/>`;
+  if(st.point){const p=phasesAt(S,st.x,st.T);const x=X(st.x),y=Y(st.T);if(p.t){const[l,r]=p.t;s+=`<line x1="${X(l[1])}" x2="${X(r[1])}" y1="${y}" y2="${y}" stroke="var(--hot)" stroke-width="3.5"/><circle cx="${X(l[1])}" cy="${y}" r="4.5" fill="var(--hot)"/><circle cx="${X(r[1])}" cy="${y}" r="4.5" fill="var(--hot)"/><text class="h" x="${X(l[1])}" y="${y-10}" text-anchor="middle">${PHS[l[0]]} ${fx(l[1])}</text><text class="h" x="${X(r[1])}" y="${y-10}" text-anchor="middle">${PHS[r[0]]} ${fx(r[1])}</text>`}
+   s+=`<circle cx="${x}" cy="${y}" r="7" fill="var(--hot)" stroke="var(--panel)" stroke-width="2.5"/>`}
+  F.a=a;return s+'</g>'},'Binary phase diagram');
+ el.insertBefore(cv,F.sv);
+ if(o&&o.pick)drag(F.sv,(px,py)=>{if(!F.a)return;const S=st.S;o.pick(+clamp(F.a.iX(px),S.x[0],S.x[1]).toFixed(1),Math.round(clamp(F.a.iY(py),S.y[0],S.y[1])))});
+ return{st,F,draw:()=>F.redraw()}}
+
+/* ---------- slide 1 ---------- */
+const xr=bind('x',()=>dSet(xr.get(),Tr.get()),1),Tr=bind('T',()=>dSet(xr.get(),Tr.get()));
+const D1=Diagram($('dFig'),{id:1,pick:(x,T)=>dSet(x,T)});
+seg($('sys'),Object.values(SYS).map(S=>[S.k,S.n]),'iso',k=>{D1.st.S=SYS[k];$('T').min=$('Tn').min=SYS[k].y[0];$('T').max=$('Tn').max=SYS[k].y[1];dSet(SYS[k].x0,SYS[k].T0)});
+function invAt(S,x,T){return S.inv.find(v=>T===v.T&&x>=v.x1&&x<=v.x2)}
+function dSet(x,T){const S=D1.st.S;D1.st.x=x;D1.st.T=T;xr.set(x);Tr.set(T);D1.draw();const p=phasesAt(S,x,T);const iv=invAt(S,x,T);const P=p.list.length;
+ let h=`<div class="sub">${fx(x)} ${S.u} at ${T} °C · ${S.n}</div><div class="big">${fName(S,p.k)}</div><table><thead><tr><th>Phase</th><th class="n">Composition</th><th class="n">Fraction</th></tr></thead><tbody>${p.list.map(([q,c,w])=>`<tr><td><span class="sw" style="background:${PHC[q]}"></span>${S.names[q]||PHN[q]}</td><td class="n">${fx(c)} ${S.u.split(' ')[0]}</td><td class="n">${(w*100).toFixed(1)} %</td></tr>`).join('')}</tbody></table>`;
+ if(iv)h+=`<div class="hl">On the ${iv.n.toLowerCase()} line: ${iv.eq}. Three phases, F = 0. Use a temperature just above or below.</div>`;
+ else if(p.t){const[[a,ca],[b,cb]]=p.t;h+=`<div class="eq">W<sub>${PHS[a]}</sub> = (C<sub>${PHS[b]}</sub> − C₀)/(C<sub>${PHS[b]}</sub> − C<sub>${PHS[a]}</sub>) = (${fx(cb)} − ${fx(x)})/(${fx(cb)} − ${fx(ca)}) = <b>${(p.list[0][2]*100).toFixed(1)} %</b></div>`}
+ h+=`<p class="note">Phase rule here: P = ${iv?3:P}, so F = 2 − ${iv?3:P} + 1 = ${iv?0:3-P}${iv?'':P===1?' (T and composition can both vary)':' (fix T and both phase compositions are fixed)'}.</p>`;
+ if(S.k==='eut'&&T<183&&x>18.3&&x<97.8){const pr=x<61.9?['primary α',(61.9-x)/(61.9-18.3)]:['primary β',(x-61.9)/(97.8-61.9)];h+=`<div class="hl">Constituents just below 183 °C: ${pr[0]} ${(pr[1]*100).toFixed(1)} %, eutectic (α + β lamellae) ${((1-pr[1])*100).toFixed(1)} %.</div>`}
+ $('dOut').innerHTML=h}
+dSet(35,1250);
+
+/* ---------- slide 2: cooling curves ---------- */
+const D2=Diagram($('ccD'),{id:2,point:false});let S2=CuNi;
+const cxr=bind('cx',()=>ccSet(cxr.get()),1);
+function preset(){seg($('cpre'),S2.pre.map(([v,l])=>[v,l]),'',v=>ccSet(+v))}
+seg($('sys2'),Object.values(SYS).map(S=>[S.k,S.n]),'iso',k=>{S2=SYS[k];D2.st.S=S2;preset();ccSet(S2.x0)});preset();
+const LH=0.35;
+function curve(S,x){const T0=S.y[1]-10,T1=S.y[0];const fL=T=>{const p=phasesAt(S,x,T);const e=p.list.find(q=>q[0]==='L');return e?e[2]:0};const span=T0-T1;let pts=[],t=0,prev=null,events=[],lastK=null;
+ for(let T=T0;T>=T1;T-=0.25){const f=fL(T);const H=T+LH*span*f;if(prev!=null){t+=prev-H}prev=H;pts.push([t,T]);const k=S.field(x,T);if(k!==lastK){if(lastK)events.push([T,k,lastK,t]);lastK=k}}
+ return{pts,events}}
+const ccF=fig($('ccF'),(W,H)=>{const c=curve(S2,cxr.get());const tmax=c.pts[c.pts.length-1][0];const a=axes({W,H,x:[0,tmax],y:S2.y,xl:'Time (constant heat removal) →',yl:'Temperature, °C',xf:()=>'',id:'cc'});const{X,Y,m}=a;let s=a.s;
+ s+=`<path d="${path(c.pts,X,Y)}" fill="none" stroke="var(--hot)" stroke-width="3.5"/>`;
+ let ly=-99;for(const [T,k,from,t] of c.events){const y=Y(T);if(Math.abs(y-ly)<16)continue;ly=y;s+=`<circle cx="${X(t)}" cy="${y}" r="4.5" fill="var(--ink)"/><text class="f" x="${X(t)+8}" y="${y-6}">${T.toFixed(0)} °C · ${fName(S2,k).replace(/ \(.*\)/,'')}</text>`}
+ return s},'Cooling curve for the chosen alloy');
+function ccSet(x){cxr.set(x);D2.st.vline=x;D2.draw();ccF.redraw();const c=curve(S2,x);const ev=c.events;const plateau=S2.inv.find(v=>x>v.x1&&x<v.x2);
+ const desc=[];for(const [T,k,from] of ev){desc.push(`<li><b class="k">${T.toFixed(0)} °C</b>: ${fName(S2,from).replace(/ \(.*\)/,'')} → ${fName(S2,k).replace(/ \(.*\)/,'')}${plateau&&Math.abs(T-plateau.T)<1?` — <b>arrest</b>: ${plateau.eq}`:''}</li>`)}
+ const shape=x<=0.05||x>=99.95?'Pure metal: one plateau at the melting point.':S2.k==='iso'?'Solid solution: a slope break at the liquidus, another at the solidus, no plateau.':plateau&&Math.abs(x-plateau.xm)<0.05&&S2.k==='eut'?'Eutectic alloy: freezes at one temperature, a single plateau.':plateau?'A slope break at the liquidus, then a plateau at the invariant temperature.':'A slope break at the liquidus and another at the solidus.';
+ $('ccOut').innerHTML=`<div class="sub">${fx(x)} ${S2.u} · ${S2.n}</div><div class="big" style="font-size:24px">${shape}</div><ol class="tr">${desc.join('')}</ol><p class="note" style="margin-top:8px">Curve built from enthalpy: sensible heat plus latent heat × liquid fraction from the lever rule. Plateau length ∝ liquid consumed at the invariant.</p>`}
+ccSet(35);
+
+const Q=[
+ ['Cu–35 wt% Ni at 1250 °C: liquid 31.5 % Ni, α 42.5 % Ni. The weight fraction of liquid is:',['68 %','32 %','35 %','50 %'],0,'W_L = (42.5 − 35)/(42.5 − 31.5) = 0.68.'],
+ ['Pb–40 wt% Sn at 150 °C: α 11 % Sn, β 98 % Sn. Fraction of α is about:',['67 %','33 %','40 %','89 %'],0,'W_α = (98 − 40)/(98 − 11) ≈ 0.67.'],
+ ['Pb–50 wt% Sn just below 183 °C. Primary α is about:',['27 %','73 %','60 %','40 %'],0,'(61.9 − 50)/(61.9 − 18.3) = 0.27. The rest, 73 %, is eutectic. Total α (a phase) would be (97.8 − 50)/(97.8 − 18.3) = 60 %.'],
+ ['Which reaction is L + α → β?',['Peritectic','Eutectic','Eutectoid','Monotectic'],0,'Two phases, one of them liquid, combine into one solid.'],
+ ['Degrees of freedom at a binary eutectic point (pressure fixed):',['0','1','2','3'],0,'F = C − P + 1 = 2 − 3 + 1.'],
+ ['The cooling curve of a Cu–Ni alloy shows:',['Two slope breaks and no plateau','One plateau','A slope break and a plateau','Two plateaus'],0,'Solid forms over a temperature range between liquidus and solidus.'],
+ ['Which pair is most likely to form an isomorphous system?',['Cu and Ni: both FCC, radii within 3 %','Pb and Sn: different structures','Fe and C: interstitial','Al and Si: covalent Si'],0,'Hume-Rothery rules: same structure, size difference under ≈15 %, similar electronegativity and valence.'],
+ ['In non-equilibrium (cored) solidification of Cu–Ni, the centre of each dendrite is:',['Richer in Ni','Richer in Cu','At the overall composition','Liquid'],0,'The first solid to form is richer in the higher-melting component.'],
+ ['On a eutectic line, the lever rule cannot be applied directly because:',['Three phases coexist and their amounts depend on reaction progress','No tie line exists','The compositions are unknown','It applies only to liquids'],0,'Use a temperature just above or just below the line.'],
+ ['A eutectoid differs from a eutectic in that:',['All phases involved are solid','It has a liquid product','It is a joining reaction','It happens only in steels'],0,'γ → α + β versus L → α + β.']];
+
+/* ---------- quiz ---------- */
+if(typeof Q!=='undefined'&&$('qs')){
+ const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length+7;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+ let done={};
+ const qRender=()=>{$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+  const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'};
+ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+ $('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+}
+/* ---------- deck navigation ---------- */
+{const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${i+1} · ${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+const mark=i=>{cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}};
+const go=(i,smooth=true)=>{i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);}
+const retheme=()=>{REDRAW.forEach(f=>f());if(typeof onTheme==='function')onTheme()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>

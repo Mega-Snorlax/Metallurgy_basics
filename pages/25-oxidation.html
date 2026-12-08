@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oxidation Kinetics Curves</title>
+<meta name="claude:search" content="Interactive lesson on high-temperature oxidation kinetics. Compare linear, parabolic, logarithmic and paralinear growth of oxide thickness or weight gain, re-plot data as x, x² or x against log t to see which law fits, predict growth at longer times, and compute Pilling–Bedworth ratios to judge whether an oxide is protective. Includes exam traps and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA an engineering wall chart you can point at, one diagram per page
+   PICTURE the live diagram itself, drawn to scale, driven by sliders and drags
+   COLOUR plain ground, carbon ink, molten orange for what you control; blue, red, green, violet for curves
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);
+--lb:light-dark(#2F6FB0,#7FB2EA);--lr:light-dark(#C23B30,#FF8A80);--lg:light-dark(#2E8B57,#6FD39B);--lv:light-dark(#7A4FB5,#B79BEA);--ly:light-dark(#A87A00,#E8C25A);
+--b:light-dark(#B5D0EA,#2A4B69);--r:light-dark(#F0ABA2,#70312D);--y:light-dark(#EEDB86,#695A1F);--o:light-dark(#F6BE8A,#7E4721);--s:light-dark(#CFD0D6,#4C4D55);--g:light-dark(#B9E0C6,#24553A);--v:light-dark(#D6C6EE,#47386A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 17px/1.1 Archivo,sans-serif;max-width:16em}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig.short{height:clamp(260px,42vh,400px)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg text.t{font-size:15px;font-weight:600}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig svg .dash{stroke-dasharray:5 4}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 96px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:96px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+.ctl select{padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;padding:0 14px}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tr,ul.tr{padding-left:20px;margin:0}ol.tr li,ul.tr li{margin-bottom:6px}
+.eq{font-size:17px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+</style>
+<header class="bar">
+<div class="brand">Oxidation: linear · parabolic · logarithmic</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide" id="laws" data-t="Rate laws">
+<div class="wrap">
+<div class="head"><h2>How fast does the oxide grow?</h2><p>The rate law tells you what controls growth: a reaction at the surface (linear), diffusion through the scale (parabolic), or field-assisted transport in very thin films (logarithmic).</p></div>
+<div class="seg" id="plot"></div>
+<div class="two">
+<div><div class="fig" id="oFig"></div>
+<div class="ctl"><label for="kl">Linear k_L</label><input type="range" id="kl" min="0.05" max="2" step="0.05"><input type="number" id="kln" min="0.05" max="2" step="0.05">
+<label for="kp">Parabolic k_P</label><input type="range" id="kp" min="0.5" max="40" step="0.5"><input type="number" id="kpn" min="0.5" max="40" step="0.5">
+<label for="ke">Log k_e</label><input type="range" id="ke" min="0.5" max="10" step="0.1"><input type="number" id="ken" min="0.5" max="10" step="0.1">
+<label for="t">Time, h</label><input type="range" id="t" min="1" max="100" step="1"><input type="number" id="tn" min="1" max="100" step="1"></div></div>
+<div class="card" id="oOut" aria-live="polite"></div>
+</div>
+<p class="note" style="margin-top:14px">Weight gain per area in arbitrary units (mg/cm²). Paralinear growth: a parabolic inner scale plus linear loss of the outer scale, approaching a constant thickness and a linear weight gain.</p>
+</div>
+</section>
+
+<section class="slide" id="pbr" data-t="Pilling–Bedworth">
+<div class="wrap">
+<div class="head"><h2>Pilling–Bedworth ratio: will the scale protect?</h2><p>PBR = volume of oxide per volume of metal consumed. Below 1 the scale is porous and cracked by tension; roughly 1–2 it can cover and protect; well above 2 it builds compressive stress and spalls.</p></div>
+<div class="two">
+<div class="card"><div class="ctl" style="margin-top:0"><label for="met">Metal</label><select id="met"></select><span></span></div><div id="pOut" style="margin-top:10px" aria-live="polite"></div><div class="fig short" id="pbFig" style="margin-top:12px;height:200px"></div></div>
+<div class="card scroll"><h3 style="font-size:20px;margin-bottom:8px">Reference values</h3><table><thead><tr><th>Protective</th><th class="n">PBR</th><th>Non-protective</th><th class="n">PBR</th></tr></thead><tbody id="pbt"></tbody></table><p class="note" style="margin-top:8px">From Callister’s Table 17.3. Exceptions exist: PBR is a guide, not a guarantee.</p></div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="traps" data-t="Formulas & traps">
+<div class="wrap">
+<div class="head"><h2>Formulas and where marks are lost</h2><p>Identify the law by which plot is straight, not by eye on the raw curve.</p></div>
+<div class="two"><div class="card">
+<div class="eq">Linear: W = k<sub>L</sub>t  (surface reaction control, porous scale)</div>
+<div class="eq">Parabolic: W² = k<sub>P</sub>t + A  (diffusion through a compact scale; Wagner)</div>
+<div class="eq">Logarithmic: W = k<sub>e</sub> log(Ct + 1)  (thin films at low T, e.g. Al, Cu at room temperature)</div>
+<div class="eq">PBR = A<sub>o</sub>ρ<sub>M</sub> / (n A<sub>M</sub>ρ<sub>o</sub>)  for M<sub>n</sub>O<sub>m</sub></div>
+<div class="eq">k<sub>P</sub> = k₀ exp(−Q/RT)</div>
+</div>
+<div class="card"><h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3><ol class="tr">
+<li><b>Parabolic: four times the time, twice the scale.</b></li>
+<li><b>Linear behaviour</b> means the scale is not protecting: porous (PBR &lt; 1, e.g. Mg) or volatile/spalling.</li>
+<li><b>n in PBR</b> is the number of metal atoms per oxide formula unit (2 for Al₂O₃).</li>
+<li><b>Weight gain ≠ metal loss.</b> Weight gain counts oxygen picked up.</li>
+<li><b>Logarithmic laws</b> apply to thin films at low temperature; parabolic at high temperature.</li>
+<li><b>Cr, Al, Si additions</b> form Cr₂O₃, Al₂O₃, SiO₂ scales with low k<sub>P</sub>: that is why stainless steels and superalloys resist oxidation.</li>
+</ol></div></div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button class="btn" id="qReset">Reset quiz</button></p>
+</div>
+</section>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDRAW=[];
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function segSet(el,k){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===String(k)))}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{const v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;if(n)n.value=dp==null?v:(+v).toFixed(dp)}
+function bind(id,cb,dp){const r=$(id),n=$(id+'n');if(n)link(r,n,cb);else r.addEventListener('input',cb);return{get:()=>+r.value,set:v=>setPair(r,n,v,dp)}}
+/* fig: svg in a .fig box, redraw on resize; draw(svg,W,H) returns markup */
+function fig(el,draw,label){const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');if(label)sv.setAttribute('aria-label',label);el.append(sv);
+ const api={sv,W:0,H:0,redraw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;api.W=W;api.H=H;sv.innerHTML=draw(W,H)}};
+ const ro=new ResizeObserver(()=>api.redraw());ro.observe(el);REDRAW.push(api.redraw);return api}
+/* axes helper: returns {X,Y,iX,iY,grid} for linear or log scales */
+function niceTicks(a,b,n){const span=b-a,raw=span/Math.max(2,n);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999);const r=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9*s;t+=s)r.push(+t.toFixed(10));return r}
+function axes(o){const{W,H}=o;const m=Object.assign({l:58,r:20,t:16,b:46},o.m||{});const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=!!o.xlog,ly=!!o.ylog;const fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;
+ const x0=fx(o.x[0]),x1=fx(o.x[1]),y0=fy(o.y[0]),y1=fy(o.y[1]);
+ const X=v=>m.l+(fx(v)-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-fy(v))/(y1-y0)*ph;
+ const iX=px=>{const u=x0+(px-m.l)/pw*(x1-x0);return lx?10**u:u},iY=py=>{const u=y1-(py-m.t)/ph*(y1-y0);return ly?10**u:u};
+ let s='';const xt=o.xt||(lx?decades(o.x):niceTicks(o.x[0],o.x[1],pw/90)),yt=o.yt||(ly?decades(o.y):niceTicks(o.y[0],o.y[1],ph/60));
+ const xf=o.xf||(v=>lx?sup10(v):+v.toFixed(6)),yf=o.yf||(v=>ly?sup10(v):+v.toFixed(6));
+ if(o.grid!==false){for(const t of xt)s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ph}" opacity=".6"/>`;for(const t of yt)s+=`<line class="grid" x1="${m.l}" x2="${m.l+pw}" y1="${Y(t)}" y2="${Y(t)}" opacity=".6"/>`}
+ const skip=W<520?2:1;xt.forEach((t,i)=>{if(i%skip===0)s+=`<text class="m" x="${X(t)}" y="${m.t+ph+17}" text-anchor="middle">${xf(t)}</text>`});
+ for(const t of yt)s+=`<text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+ if(o.xl)s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+ if(o.yl)s+=`<text class="m" transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ const clip=`<clipPath id="${o.id||'cp'}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>`;
+ return{X,Y,iX,iY,m,pw,ph,s,clip,cid:o.id||'cp'}}
+function decades([a,b]){const r=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)r.push(10**e);return r}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup10(v){const e=Math.round(Math.log10(v));if(e===0)return '1';if(e===1)return '10';return '10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[d]).join('')}
+const path=(pts,X,Y)=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function drag(sv,cb){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();cb(e.clientX-r.left,e.clientY-r.top)};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+const f2=(v,d=2)=>(+v).toFixed(d);
+const sig=(v,n=3)=>{if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e5||a<1e-3)return v.toExponential(n-1).replace('e',' × 10^').replace(/\^\+?(-?)(\d+)/,(m,s,d)=>'^'+s+d).replace(/\^(-?\d+)/,(m,e)=>(e.startsWith('-')?'⁻':'')+e.replace('-','').split('').map(d=>SUP[d]).join(''));return (+v.toPrecision(n)).toLocaleString('en-US',{maximumSignificantDigits:n})};
+let PL='raw';seg($('plot'),[['raw','W vs t'],['sq','W² vs t'],['log','W vs log t']],'raw',k=>{PL=k;u()});
+const kl=bind('kl',u,2),kp=bind('kp',u,1),ke=bind('ke',u,1),tt=bind('t',u);
+const LAW={L:['Linear','var(--lr)',t=>kl.get()*t],P:['Parabolic','var(--lb)',t=>Math.sqrt(kp.get()*t)],G:['Logarithmic','var(--lg)',t=>ke.get()*Math.log10(1+t)],PL:['Paralinear','var(--lv)',t=>{const kd=0.12,xs=Math.sqrt(kp.get()*12);return xs*(1-Math.exp(-Math.sqrt(t/12)*1.6))+kd*t}]};
+const oF=fig($('oFig'),(W,H)=>{const tm=100;const tr=PL==='log'?[0.1,100]:[0,tm];const vals=[];const pts={};for(const k in LAW){pts[k]=[];for(let i=0;i<=200;i++){const t=PL==='log'?10**(-1+3*i/200):tm*i/200;const w=LAW[k][2](t);const y=PL==='sq'?w*w:w;pts[k].push([t,y]);vals.push(y)}}const ym=Math.max(...vals)*1.08;
+ const a=axes({W,H,x:tr,y:[0,ym],xlog:PL==='log',xl:PL==='log'?'Time, h (log)':'Time, h',yl:PL==='sq'?'(weight gain)²':'Weight gain, mg/cm²',id:'o1'});const{X,Y}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ for(const k in LAW){s+=`<path d="${path(pts[k],X,Y)}" fill="none" stroke="${LAW[k][1]}" stroke-width="3"/>`;const p=pts[k][170];s+=`<text class="f" x="${X(p[0])}" y="${Y(p[1])-8}" text-anchor="end" style="fill:${LAW[k][1]}">${LAW[k][0]}</text>`}
+ const t=tt.get();if(PL!=='log'||t>=0.1)s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${Y(0)}" y2="${Y(ym)}" stroke="var(--hot)" stroke-dasharray="4 4"/>`;
+ return s+'</g>'},'Oxidation weight gain curves');
+function u(){oF.redraw();const t=tt.get();const straight={raw:'Linear',sq:'Parabolic',log:'Logarithmic'}[PL];
+ $('oOut').innerHTML=`<div class="sub">At t = ${t} h</div><table><thead><tr><th>Law</th><th class="n">Weight gain</th><th class="n">At 4t</th></tr></thead><tbody>${Object.values(LAW).map(([n,c,f])=>`<tr><td><span class="sw" style="background:${c}"></span>${n}</td><td class="n">${f(t).toFixed(2)}</td><td class="n">${f(4*t).toFixed(2)}</td></tr>`).join('')}</tbody></table><div class="hl">In this view (${({raw:'W vs t',sq:'W² vs t',log:'W vs log t'})[PL]}), the <b>${straight}</b> law plots as a straight line. Switch views to identify a law from data.</div><p class="note">Parabolic growth slows because each new oxide layer must be crossed by diffusing ions; its rate dW/dt = k<sub>P</sub>/2W falls as the scale thickens.</p>`}
+kl.set(0.4);kp.set(10);ke.set(4);tt.set(25);u();
+/* PBR */
+const MET={Al:[26.98,2.70,'Al₂O₃',101.96,3.95,2],Mg:[24.31,1.74,'MgO',40.30,3.58,1],Fe:[55.85,7.87,'FeO',71.85,5.7,1],Ni:[58.69,8.90,'NiO',74.69,6.67,1],Cu:[63.55,8.96,'Cu₂O',143.09,6.0,2],Cr:[52.00,7.19,'Cr₂O₃',151.99,5.22,2],Ti:[47.87,4.51,'TiO₂',79.87,4.23,1],W:[183.84,19.3,'WO₃',231.84,7.16,1],Na:[22.99,0.97,'Na₂O',61.98,2.27,2]};
+$('met').innerHTML=Object.keys(MET).map(k=>`<option>${k}</option>`).join('');$('met').value='Al';$('met').addEventListener('change',up);
+const pbF=fig($('pbFig'),(W,H)=>{const[Am,rm,on,Ao,ro,n]=MET[$('met').value];const p=Ao*rm/(n*Am*ro);const a=axes({W,H,x:[0,4],y:[0,1],xl:'Pilling–Bedworth ratio',yl:'',yf:()=>'',id:'pb',m:{l:20,t:10,b:40}});const{X,Y,m,ph}=a;let s=a.s;s+=`<rect x="${X(0)}" y="${m.t}" width="${X(1)-X(0)}" height="${ph}" fill="var(--r)" opacity=".5"/><rect x="${X(1)}" y="${m.t}" width="${X(2)-X(1)}" height="${ph}" fill="var(--g)" opacity=".6"/><rect x="${X(2)}" y="${m.t}" width="${X(4)-X(2)}" height="${ph}" fill="var(--y)" opacity=".5"/><text class="f" x="${X(0.5)}" y="${Y(0.6)}" text-anchor="middle">porous</text><text class="f" x="${X(1.5)}" y="${Y(0.6)}" text-anchor="middle">protective</text><text class="f" x="${X(3)}" y="${Y(0.6)}" text-anchor="middle">spalls</text><line x1="${X(Math.min(p,4))}" x2="${X(Math.min(p,4))}" y1="${m.t}" y2="${m.t+ph}" stroke="var(--hot)" stroke-width="4"/><text class="h" x="${X(Math.min(p,3.8))}" y="${Y(0.2)}" text-anchor="middle">${p.toFixed(2)}</text>`;return s},'Pilling–Bedworth scale');
+function up(){pbF.redraw();const[Am,rm,on,Ao,ro,n]=MET[$('met').value];const p=Ao*rm/(n*Am*ro);$('pOut').innerHTML=`<div class="big">${on}: PBR = ${p.toFixed(2)}</div><div class="eq">(${Ao} × ${rm}) / (${n} × ${Am} × ${ro}) = ${p.toFixed(2)}</div><p>${p<1?'Oxide occupies less volume than the metal it replaces: the scale is in tension, porous, and growth tends to be linear.':p<=2?'Oxide covers the metal without large stress: a protective, usually parabolic scale is likely.':'Large compressive stress: the scale tends to crack and spall.'}</p><p class="note">Molar masses (g/mol) and densities (g/cm³) are handbook values.</p>`}
+const PROT=[['Ce',1.16],['Al',1.28],['Pb',1.40],['Ni',1.52],['Be',1.59],['Pd',1.60],['Cu',1.68],['Fe',1.77],['Mn',1.79],['Co',1.99],['Cr',1.99]],NON=[['K',0.45],['Li',0.57],['Na',0.57],['Cd',1.21],['Ag',1.59],['Ti',1.95],['Ta',2.33],['Sb',2.35],['Nb',2.61],['U',3.05],['Mo',3.40],['W',3.40]];
+$('pbt').innerHTML=[...Array(12)].map((_,i)=>`<tr><td>${PROT[i]?PROT[i][0]:''}</td><td class="n">${PROT[i]?PROT[i][1]:''}</td><td>${NON[i][0]}</td><td class="n">${NON[i][1]}</td></tr>`).join('');
+up();
+
+const Q=[
+ ['A scale growing parabolically reaches 10 µm in 4 h. In 16 h it will be about:',['20 µm','40 µm','14 µm','80 µm'],0,'x ∝ √t; 4× time → 2× thickness.'],
+ ['Which plot is a straight line for parabolic kinetics?',['W² vs t','W vs t','W vs log t','log W vs t'],0,'W² = k_P t.'],
+ ['Linear oxidation kinetics suggest:',['A porous or non-protective scale','A compact diffusion barrier','A very thin film at low T','No oxidation'],0,'The surface reaction controls the rate.'],
+ ['Pilling–Bedworth ratio for Al₂O₃ (n = 2) is about:',['1.28','0.81','2.5','3.4'],0,'A_o ρ_M / (n A_M ρ_o).'],
+ ['A PBR well above 2 tends to give:',['Compressive stress and spalling','A porous scale','Perfect protection','Linear growth from porosity'],0,'Too much volume expansion.'],
+ ['Magnesium oxidises linearly because:',['MgO has PBR < 1 and is porous','MgO is volatile','Mg is noble','Its PBR > 2'],0,'PBR ≈ 0.81.'],
+ ['Logarithmic oxidation is typical of:',['Thin films at low temperature','Thick scales at high temperature','Liquid metals','Porous scales'],0,'E.g. Al or Cu at room temperature.'],
+ ['Parabolic rate constant varies with temperature as:',['k_P = k₀ exp(−Q/RT)','Linearly','Independent of T','√T'],0,'It is diffusion-controlled.'],
+ ['Stainless steels resist oxidation because Cr forms:',['A thin, adherent Cr₂O₃ scale with low k_P','A porous oxide','A volatile oxide','No oxide'],0,'About 11–12 % Cr is needed.'],
+ ['In the PBR formula for M_nO_m, n is:',['The number of metal atoms per oxide formula unit','The number of oxygen atoms','The valence','Always 1'],0,'2 for Al₂O₃ and Cu₂O.']];
+
+/* ---------- quiz ---------- */
+if(typeof Q!=='undefined'&&$('qs')){
+ const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length+7;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+ let done={};
+ const qRender=()=>{$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+  const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'};
+ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+ $('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+}
+/* ---------- deck navigation ---------- */
+{const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${i+1} · ${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+const mark=i=>{cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}};
+const go=(i,smooth=true)=>{i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);}
+const retheme=()=>{REDRAW.forEach(f=>f());if(typeof onTheme==='function')onTheme()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>

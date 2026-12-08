@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tresca vs von Mises</title>
+<meta name="claude:search" content="Interactive comparison of the Tresca and von Mises yield criteria. Sweep the principal-stress ratio in plane stress to see the hexagon inside the ellipse and the ratio of predicted yield loads, then view any three-dimensional stress state in the deviatoric π-plane, where hydrostatic stress drops out and the criteria become a hexagon inside a circle. Includes exam traps and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA an engineering wall chart you can point at, one diagram per page
+   PICTURE the live diagram itself, drawn to scale, driven by sliders and drags
+   COLOUR plain ground, carbon ink, molten orange for what you control; blue, red, green, violet for curves
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);
+--lb:light-dark(#2F6FB0,#7FB2EA);--lr:light-dark(#C23B30,#FF8A80);--lg:light-dark(#2E8B57,#6FD39B);--lv:light-dark(#7A4FB5,#B79BEA);--ly:light-dark(#A87A00,#E8C25A);
+--b:light-dark(#B5D0EA,#2A4B69);--r:light-dark(#F0ABA2,#70312D);--y:light-dark(#EEDB86,#695A1F);--o:light-dark(#F6BE8A,#7E4721);--s:light-dark(#CFD0D6,#4C4D55);--g:light-dark(#B9E0C6,#24553A);--v:light-dark(#D6C6EE,#47386A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 17px/1.1 Archivo,sans-serif;max-width:16em}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig.short{height:clamp(260px,42vh,400px)}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg text.t{font-size:15px;font-weight:600}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig svg .dash{stroke-dasharray:5 4}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 96px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:96px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+.ctl select{padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;padding:0 14px}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tr,ul.tr{padding-left:20px;margin:0}ol.tr li,ul.tr li{margin-bottom:6px}
+.eq{font-size:17px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;overflow-x:auto}
+</style>
+<header class="bar">
+<div class="brand">Yield criteria · Tresca hexagon vs von Mises ellipse</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+<section class="slide" id="plane" data-t="Plane stress">
+<div class="wrap">
+<div class="head"><h2>The hexagon inside the ellipse</h2><p>Load along a straight path σ₂ = ασ₁ (plane stress, σ₃ = 0). Where the path leaves each surface is the predicted yield.</p></div>
+<div class="two"><div><div class="fig" id="pFig"></div>
+<div class="ctl"><label for="al">Stress ratio α = σ₂/σ₁</label><input type="range" id="al" min="-1" max="1" step="0.01"><input type="number" id="aln" min="-1" max="1" step="0.01"><label for="Y">σ_y, MPa</label><input type="range" id="Y" min="100" max="800" step="10"><input type="number" id="Yn" min="100" max="800" step="10"></div></div>
+<div class="card" id="pOut" aria-live="polite"></div></div>
+</div>
+</section>
+
+<section class="slide" id="pi" data-t="π-plane view">
+<div class="wrap">
+<div class="head"><h2>Looking down the hydrostatic axis</h2><p>Project the stress state onto the plane σ₁ + σ₂ + σ₃ = 0. Adding equal stress in all directions moves you along the axis, not across the plane, so it never causes yielding.</p></div>
+<div class="two"><div><div class="fig" id="qFig"></div>
+<div class="ctl"><label for="s1">σ₁, MPa</label><input type="range" id="s1" min="-600" max="600" step="5"><input type="number" id="s1n" min="-600" max="600" step="5"><label for="s2">σ₂, MPa</label><input type="range" id="s2" min="-600" max="600" step="5"><input type="number" id="s2n" min="-600" max="600" step="5"><label for="s3">σ₃, MPa</label><input type="range" id="s3" min="-600" max="600" step="5"><input type="number" id="s3n" min="-600" max="600" step="5"></div></div>
+<div class="card" id="qOut" aria-live="polite"></div></div>
+</div>
+</section>
+
+<section class="slide" id="traps" data-t="Formulas & traps">
+<div class="wrap">
+<div class="head"><h2>Formulas and where marks are lost</h2><p>Both criteria say yielding depends only on the deviatoric (shape-changing) part of stress.</p></div>
+<div class="two"><div class="card">
+<div class="eq">Tresca: τ<sub>max</sub> = (σ<sub>max</sub> − σ<sub>min</sub>)/2 = σ<sub>y</sub>/2</div>
+<div class="eq">von Mises: σ<sub>eq</sub> = √{½[(σ₁ − σ₂)² + (σ₂ − σ₃)² + (σ₃ − σ₁)²]} = σ<sub>y</sub></div>
+<div class="eq">Plane stress: σ₁² − σ₁σ₂ + σ₂² = σ<sub>y</sub>²</div>
+<div class="eq">Shear yield: k<sub>Tresca</sub> = σ<sub>y</sub>/2,  k<sub>vM</sub> = σ<sub>y</sub>/√3</div>
+<div class="eq">Plane strain (σ₃ = (σ₁ + σ₂)/2): vM gives σ₁ − σ₂ = 2σ<sub>y</sub>/√3 = 1.155σ<sub>y</sub></div>
+</div>
+<div class="card"><h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3><ol class="tr">
+<li><b>Include σ₃ = 0</b> in plane stress Tresca: for α &gt; 0, Tresca uses σ₁ − 0, not σ₁ − σ₂.</li>
+<li><b>Maximum disagreement</b> is 15.5 %: in plane stress at pure shear (α = −1) and at α = 0.5; also in plane strain.</li>
+<li><b>Hydrostatic stress</b> does not cause yielding in either criterion.</li>
+<li><b>Experiments on ductile metals</b> usually lie closer to von Mises.</li>
+<li><b>In the π-plane</b>, von Mises is a circle of radius √(2/3)σ<sub>y</sub>; Tresca is the inscribed regular hexagon.</li>
+<li><b>Safety factor</b> = σ<sub>y</sub>/σ<sub>eq</sub>, using the criterion the question asks for.</li>
+</ol></div></div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button class="btn" id="qReset">Reset quiz</button></p>
+</div>
+</section>
+</main>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const REDRAW=[];
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function segSet(el,k){[...el.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===String(k)))}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{const v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;if(n)n.value=dp==null?v:(+v).toFixed(dp)}
+function bind(id,cb,dp){const r=$(id),n=$(id+'n');if(n)link(r,n,cb);else r.addEventListener('input',cb);return{get:()=>+r.value,set:v=>setPair(r,n,v,dp)}}
+/* fig: svg in a .fig box, redraw on resize; draw(svg,W,H) returns markup */
+function fig(el,draw,label){const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');if(label)sv.setAttribute('aria-label',label);el.append(sv);
+ const api={sv,W:0,H:0,redraw(){const W=el.clientWidth,H=el.clientHeight;if(!W)return;api.W=W;api.H=H;sv.innerHTML=draw(W,H)}};
+ const ro=new ResizeObserver(()=>api.redraw());ro.observe(el);REDRAW.push(api.redraw);return api}
+/* axes helper: returns {X,Y,iX,iY,grid} for linear or log scales */
+function niceTicks(a,b,n){const span=b-a,raw=span/Math.max(2,n);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw*0.999);const r=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9*s;t+=s)r.push(+t.toFixed(10));return r}
+function axes(o){const{W,H}=o;const m=Object.assign({l:58,r:20,t:16,b:46},o.m||{});const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=!!o.xlog,ly=!!o.ylog;const fx=v=>lx?Math.log10(v):v,fy=v=>ly?Math.log10(v):v;
+ const x0=fx(o.x[0]),x1=fx(o.x[1]),y0=fy(o.y[0]),y1=fy(o.y[1]);
+ const X=v=>m.l+(fx(v)-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-fy(v))/(y1-y0)*ph;
+ const iX=px=>{const u=x0+(px-m.l)/pw*(x1-x0);return lx?10**u:u},iY=py=>{const u=y1-(py-m.t)/ph*(y1-y0);return ly?10**u:u};
+ let s='';const xt=o.xt||(lx?decades(o.x):niceTicks(o.x[0],o.x[1],pw/90)),yt=o.yt||(ly?decades(o.y):niceTicks(o.y[0],o.y[1],ph/60));
+ const xf=o.xf||(v=>lx?sup10(v):+v.toFixed(6)),yf=o.yf||(v=>ly?sup10(v):+v.toFixed(6));
+ if(o.grid!==false){for(const t of xt)s+=`<line class="grid" x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ph}" opacity=".6"/>`;for(const t of yt)s+=`<line class="grid" x1="${m.l}" x2="${m.l+pw}" y1="${Y(t)}" y2="${Y(t)}" opacity=".6"/>`}
+ const skip=W<520?2:1;xt.forEach((t,i)=>{if(i%skip===0)s+=`<text class="m" x="${X(t)}" y="${m.t+ph+17}" text-anchor="middle">${xf(t)}</text>`});
+ for(const t of yt)s+=`<text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+ s+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="var(--rule)"/>`;
+ if(o.xl)s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+ if(o.yl)s+=`<text class="m" transform="translate(14 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+ const clip=`<clipPath id="${o.id||'cp'}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath>`;
+ return{X,Y,iX,iY,m,pw,ph,s,clip,cid:o.id||'cp'}}
+function decades([a,b]){const r=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.log10(b)+1e-9;e++)r.push(10**e);return r}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function sup10(v){const e=Math.round(Math.log10(v));if(e===0)return '1';if(e===1)return '10';return '10'+(e<0?'⁻':'')+String(Math.abs(e)).split('').map(d=>SUP[d]).join('')}
+const path=(pts,X,Y)=>pts.filter(p=>isFinite(p[0])&&isFinite(p[1])).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+function drag(sv,cb){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();cb(e.clientX-r.left,e.clientY-r.top)};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+const f2=(v,d=2)=>(+v).toFixed(d);
+const sig=(v,n=3)=>{if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e5||a<1e-3)return v.toExponential(n-1).replace('e',' × 10^').replace(/\^\+?(-?)(\d+)/,(m,s,d)=>'^'+s+d).replace(/\^(-?\d+)/,(m,e)=>(e.startsWith('-')?'⁻':'')+e.replace('-','').split('').map(d=>SUP[d]).join(''));return (+v.toPrecision(n)).toLocaleString('en-US',{maximumSignificantDigits:n})};
+const al=bind('al',u1,2),Y=bind('Y',u1);
+const tr=(a)=>Math.max(1,Math.abs(1-a),Math.abs(a)),vm=a=>Math.sqrt(1-a+a*a);
+const pF=fig($('pFig'),(W,H)=>{const Y0=Y.get(),a0=al.get();const ext=Y0*1.35;const asp=(W-70)/(H-60);const a=axes({W,H,x:[-ext*Math.max(1,asp),ext*Math.max(1,asp)],y:[-ext*Math.max(1,1/asp),ext*Math.max(1,1/asp)],xl:'σ₁, MPa',yl:'σ₂, MPa',id:'p1',m:{l:56,r:14,t:14,b:42}});const{X,Y:YY}=a;let s=a.s+`<defs>${a.clip}</defs><g clip-path="url(#${a.cid})">`;
+ s+=`<line x1="${X(-ext*3)}" x2="${X(ext*3)}" y1="${YY(0)}" y2="${YY(0)}" stroke="var(--ink)"/><line x1="${X(0)}" x2="${X(0)}" y1="${YY(-ext*3)}" y2="${YY(ext*3)}" stroke="var(--ink)"/>`;
+ const E=[];for(let k=0;k<=360;k++){const t=k*Math.PI/180,c=Math.cos(t),d=Math.sin(t);const r=Y0/Math.sqrt(c*c-c*d+d*d);E.push([c*r,d*r])}s+=`<path d="${path(E,X,YY)}Z" fill="var(--g)" fill-opacity=".3" stroke="var(--lg)" stroke-width="3"/>`;
+ s+=`<path d="${path([[Y0,0],[Y0,Y0],[0,Y0],[-Y0,0],[-Y0,-Y0],[0,-Y0]],X,YY)}Z" fill="var(--b)" fill-opacity=".4" stroke="var(--lb)" stroke-width="3"/>`;
+ const sT=Y0/tr(a0),sV=Y0/vm(a0);s+=`<line x1="${X(0)}" y1="${YY(0)}" x2="${X(sV*1.25)}" y2="${YY(a0*sV*1.25)}" stroke="var(--hot)" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${X(sT)}" cy="${YY(a0*sT)}" r="7" fill="var(--lb)" stroke="var(--panel)" stroke-width="2"/><circle cx="${X(sV)}" cy="${YY(a0*sV)}" r="7" fill="var(--lg)" stroke="var(--panel)" stroke-width="2"/>`;
+ s+=`<text class="f" x="${X(Y0*0.98)}" y="${YY(Y0*1.18)}" style="fill:var(--lg)">von Mises</text><text class="f" x="${X(-Y0*0.95)}" y="${YY(Y0*0.3)}" style="fill:var(--lb)">Tresca</text>`;
+ for(const [x,y,l] of [[1,0,'uniaxial'],[1,1,'equibiaxial'],[1,-1,'pure shear'],[1,0.5,'α = 0.5']]){const r=Y0/vm(y/x);s+=`<text class="m" x="${X(r*x)+6}" y="${YY(r*y)+(y<0?16:-6)}">${l}</text>`}
+ return s+'</g>'},'Plane-stress yield loci');
+function u1(){pF.redraw();const a=al.get(),Y0=Y.get();const sT=Y0/tr(a),sV=Y0/vm(a);$('pOut').innerHTML=`<div class="sub">σ₂ = ${a.toFixed(2)} σ₁, σ₃ = 0, σ<sub>y</sub> = ${Y0} MPa</div><div class="big">vM/Tresca = ${(sV/sT).toFixed(3)}</div><table><tbody><tr><td>σ₁ at yield, Tresca</td><td class="n">${sT.toFixed(0)} MPa</td></tr><tr><td>σ₁ at yield, von Mises</td><td class="n">${sV.toFixed(0)} MPa</td></tr><tr><td>Tresca uses</td><td class="n">${a>0?'σ₁ − σ₃ (σ₃ = 0)':a<0?'σ₁ − σ₂':'σ₁'}</td></tr></tbody></table><div class="hl">${Math.abs(sV/sT-1)<0.005?'They agree here (a corner of the hexagon).':'von Mises allows '+((sV/sT-1)*100).toFixed(1)+' % more load along this path.'}</div>`}
+al.set(-1);Y.set(300);u1();
+/* pi plane */
+const S1=bind('s1',u2),S2=bind('s2',u2),S3=bind('s3',u2);
+const qF=fig($('qFig'),(W,H)=>{const Y0=Y.get();const p=[S1.get(),S2.get(),S3.get()];const m=(p[0]+p[1]+p[2])/3;const d=p.map(v=>v-m);const e1=[Math.sqrt(2/3),-1/Math.sqrt(6),-1/Math.sqrt(6)],e2=[0,1/Math.sqrt(2),-1/Math.sqrt(2)];const pr=v=>[v[0]*e1[0]+v[1]*e1[1]+v[2]*e1[2],v[0]*e2[0]+v[1]*e2[1]+v[2]*e2[2]];
+ const Rv=Math.sqrt(2/3)*Y0;const ext=Math.max(Rv*1.5,Math.hypot(...pr(d))*1.15);const asp=(W-40)/(H-40);const a=axes({W,H,x:[-ext*Math.max(1,asp),ext*Math.max(1,asp)],y:[-ext*Math.max(1,1/asp),ext*Math.max(1,1/asp)],xl:'',yl:'',xf:()=>'',yf:()=>'',id:'q1',m:{l:20,r:20,t:20,b:20},grid:false});const{X,Y:YY}=a;let s=a.s;
+ for(const [v,l] of [[[1,0,0],'σ₁'],[[0,1,0],'σ₂'],[[0,0,1],'σ₃']]){const q=pr(v);s+=`<line x1="${X(0)}" y1="${YY(0)}" x2="${X(q[0]*ext*0.95)}" y2="${YY(q[1]*ext*0.95)}" stroke="var(--mute)" stroke-dasharray="4 4"/><text class="f" x="${X(q[0]*ext*0.97)}" y="${YY(q[1]*ext*0.97)}">${l}</text>`}
+ s+=`<circle cx="${X(0)}" cy="${YY(0)}" r="${X(Rv)-X(0)}" fill="var(--g)" fill-opacity=".3" stroke="var(--lg)" stroke-width="3"/>`;
+ const hx=[];for(let k=0;k<6;k++){const ang=Math.PI/6+k*Math.PI/3;hx.push([Rv*Math.cos(Math.PI/3)/Math.cos(Math.PI/6)*Math.cos(ang)*0+Rv*Math.sqrt(3)/2/Math.cos(0)*Math.cos(ang),Rv*Math.sqrt(3)/2*Math.sin(ang)])}
+ const V=[[Y0,0,0],[Y0,Y0,0],[0,Y0,0],[0,Y0,Y0],[0,0,Y0],[Y0,0,Y0]].map(v=>{const mm=(v[0]+v[1]+v[2])/3;return pr(v.map(x=>x-mm))});s+=`<path d="${path(V,X,YY)}Z" fill="var(--b)" fill-opacity=".4" stroke="var(--lb)" stroke-width="3"/>`;
+ const q=pr(d);s+=`<line x1="${X(0)}" y1="${YY(0)}" x2="${X(q[0])}" y2="${YY(q[1])}" stroke="var(--hot)" stroke-width="2.5"/><circle cx="${X(q[0])}" cy="${YY(q[1])}" r="8" fill="var(--hot)" stroke="var(--panel)" stroke-width="2.5"/><circle cx="${X(0)}" cy="${YY(0)}" r="4" fill="var(--ink)"/><text class="m" x="${X(0)+8}" y="${YY(0)+16}">hydrostatic axis (end-on)</text>`;
+ return s},'Deviatoric pi-plane');
+function u2(){qF.redraw();const p=[S1.get(),S2.get(),S3.get()];const Y0=Y.get();const t=(Math.max(...p)-Math.min(...p));const v=Math.sqrt(((p[0]-p[1])**2+(p[1]-p[2])**2+(p[2]-p[0])**2)/2);const m=(p[0]+p[1]+p[2])/3;
+ $('qOut').innerHTML=`<div class="sub">σ = (${p.join(', ')}) MPa, σ<sub>y</sub> = ${Y0} MPa (set on slide 1)</div><div class="big">${v>=Y0?'Yields (von Mises)':'Elastic (von Mises)'}</div><table><tbody><tr><td>Hydrostatic σ<sub>m</sub></td><td class="n">${m.toFixed(1)} MPa</td></tr><tr><td>Tresca σ<sub>max</sub> − σ<sub>min</sub></td><td class="n">${t.toFixed(1)} MPa · ${t>=Y0?'yields':'elastic'}</td></tr><tr><td>von Mises σ<sub>eq</sub></td><td class="n">${v.toFixed(1)} MPa</td></tr><tr><td>Distance from axis √(2/3)·σ<sub>eq</sub></td><td class="n">${(Math.sqrt(2/3)*v).toFixed(1)} MPa</td></tr></tbody></table><div class="hl">Add the same amount to σ₁, σ₂ and σ₃: σ<sub>m</sub> changes but the point in the π-plane, and both criteria, do not.</div>`}
+S1.set(300);S2.set(100);S3.set(-50);u2();
+
+const Q=[
+ ['In plane stress with σ₁ = σ₂ = σ (σ₃ = 0), Tresca predicts yield when:',['σ = σy','σ = σy/2','σ = 2σy','Never'],0,'σ_max − σ_min = σ − 0.'],
+ ['In pure shear, von Mises predicts yield shear stress:',['σy/√3','σy/2','σy','√3 σy'],0,'0.577 σy.'],
+ ['Hydrostatic pressure added to a stress state:',['Does not change the predicted yield in either criterion','Causes yield','Lowers σy','Changes only Tresca'],0,'Both depend on stress differences.'],
+ ['The Tresca locus in the σ₁–σ₂ plane (plane stress) is:',['A hexagon inscribed in the von Mises ellipse','A circle','A square','Outside the ellipse'],0,'They touch at six points.'],
+ ['Maximum difference between the criteria is about:',['15.5 %','5 %','50 %','0 %'],0,'2/√3 = 1.155.'],
+ ['σ = (300, 100, −50) MPa. Tresca equivalent stress is:',['350 MPa','300 MPa','200 MPa','250 MPa'],0,'300 − (−50).'],
+ ['In the π-plane, von Mises appears as:',['A circle of radius √(2/3) σy','A hexagon','A square','A line'],0,'Distance from the axis ∝ σ_eq.'],
+ ['For ductile metals, experiments generally agree better with:',['von Mises','Tresca','Rankine','Mohr–Coulomb'],0,'Though Tresca is simpler and conservative.'],
+ ['In plane stress with σ₂ = −σ₁, Tresca predicts yield at:',['σ₁ = σy/2','σ₁ = σy','σ₁ = σy/√3','σ₁ = 2σy'],0,'σ_max − σ_min = 2σ₁.'],
+ ['A designer wants a conservative yield check. Use:',['Tresca','von Mises','Either gives a larger allowable stress','Neither'],0,'Tresca never predicts a higher allowable load.']];
+
+/* ---------- quiz ---------- */
+if(typeof Q!=='undefined'&&$('qs')){
+ const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length+7;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+ let done={};
+ const qRender=()=>{$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+  const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'};
+ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+ $('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+}
+/* ---------- deck navigation ---------- */
+{const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${i+1} · ${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+const mark=i=>{cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}};
+const go=(i,smooth=true)=>{i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);}
+const retheme=()=>{REDRAW.forEach(f=>f());if(typeof onTheme==='function')onTheme()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fe–Fe₃C Diagram Explorer</title>
+<meta name="claude:search" content="An interactive slide-style lesson on the iron–iron carbide (Fe–Fe3C) phase diagram for metallurgy students. Drag a point on a live phase diagram to read phases, tie-line compositions and lever-rule fractions, watch steels and cast irons cool into pearlite and ledeburite, and test yourself with exam-style questions. Looks like a tinted engineering wall chart with tabs for each topic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA a heat-treatment shop's wall chart you can point at
+   PICTURE the live Fe–Fe3C diagram, fields tinted by phase, a draggable point with its tie line
+   COLOUR steel-white ground, carbon ink, molten orange for the point; phase tints blue α, rose γ, yellow δ, orange L, silver Fe3C
+   TYPE Archivo 700 headings + IBM Plex Sans text
+   LAYOUT topic tabs on top; each slide puts the picture left and controls/readout right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#121416);--panel:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#15181C,#ECEDEE);--mute:light-dark(#545B63,#A6ADB5);--rule:light-dark(#D8DADD,#30353B);--hot:light-dark(#C9461A,#FF8A4C);--hotbg:light-dark(#FBE6DC,#3A2219);--ok:light-dark(#1F7A4D,#6BD19B);--bad:light-dark(#B3261E,#FF8C84);--L:light-dark(#F6BE8A,#7E4721);--d:light-dark(#EEDB86,#695A1F);--g:light-dark(#F0ABA2,#70312D);--a:light-dark(#B5D0EA,#2A4B69);--F:light-dark(#CFD0D6,#4C4D55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Archivo,"IBM Plex Sans",sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);border-bottom:1px solid var(--rule);background:var(--bg)}
+.brand{font:700 18px/1 Archivo,sans-serif;white-space:nowrap}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:8px 11px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:14px;font-weight:500;white-space:nowrap;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer;font-size:18px}
+.count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){.brand,.count{display:none}}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(18px,3vw,36px) max(16px,4vw) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(28px,3.6vw,44px)}
+.head p{margin:0;color:var(--mute);max-width:62ch}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.fig{position:relative;height:clamp(330px,60vh,580px);background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg text.m{fill:var(--mute)}
+.fig svg text.h{fill:var(--hot);font-weight:600}
+.fig svg text.f{font-weight:600;font-size:13.5px}
+.fig svg .ln{stroke:var(--ink);stroke-width:1.4;fill:none}
+.fig svg .inv{stroke-width:2.2}
+.fig svg .dash{stroke-dasharray:5 4;stroke:var(--mute)}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.seg button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 92px;gap:8px 12px;align-items:center;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);white-space:nowrap}
+.ctl input[type=number]{width:92px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);font-size:16px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.big{font:700 clamp(26px,3vw,34px)/1.1 Archivo,sans-serif;margin:2px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.note{font-size:13.5px;color:var(--mute)}
+.hl{background:var(--hotbg);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:10px 0}
+.scroll{overflow-x:auto}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<header class="bar">
+<div class="brand">Fe–Fe₃C</div>
+<nav class="tabs" id="tabs" aria-label="Slides"></nav>
+<div class="nav"><span class="count" id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+</header>
+<main class="deck" id="deck">
+
+<section class="slide" id="map" data-t="1 · The map">
+<div class="wrap">
+<div class="head"><h2>The iron–iron carbide diagram</h2><p>Drag anywhere on the diagram, or use the sliders. The panel names the phases, their carbon contents and how much of each is present.</p></div>
+<div class="two">
+<div>
+<div class="seg" id="mView"></div>
+<div class="fig" id="mFig"></div>
+<div class="ctl">
+<label for="mC">Carbon, wt%</label><input type="range" id="mC" min="0" max="6.67" step="0.001"><input type="number" id="mCn" min="0" max="6.67" step="0.01">
+<label for="mT">Temperature, °C</label><input type="range" id="mT" min="25" max="1600" step="1"><input type="number" id="mTn" min="25" max="1600" step="1">
+</div>
+</div>
+<div class="card" id="mOut" aria-live="polite"></div>
+</div>
+<p class="note" style="margin-top:14px">Lines are drawn straight between the standard key points, so read-outs can differ from a textbook chart by a few °C or a few hundredths of a percent. The diagram is metastable: given time (and silicon), cementite breaks down to iron and graphite.</p>
+</div>
+</section>
+
+<section class="slide" id="phases" data-t="2 · Phases">
+<div class="wrap">
+<div class="head"><h2>Five phases, two crystal structures</h2><p>Everything on the diagram is built from these. Pearlite and ledeburite are not phases: they are mixtures of α or γ with Fe₃C.</p></div>
+<div class="two">
+<div class="card scroll">
+<table>
+<thead><tr><th>Phase</th><th>Structure</th><th>Max. carbon</th><th>Exists</th><th>Character</th></tr></thead>
+<tbody>
+<tr><td><span class="sw" style="background:var(--a)"></span>α-ferrite</td><td>BCC</td><td class="k">0.022 % at 727 °C</td><td>below 912 °C</td><td>Soft, ductile; ferromagnetic below 770 °C</td></tr>
+<tr><td><span class="sw" style="background:var(--g)"></span>γ-austenite</td><td>FCC</td><td class="k">2.11 % at 1148 °C</td><td>727–1495 °C (with C)</td><td>Non-magnetic, ductile, easy to hot-work; the start of every heat treatment</td></tr>
+<tr><td><span class="sw" style="background:var(--d)"></span>δ-ferrite</td><td>BCC</td><td class="k">0.09 % at 1495 °C</td><td>1394–1538 °C</td><td>High-temperature ferrite; matters in casting and welding</td></tr>
+<tr><td><span class="sw" style="background:var(--F)"></span>Cementite Fe₃C</td><td>Orthorhombic</td><td class="k">6.67 % (fixed)</td><td>up to ≈1227 °C</td><td>Hard, brittle intermetallic; metastable; magnetic below ≈210 °C (A₀)</td></tr>
+<tr><td><span class="sw" style="background:var(--L)"></span>Liquid</td><td>—</td><td>any</td><td>above liquidus</td><td>Carbon fully soluble</td></tr>
+</tbody></table>
+</div>
+<div class="card">
+<h3 style="font-size:22px;margin-bottom:8px">Why γ holds 100× more carbon than α</h3>
+<svg id="cells" viewBox="0 0 420 190" role="img" aria-label="BCC and FCC unit cells with their largest interstitial holes marked" style="width:100%;height:auto;display:block"></svg>
+<p style="margin-top:8px">Carbon sits in interstitial holes. FCC austenite is more tightly packed (APF 0.74 vs 0.68) but its holes are fewer and bigger: the octahedral hole is about 0.414 R (≈0.53 Å). BCC ferrite has more holes, but the largest, the tetrahedral one, is only about 0.291 R (≈0.36 Å), and carbon actually sits in the even smaller octahedral site (≈0.155 R) where it distorts the cell along one axis.</p>
+<p class="note">A carbon atom (≈0.7–0.8 Å) is too big for every hole, so it always strains the lattice; the strain is far larger in BCC. That is why A₃ falls and Acm rises as carbon is added.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="allotropy" data-t="3 · Pure iron">
+<div class="wrap">
+<div class="head"><h2>Pure iron changes structure twice in the solid</h2><p>The left edge of the diagram (0 % C) is the cooling curve of pure iron. Each plateau is a thermal arrest.</p></div>
+<div class="two">
+<div class="fig" id="aFig" style="height:clamp(320px,55vh,520px)"></div>
+<div class="card">
+<table>
+<thead><tr><th>Arrest</th><th class="n">°C</th><th>On cooling</th></tr></thead>
+<tbody>
+<tr><td>Freezing</td><td class="n">1538</td><td>L → δ (BCC)</td></tr>
+<tr><td>A₄</td><td class="n">1394</td><td>δ (BCC) → γ (FCC)</td></tr>
+<tr><td>A₃</td><td class="n">912</td><td>γ (FCC) → α (BCC); volume grows, as BCC is less densely packed</td></tr>
+<tr><td>A₂ (Curie)</td><td class="n">770</td><td>α becomes ferromagnetic; no change of crystal structure</td></tr>
+</tbody></table>
+<div class="hl">Old texts call paramagnetic α between 770 and 912 °C “β-iron”. It is not a separate phase, which is why A₂ is drawn dashed.</div>
+<p class="note">Adding carbon stabilises γ: it lowers A₃ from 912 to 727 °C and raises A₄, widening the austenite field into the “γ-loop” you see on the map.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="reactions" data-t="4 · Reactions">
+<div class="wrap">
+<div class="head"><h2>Three invariant reactions</h2><p>Each is a horizontal line where three phases coexist. With pressure fixed, the phase rule F = C − P + 1 gives 2 − 3 + 1 = 0: temperature and all three compositions are locked.</p></div>
+<div class="seg" id="rSel"></div>
+<div class="two">
+<div class="fig" id="rFig"></div>
+<div class="card" id="rOut"></div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="lines" data-t="5 · Critical lines">
+<div class="wrap">
+<div class="head"><h2>Critical lines set heat-treatment temperatures</h2><p>Pick a treatment and a steel. The shaded band is the textbook austenitising window; the dot is your steel.</p></div>
+<div class="seg" id="hSel"></div>
+<div class="two">
+<div>
+<div class="fig" id="hFig"></div>
+<div class="ctl"><label for="hC">Carbon, wt%</label><input type="range" id="hC" min="0.05" max="2.0" step="0.01"><input type="number" id="hCn" min="0.05" max="2.0" step="0.01"></div>
+</div>
+<div class="card">
+<div id="hOut" aria-live="polite"></div>
+<table style="margin-top:12px">
+<thead><tr><th>Line</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>A₁</td><td>Eutectoid line, 727 °C: γ ⇌ pearlite</td></tr>
+<tr><td>A₃</td><td>γ / (α+γ) boundary, 912 → 727 °C as C rises to 0.77 %</td></tr>
+<tr><td>Acm</td><td>γ / (γ+Fe₃C) boundary, 727 → 1148 °C as C rises to 2.11 %</td></tr>
+<tr><td>A₂, A₀</td><td>Magnetic changes of ferrite (770 °C) and cementite (≈210 °C)</td></tr>
+</tbody></table>
+<p class="note" style="margin-top:10px">The diagram gives equilibrium lines (Ae). Heating overshoots them (Ac, from French <i>chauffage</i>) and cooling lags below (Ar, <i>refroidissement</i>): Ac &gt; Ae &gt; Ar, and the gap widens with rate. Windows above are rules of thumb; exact figures vary by source and alloy.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="lever" data-t="6 · Lever rule">
+<div class="wrap">
+<div class="head"><h2>The lever rule, worked live</h2><p>In a two-phase field draw a horizontal tie line. Its ends give the phase compositions; the opposite arm over the whole length gives each phase’s fraction.</p></div>
+<div class="seg" id="lPre"></div>
+<div class="two">
+<div>
+<div class="fig" id="lFig"></div>
+<div class="ctl">
+<label for="lC">Carbon, wt%</label><input type="range" id="lC" min="0" max="6.67" step="0.01"><input type="number" id="lCn" min="0" max="6.67" step="0.01">
+<label for="lT">Temperature, °C</label><input type="range" id="lT" min="25" max="1600" step="1"><input type="number" id="lTn" min="25" max="1600" step="1">
+</div>
+</div>
+<div class="card" id="lOut" aria-live="polite"></div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="cooling" data-t="7 · Slow cooling">
+<div class="wrap">
+<div class="head"><h2>Follow an alloy as it cools</h2><p>Choose a composition and press play, or drag the temperature. The section on the right is schematic: above 727 °C colours mark phases; below, it looks as a nital-etched sample would.</p></div>
+<div class="seg" id="cPre"></div>
+<div class="two">
+<div>
+<div class="fig" id="cFig"></div>
+<div class="ctl">
+<label for="cC">Carbon, wt%</label><input type="range" id="cC" min="0.03" max="6.5" step="0.01"><input type="number" id="cCn" min="0.03" max="6.5" step="0.01">
+<label for="cT">Temperature, °C</label><input type="range" id="cT" min="25" max="1600" step="1"><button id="cPlay" style="height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--hot);color:#fff;font-weight:600;cursor:pointer">Play</button>
+</div>
+</div>
+<div class="card">
+<div id="cHead"></div>
+<canvas id="cMic" style="width:100%;max-width:340px;aspect-ratio:1;display:block;border-radius:10px;border:1px solid var(--rule)" aria-label="Schematic microstructure at the current temperature"></canvas>
+<div id="cBar" style="margin-top:10px"></div>
+<ol id="cLog" style="padding-left:20px;margin:10px 0 0;font-size:14.5px"></ol>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="constituents" data-t="8 · What you see">
+<div class="wrap">
+<div class="head"><h2>Room-temperature microconstituents vs carbon</h2><p>After slow cooling, every composition maps to a mix of these constituents. Move along the carbon axis to read the split.</p></div>
+<div class="two">
+<div>
+<div class="fig" id="kFig"></div>
+<div class="ctl"><label for="kC">Carbon, wt%</label><input type="range" id="kC" min="0" max="6.67" step="0.01"><input type="number" id="kCn" min="0" max="6.67" step="0.01"></div>
+</div>
+<div class="card">
+<div id="kOut" aria-live="polite"></div>
+<canvas id="kMic" style="width:100%;max-width:300px;aspect-ratio:1;display:block;border-radius:10px;border:1px solid var(--rule);margin-top:10px" aria-label="Schematic room-temperature microstructure"></canvas>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="numbers" data-t="9 · Numbers & traps">
+<div class="wrap">
+<div class="head"><h2>Key numbers and where marks are lost</h2><p>Learn the twelve numbers; most questions are a lever rule between two of them.</p></div>
+<div class="grid3" id="nums"></div>
+<div class="two" style="margin-top:20px">
+<div class="card">
+<h3 style="font-size:22px;margin-bottom:10px">Exam traps</h3>
+<ol style="padding-left:20px;margin:0">
+<li><b>Phase vs constituent.</b> For 0.40 % C just below 727 °C: proeutectoid α is <span id="t1a"></span>, but total α is <span id="t1b"></span>. Read the question twice.</li>
+<li><b>Which side of 727 °C.</b> Just above: α + γ (γ at 0.77 %). Just below: α + Fe₃C. The tie-line ends change.</li>
+<li><b>Hypereutectoid hardening</b> is from Ac₁ + 30–50 °C, not above Acm: undissolved cementite helps wear, and full solution coarsens grains and leaves retained austenite.</li>
+<li><b>A₂ is not a phase change.</b> Ferrite stays BCC through 770 °C.</li>
+<li><b>Equilibrium only.</b> Quench and you get martensite or bainite: use TTT/CCT diagrams, not this one.</li>
+<li><b>Steel vs cast iron</b> is split at the maximum solubility of carbon in austenite, 2.11 %, not at 2.0 %.</li>
+<li><b>Grey cast iron</b> follows the stable Fe–graphite diagram (eutectic ≈1154 °C, eutectoid ≈738 °C), drawn dashed on many charts.</li>
+</ol>
+</div>
+<div class="card">
+<h3 style="font-size:22px;margin-bottom:10px">Values differ by textbook</h3>
+<table>
+<thead><tr><th>Point</th><th class="n">Here</th><th class="n">Callister</th></tr></thead>
+<tbody>
+<tr><td>Eutectoid C</td><td class="n">0.77 %</td><td class="n">0.76 %</td></tr>
+<tr><td>Max C in γ</td><td class="n">2.11 %</td><td class="n">2.14 %</td></tr>
+<tr><td>Eutectic T</td><td class="n">1148 °C</td><td class="n">1147 °C</td></tr>
+<tr><td>Fe₃C</td><td class="n">6.67 %</td><td class="n">6.70 %</td></tr>
+<tr><td>Peritectic T</td><td class="n">1495 °C</td><td class="n">1493 °C</td></tr>
+</tbody></table>
+<p class="note" style="margin-top:10px">Use the set your question gives. Swapping sets moves a lever-rule answer by well under 1 percentage point, which can still matter for numerical-answer questions with tight ranges. Older texts also use 0.8 % C and 723 °C for the eutectoid.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="quiz" data-t="10 · Quiz">
+<div class="wrap">
+<div class="head"><h2>Check yourself</h2><p id="qScore">Answer each question; the explanation appears after your choice.</p></div>
+<div class="grid3" id="qs"></div>
+<p style="margin-top:16px"><button id="qReset" style="border:1px solid var(--rule);background:var(--panel);border-radius:8px;padding:10px 16px;cursor:pointer">Reset quiz</button></p>
+</div>
+</section>
+
+</main>
+<div id="sw" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><i style="color:var(--L)"></i><i style="color:var(--d)"></i><i style="color:var(--g)"></i><i style="color:var(--a)"></i><i style="color:var(--F)"></i><i style="color:var(--panel)"></i><i style="color:var(--ink)"></i><i style="color:var(--hot)"></i></div>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const K={Tm:1538,TP:1495,dP:0.09,gP:0.17,LP:0.53,T4:1394,T3:912,TE:1148,gE:2.11,LE:4.30,CF:6.67,TS:727,aS:0.022,gS:0.77,aRT:0.008,TF:1227,TC:770,T0:210};
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* boundary lines, straight between key points */
+const liqT=C=>C<=K.LP?K.Tm+(K.TP-K.Tm)*C/K.LP:C<=K.LE?K.TP+(K.TE-K.TP)*(C-K.LP)/(K.LE-K.LP):K.TE+(K.TF-K.TE)*(C-K.LE)/(K.CF-K.LE);
+const cLiqA=T=>K.LP*(K.Tm-T)/(K.Tm-K.TP);
+const cLiqB=T=>K.LP+(K.LE-K.LP)*(K.TP-T)/(K.TP-K.TE);
+const cLiqC=T=>K.LE+(K.CF-K.LE)*(T-K.TE)/(K.TF-K.TE);
+const cDsol=T=>K.dP*(K.Tm-T)/(K.Tm-K.TP);
+const cDB=T=>K.dP*(T-K.T4)/(K.TP-K.T4);
+const cGB=T=>K.gP*(T-K.T4)/(K.TP-K.T4);
+const cGsol=T=>K.gP+(K.gE-K.gP)*(K.TP-T)/(K.TP-K.TE);
+const cAcm=T=>K.gS+(K.gE-K.gS)*(T-K.TS)/(K.TE-K.TS);
+const cA3=T=>K.gS*(K.T3-T)/(K.T3-K.TS);
+const cAB=T=>K.aS*(K.T3-T)/(K.T3-K.TS);
+const cSolv=T=>Math.max(K.aRT,K.aRT+(K.aS-K.aRT)*(T-25)/(K.TS-25));
+const tA3=C=>K.T3-(K.T3-K.TS)*C/K.gS;
+const tAcm=C=>K.TS+(K.TE-K.TS)*(C-K.gS)/(K.gE-K.gS);
+const tSol=C=>C<=K.dP?K.Tm-(K.Tm-K.TP)*C/K.dP:C<=K.gP?K.TP:C<=K.gE?K.TP-(K.TP-K.TE)*(C-K.gP)/(K.gE-K.gP):K.TE;
+const FIELD={L:['Liquid',['L']],Ld:['L + δ',['L','d']],d:['δ-ferrite',['d']],dg:['δ + γ',['d','g']],Lg:['L + γ',['L','g']],g:['Austenite γ',['g']],LF:['L + Fe₃C',['L','F']],ag:['α + γ',['a','g']],a:['α-ferrite',['a']],gF:['γ + Fe₃C',['g','F']],aF:['α + Fe₃C',['a','F']],F:['Cementite',['F']]};
+const SYM={L:'L',d:'δ',g:'γ',a:'α',F:'Fe₃C'};
+const PH={L:'Liquid',d:'δ-ferrite',g:'Austenite γ',a:'Ferrite α',F:'Cementite Fe₃C'};
+function field(C,T){
+ if(C>=K.CF-1e-9)return T<K.TF?'F':'L';
+ if(T>=liqT(C))return 'L';
+ if(T>K.TP)return C<=cDsol(T)?'d':'Ld';
+ if(T>K.TE){if(T>=K.T4){if(C<=cDB(T))return 'd';if(C<=cGB(T))return 'dg';}if(C<=cGsol(T))return 'g';return C<K.LE?'Lg':'LF';}
+ if(T>K.TS){if(T<K.T3){if(C<=cAB(T))return 'a';if(C<=cA3(T))return 'ag';}return C<=cAcm(T)?'g':'gF';}
+ return C<=cSolv(T)?'a':'aF';
+}
+function tie(k,T){switch(k){
+ case 'Ld':return[['d',cDsol(T)],['L',cLiqA(T)]];
+ case 'dg':return[['d',cDB(T)],['g',cGB(T)]];
+ case 'Lg':return[['g',cGsol(T)],['L',cLiqB(T)]];
+ case 'LF':return[['L',cLiqC(T)],['F',K.CF]];
+ case 'ag':return[['a',cAB(T)],['g',cA3(T)]];
+ case 'gF':return[['g',cAcm(T)],['F',K.CF]];
+ case 'aF':return[['a',cSolv(T)],['F',K.CF]];}return null}
+function phases(C,T){const k=field(C,T),t=tie(k,T);if(!t)return{k,t:null,list:[[FIELD[k][1][0],k==='F'?K.CF:C,1]]};const wl=(t[1][1]-C)/(t[1][1]-t[0][1]);return{k,t,list:[[t[0][0],t[0][1],wl],[t[1][0],t[1][1],1-wl]]}}
+const fC=c=>c<0.1?c.toFixed(3):c.toFixed(2);
+const pc=f=>(100*f).toFixed(1)+' %';
+function alloy(C){if(C<=K.aRT)return 'Commercially pure iron';if(C<K.gS-0.004)return 'Hypoeutectoid steel';if(C<=K.gS+0.004)return 'Eutectoid steel';if(C<=K.gE)return 'Hypereutectoid steel';if(C<K.LE-0.004)return 'Hypoeutectic white cast iron';if(C<=K.LE+0.004)return 'Eutectic white cast iron';if(C<K.CF-0.004)return 'Hypereutectic white cast iron';return 'Cementite'}
+function invNote(C,T){if(T===K.TP&&C>=K.dP&&C<=K.LP)return 'On the peritectic line: L (0.53) + δ (0.09) ⇌ γ (0.17) coexist.';if(T===K.TE&&C>=K.gE&&C<=K.CF)return 'On the eutectic line: L (4.30) ⇌ γ (2.11) + Fe₃C coexist.';if(T===K.TS&&C>=K.aS&&C<=K.CF)return 'On the eutectoid line: γ (0.77) ⇌ α (0.022) + Fe₃C coexist.';return ''}
+const microRT=C=>microRT0(C).filter(e=>e[1]>1e-6);
+function microRT0(C){
+ if(C<=K.aRT)return[['Ferrite',1,'pa']];
+ if(C<=K.aS){const c3=(C-K.aRT)/(K.CF-K.aRT);return[['Ferrite',1-c3,'pa'],['Tertiary cementite',c3,'c2']]}
+ if(C<K.gS){const p=(K.gS-C)/(K.gS-K.aS);return[['Proeutectoid ferrite',p,'pa'],['Pearlite',1-p,'P']]}
+ if(C<=K.gE){const c2=(C-K.gS)/(K.CF-K.gS);return[['Pearlite',1-c2,'P'],['Proeutectoid cementite',c2,'c2']]}
+ if(C<K.LE){const gp=(K.LE-C)/(K.LE-K.gE),s=(K.gE-K.gS)/(K.CF-K.gS);return[['Pearlite (from primary γ)',gp*(1-s),'P'],['Secondary cementite',gp*s,'c2'],['Transformed ledeburite',1-gp,'Ld']]}
+ const c1=(C-K.LE)/(K.CF-K.LE);return[['Transformed ledeburite',1-c1,'Ld'],['Primary cementite',c1,'c1']]
+}
+function crit(C){const r=[];if(C<K.CF){r.push(['Liquidus',liqT(C)]);r.push(['Solidus',tSol(C)])}
+ if(C<K.aS){r.push(['A₃ (α starts)',tA3(C)]);r.push(['α only below',K.T3-(K.T3-K.TS)*C/K.aS])}
+ else if(C<K.gS){r.push(['A₃ (proeutectoid α starts)',tA3(C)]);r.push(['A₁',K.TS])}
+ else if(C<=K.gE){if(C>K.gS)r.push(['Acm (proeutectoid Fe₃C starts)',tAcm(C)]);r.push(['A₁',K.TS])}
+ else if(C<K.CF){r.push(['A₁',K.TS])}return r}
+/* colours */
+let COL={};
+function readCols(){const s=[...$('sw').children].map(e=>getComputedStyle(e).color.match(/[\d.]+/g).slice(0,3).map(Number));['L','d','g','a','F','bg','ink','hot'].forEach((k,i)=>COL[k]=s[i]);
+ const mix=(x,y,t)=>x.map((v,i)=>Math.round(v*(1-t)+y[i]*t));
+ for(const k in FIELD){const p=FIELD[k][1];COL['f_'+k]=p.length===1?COL[p[0]]:mix(mix(COL[p[0]],COL[p[1]],.5),COL.bg,.42)}}
+const css=a=>`rgb(${a.join(',')})`;
+/* views */
+const VIEWS={full:{x0:0,x1:6.67,y0:200,y1:1600,n:'Whole diagram'},steel:{x0:0,x1:2.3,y0:500,y1:1250,n:'Steel region'},peri:{x0:0,x1:0.65,y0:1340,y1:1560,n:'δ corner'},ferr:{x0:0,x1:0.06,y0:550,y1:950,n:'α corner'},cool:{x0:0,x1:2.3,y0:300,y1:1600,n:''}};
+const LINES=[[[[0,1538],[0.53,1495],[4.3,1148],[6.67,1227]],''],[[[0,1538],[0.09,1495]],''],[[[0.09,1495],[0.53,1495]],'inv'],[[[0,1394],[0.09,1495]],''],[[[0,1394],[0.17,1495]],''],[[[0.17,1495],[2.11,1148]],''],[[[2.11,1148],[6.67,1148]],'inv'],[[[0.77,727],[2.11,1148]],''],[[[0,912],[0.77,727]],''],[[[0,912],[0.022,727]],''],[[[0.022,727],[6.67,727]],'inv'],[[[0.022,727],[0.008,25]],''],[[[6.67,25],[6.67,1227]],''],[[[0,770],[cA3(770),770]],'dash'],[[[cSolv(210),210],[6.67,210]],'dash']];
+const LABELS=[['L',[[3.2,1450],[1.2,1510],[0.32,1545]]],['Ld',[[0.2,1516]]],['d',[[0.022,1455]]],['dg',[[0.088,1468]]],['Lg',[[2.4,1300],[1.4,1385],[0.45,1462]]],['LF',[[5.75,1174]]],['g',[[1.0,1050],[0.35,1380]]],['ag',[[0.3,770],[0.034,800]]],['a',[[0.009,770]]],['gF',[[3.8,940],[1.8,860]]],['aF',[[3.4,470],[1.2,620],[0.04,640]]]];
+const KEYPTS=[[0.17,1495,'peritectic'],[4.3,1148,'eutectic'],[0.77,727,'eutectoid']];
+const DIAG=[];let nId=0;
+function Diagram(fig,o){
+ const id='c'+(nId++);const cv=document.createElement('canvas');const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');sv.setAttribute('aria-label',o.label||'Fe–Fe3C phase diagram');fig.append(cv,sv);
+ const st=Object.assign({view:'full',C:0.4,T:800,point:true,tie:true,hl:null,band:null,path:null},o.st||{});
+ let W,H,m,X,Y,iX,iY,v,cache='';
+ function geom(){W=fig.clientWidth;H=fig.clientHeight;m={l:54,r:44,t:14,b:44};v=VIEWS[st.view];const pw=W-m.l-m.r,ph=H-m.t-m.b;X=C=>m.l+(C-v.x0)/(v.x1-v.x0)*pw;Y=T=>m.t+(v.y1-T)/(v.y1-v.y0)*ph;iX=x=>v.x0+(x-m.l)/pw*(v.x1-v.x0);iY=y=>v.y1-(y-m.t)/ph*(v.y1-v.y0)}
+ function raster(){const key=st.view+W+'x'+H+COL.bg;if(key===cache)return;cache=key;const dpr=1;cv.width=W*dpr;cv.height=H*dpr;const ctx=cv.getContext('2d');const img=ctx.createImageData(W,H);const d=img.data;
+  const x0=Math.ceil(m.l),x1=Math.floor(W-m.r),y0=Math.ceil(m.t),y1=Math.floor(H-m.b);
+  for(let y=y0;y<y1;y++){const T=iY(y+.5);for(let x=x0;x<x1;x++){const C=iX(x+.5);if(C>K.CF||C<0||T<25)continue;const c=COL['f_'+field(C,T)];const i=(y*W+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}}
+  ctx.putImageData(img,0,0)}
+ const P=(C,T)=>`${X(C).toFixed(1)},${Y(T).toFixed(1)}`;
+ const tw=s=>s.length*7.2;
+ function ticks(a,b,px){const span=b-a,raw=span/Math.max(2,px/80);const p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw);const r=[];for(let t=Math.ceil(a/s)*s;t<=b+1e-9;t+=s)r.push(+t.toFixed(6));return r}
+ function draw(){if(!fig.clientWidth)return;geom();raster();const pw=W-m.l-m.r,ph=H-m.t-m.b;let s=`<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+  const xs=(v.x1>1?[[0.77,'0.77'],[2.11,'2.11'],[4.3,'4.30'],[6.67,'6.67']]:v.x1>0.1?[[0.09,'0.09'],[0.17,'0.17'],[0.53,'0.53']]:[[0.022,'0.022'],[0.008,'0.008']]).filter(([c])=>c>v.x0&&c<=v.x1+1e-9);
+  const shownX=[];for(const [c,l] of xs){const x=X(c);if(shownX.every(q=>Math.abs(q-x)>34))shownX.push(x),s+=`<text class="h" x="${x}" y="${H-m.b+17}" text-anchor="middle">${l}</text><line class="grid" x1="${x}" x2="${x}" y1="${H-m.b}" y2="${H-m.b+5}"/>`}
+  for(const t of ticks(v.x0,v.x1,pw)){const x=X(t);s+=`<line class="grid" x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}" opacity=".5"/>`;if(shownX.every(q=>Math.abs(q-x)>26))s+=`<text class="m" x="${x}" y="${H-m.b+17}" text-anchor="middle">${+t.toFixed(4)}</text>`}
+  for(const t of ticks(v.y0,v.y1,ph*0.8)){const y=Y(t);s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" opacity=".5"/><text class="m" x="${m.l-6}" y="${y+4}" text-anchor="end">${t}</text>`}
+  let lastY=-99;for(const t of [1538,1495,1394,1148,912,770,727,210].filter(t=>t>=v.y0&&t<=v.y1)){const y=Y(t);if(Math.abs(y-lastY)>13){s+=`<text class="h" x="${W-m.r+4}" y="${y+4}">${t}</text>`;lastY=y}}
+  s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">Carbon, wt%</text><text class="m" transform="translate(13 ${m.t+ph/2}) rotate(-90)" text-anchor="middle">Temperature, °C</text>`;
+  s+=`<g clip-path="url(#${id})">`;
+  if(st.band){s+=`<polygon points="${st.band.map(([c,a])=>P(c,a)).join(' ')}" fill="var(--hot)" opacity=".28"/>`}
+  for(const [pts,c] of LINES)s+=`<polyline class="ln ${c}" points="${pts.map(p=>P(p[0],p[1])).join(' ')}"/>`;
+  for(const [k,an] of LABELS){for(const [c,t] of an){if(c<v.x0||c>v.x1||t<v.y0||t>v.y1)continue;const lab=FIELD[k][0]==='Austenite γ'?'γ (austenite)':FIELD[k][0]==='α-ferrite'?'α':FIELD[k][0]==='δ-ferrite'?'δ':FIELD[k][0];const w=tw(lab)/2+4;const cl=iX(X(c)-w),cr=iX(X(c)+w);if(field(cl,t)===k&&field(cr,t)===k&&field(c,iY(Y(t)-8))===k&&field(c,iY(Y(t)+6))===k){s+=`<text class="f" x="${X(c)}" y="${Y(t)+4}" text-anchor="middle">${lab}</text>`;break}}}
+  if(v.x1>1)for(const [c,t,n] of KEYPTS){if(c<v.x0||c>v.x1||t<v.y0||t>v.y1)continue;s+=`<circle cx="${X(c)}" cy="${Y(t)}" r="3.5" fill="var(--ink)"/><text class="m" x="${X(c)+6}" y="${Y(t)-7}">${n}</text>`}
+  if(st.hl){const h=st.hl;s+=`<polyline points="${h.line.map(p=>P(p[0],p[1])).join(' ')}" stroke="var(--hot)" stroke-width="5" fill="none" stroke-linecap="round"/>`;for(const [c,t,l] of h.dots){s+=`<circle cx="${X(c)}" cy="${Y(t)}" r="6" fill="var(--hot)" stroke="var(--panel)" stroke-width="2"/><text class="h" x="${X(c)}" y="${Y(t)-12}" text-anchor="middle">${l}</text>`}}
+  if(st.path!=null){const x=X(st.path);s+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}" stroke="var(--hot)" stroke-width="1.5" stroke-dasharray="3 4"/>`}
+  if(st.point){const ph2=phases(st.C,st.T);const x=X(st.C),y=Y(st.T);s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="1" opacity=".25"/><line x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-width="1" opacity=".25"/>`;
+   if(st.tie&&ph2.t){const [l,r]=ph2.t;const xl=X(l[1]),xr=X(r[1]);s+=`<line x1="${xl}" x2="${xr}" y1="${y}" y2="${y}" stroke="var(--hot)" stroke-width="3.5"/><circle cx="${xl}" cy="${y}" r="4.5" fill="var(--hot)"/><circle cx="${xr}" cy="${y}" r="4.5" fill="var(--hot)"/>`;
+    const la=`${SYM[l[0]]} ${fC(l[1])}`,ra=`${SYM[r[0]]} ${fC(r[1])}`;const yy=y>m.t+30?y-11:y+21;s+=`<text class="h" x="${clamp(xr,m.l+tw(ra)/2,W-m.r-tw(ra)/2)}" y="${yy}" text-anchor="middle">${ra}</text>`;if(xr-xl>tw(la)/2+tw(ra)/2+12)s+=`<text class="h" x="${clamp(xl,m.l+tw(la)/2,W-m.r-tw(la)/2)}" y="${yy}" text-anchor="middle">${la}</text>`}
+   s+=`<circle cx="${x}" cy="${y}" r="7" fill="var(--hot)" stroke="var(--panel)" stroke-width="2.5"/>`}
+  s+='</g>';sv.innerHTML=s}
+ if(o.pick){sv.style.touchAction='none';sv.style.cursor='crosshair';const mv=e=>{const r=sv.getBoundingClientRect();let C=clamp(iX(e.clientX-r.left),0,K.CF),T=clamp(iY(e.clientY-r.top),25,1600);C=clamp(C,v.x0,v.x1);T=clamp(T,v.y0,v.y1);const dp=v.x1<0.1?4:v.x1<1?3:2;o.pick(+C.toFixed(dp),Math.round(T))};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)})}
+ const ro=new ResizeObserver(()=>draw());ro.observe(fig);
+ const api={st,draw,reset(){cache=''}};DIAG.push(api);return api}
+function seg(el,items,cur,on){el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)})}
+function link(r,n,cb){r.addEventListener('input',()=>{n.value=r.value;cb()});n.addEventListener('change',()=>{let v=clamp(+n.value||0,+n.min,+n.max);n.value=v;r.value=v;cb()})}
+function setPair(r,n,v,dp){r.value=v;n.value=dp==null?v:(+v).toFixed(dp)}
+const phRow=([p,c,w])=>`<tr><td><span class="sw" style="background:var(--${p})"></span>${PH[p]}</td><td class="n">${fC(c)} % C</td><td class="n">${pc(w)}</td></tr>`;
+readCols();
+
+/* ---------- 1 map ---------- */
+const mD=Diagram($('mFig'),{st:{view:'full',C:0.4,T:780},pick:(C,T)=>mSet(C,T)});
+seg($('mView'),Object.entries(VIEWS).filter(([k])=>k!=='cool').map(([k,v])=>[k,v.n]),'full',k=>{mD.st.view=k;const v=VIEWS[k];mSet(clamp(mD.st.C,v.x0,v.x1),clamp(mD.st.T,v.y0,v.y1))});
+function mSet(C,T){mD.st.C=C;mD.st.T=T;setPair($('mC'),$('mCn'),C);setPair($('mT'),$('mTn'),T);mD.draw();
+ const p=phases(C,T);const inv=invNote(C,T);const mic=microRT(C);
+ $('mOut').innerHTML=`<div class="sub">${fC(C)} % C at ${T} °C · ${alloy(C)}</div><div class="big">${FIELD[p.k][0]}</div>
+ <table><thead><tr><th>Phase</th><th class="n">Composition</th><th class="n">Fraction</th></tr></thead><tbody>${p.list.map(phRow).join('')}</tbody></table>
+ ${inv?`<div class="hl">${inv}</div>`:p.t?`<p class="note" style="margin-top:8px">Fractions by the lever rule on the tie line at ${T} °C.</p>`:''}
+ <h3 style="font-size:17px;margin:14px 0 4px">Critical temperatures for this alloy</h3><table><tbody>${crit(C).map(([n,t])=>`<tr><td>${n}</td><td class="n">${Math.round(t)} °C</td></tr>`).join('')}</tbody></table>
+ <h3 style="font-size:17px;margin:14px 0 4px">After slow cooling to room temperature</h3><table><tbody>${mic.map(([n,f])=>`<tr><td>${n}</td><td class="n">${pc(f)}</td></tr>`).join('')}</tbody></table>`}
+const mRe=()=>mSet(+$('mC').value,+$('mT').value);link($('mC'),$('mCn'),mRe);link($('mT'),$('mTn'),mRe);
+mSet(0.4,780);
+
+/* ---------- 2 cells ---------- */
+{const cell=(ox,fcc,lab)=>{const a=110,dx=40,dy=-34,oy=150;const p=(i,j,k)=>[ox+i*a+k*dx,oy-j*a+k*dy];const E=[[0,0,0,1,0,0],[0,0,0,0,1,0],[1,0,0,1,1,0],[0,1,0,1,1,0],[0,0,1,1,0,1],[0,0,1,0,1,1],[1,0,1,1,1,1],[0,1,1,1,1,1],[0,0,0,0,0,1],[1,0,0,1,0,1],[0,1,0,0,1,1],[1,1,0,1,1,1]];
+ let s=E.map(e=>{const [x1,y1]=p(e[0],e[1],e[2]),[x2,y2]=p(e[3],e[4],e[5]);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-opacity=".45"/>`}).join('');
+ const at=[];for(const i of[0,1])for(const j of[0,1])for(const k of[0,1])at.push([i,j,k]);if(fcc)at.push([.5,.5,0],[.5,.5,1],[.5,0,.5],[.5,1,.5],[0,.5,.5],[1,.5,.5]);else at.push([.5,.5,.5]);
+ at.sort((A,B)=>B[2]-A[2]);s+=at.map(q=>{const [x,y]=p(...q);return `<circle cx="${x}" cy="${y}" r="${fcc?11:12}" fill="var(--${fcc?'g':'a'})" stroke="currentColor" stroke-opacity=".6"/>`}).join('');
+ const hole=fcc?[.5,.5,.5]:[.5,0,.5];const [hx,hy]=p(...hole);s+=`<circle cx="${hx}" cy="${hy}" r="${fcc?8:4}" fill="var(--hot)"/>`;
+ return s+`<text x="${ox+55+20}" y="184" text-anchor="middle" font-size="14" fill="currentColor">${lab}</text>`};
+ $('cells').innerHTML=`<g style="color:var(--ink)">${cell(20,false,'BCC α: small holes')}${cell(240,true,'FCC γ: one large hole')}</g>`;}
+
+/* ---------- 3 pure iron cooling curve ---------- */
+{const fig=$('aFig');const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');sv.setAttribute('aria-label','Cooling curve of pure iron with arrests at 1538, 1394 and 912 °C and a Curie point at 770 °C');fig.append(sv);
+ const pts=[[0,1620],[1,1538],[2.3,1538],[3,1394],[3.6,1394],[5.4,912],[6.5,912],[7.15,770],[9.6,420]];
+ const draw=()=>{const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;const m={l:54,r:16,t:16,b:40};const X=t=>m.l+t/9.6*(W-m.l-m.r),Y=T=>m.t+(1650-T)/(1650-400)*(H-m.t-m.b);
+  let s='';for(let T=400;T<=1600;T+=200)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(T)}" y2="${Y(T)}"/><text class="m" x="${m.l-6}" y="${Y(T)+4}" text-anchor="end">${T}</text>`;
+  const bands=[[1538,1650,'L','Liquid'],[1394,1538,'d','δ-iron, BCC'],[912,1394,'g','γ-iron, FCC'],[770,912,'a','α, paramagnetic'],[400,770,'a','α, ferromagnetic']];
+  for(const [a,b,c,l] of bands)s+=`<rect x="${m.l}" y="${Y(b)}" width="${W-m.l-m.r}" height="${Y(a)-Y(b)}" fill="var(--${c})" opacity="${l.includes('para')?.45:.75}"/><text class="f" x="${W-m.r-8}" y="${(Y(a)+Y(b))/2+5}" text-anchor="end">${l}</text>`;
+  s+=`<polyline class="ln" style="stroke-width:3" points="${pts.map(([t,T])=>X(t)+','+Y(T)).join(' ')}"/>`;
+  for(const [t,T,l] of [[1.65,1538,'1538 °C · L → δ'],[3.3,1394,'1394 °C · δ → γ'],[5.95,912,'912 °C · γ → α'],[7.15,770,'770 °C · Curie point']])s+=`<circle cx="${X(t)}" cy="${Y(T)}" r="4" fill="var(--hot)"/><text class="h" x="${T===770?X(t)-10:X(t)+8}" y="${T===770?Y(T)+20:Y(T)-8}" text-anchor="${T===770?'end':'start'}">${l}</text>`;
+  s+=`<text class="m" x="${m.l+(W-m.l-m.r)/2}" y="${H-12}" text-anchor="middle">Time (slow cooling) →</text><text class="m" transform="translate(13 ${m.t+(H-m.t-m.b)/2}) rotate(-90)" text-anchor="middle">Temperature, °C</text>`;sv.innerHTML=s};
+ const ro=new ResizeObserver(draw);ro.observe(fig);DIAG.push({draw,reset(){}})}
+
+/* ---------- 4 reactions ---------- */
+const RX={
+ peri:{n:'Peritectic · 1495 °C',view:'peri',line:[[0.09,1495],[0.53,1495]],dots:[[0.09,1495,'δ 0.09'],[0.17,1495,'γ 0.17'],[0.53,1495,'L 0.53']],eq:'L (0.53 % C) + δ (0.09 % C) → γ (0.17 % C)',
+  body:()=>{const L=(K.gP-K.dP)/(K.LP-K.dP);return `<p>A liquid and a solid react to give a new solid. γ forms as a shell on δ, so the reaction is slow and diffusion-limited.</p><div class="hl">At 0.17 % C the reacting mix is ${pc(L)} liquid and ${pc(1-L)} δ (lever rule on 0.09–0.53).</div><p class="note">Steels with about 0.09–0.17 % C contract sharply as δ turns to γ, so these “peritectic steels” are prone to surface cracking in continuous casting.</p>`}},
+ eut:{n:'Eutectic · 1148 °C',view:'full',line:[[2.11,1148],[6.67,1148]],dots:[[2.11,1148,'γ 2.11'],[4.3,1148,'L 4.30'],[6.67,1148,'Fe₃C 6.67']],eq:'L (4.30 % C) → γ (2.11 % C) + Fe₃C (6.67 % C)',
+  body:()=>{const g=(K.CF-K.LE)/(K.CF-K.gE);return `<p>The liquid freezes at one temperature into a fine mix called <b>ledeburite</b>. Every alloy above 2.11 % C (white cast iron) contains it.</p><div class="hl">Ledeburite just below 1148 °C is ${pc(g)} austenite and ${pc(1-g)} cementite.</div><p class="note">Below 727 °C its austenite turns to pearlite, giving “transformed ledeburite”: dark pearlite specks in white cementite.</p>`}},
+ eutd:{n:'Eutectoid · 727 °C',view:'steel',line:[[0.022,727],[6.67,727]],dots:[[0.022,727,'α 0.022'],[0.77,727,'γ 0.77'],[2.11,727,'']],eq:'γ (0.77 % C) → α (0.022 % C) + Fe₃C (6.67 % C)',
+  body:()=>{const a=(K.CF-K.gS)/(K.CF-K.aS);return `<p>A solid turns into two solids. α and Fe₃C grow side by side as plates, giving <b>pearlite</b>. This reaction controls nearly every steel heat treatment.</p><div class="hl">Pearlite is ${pc(a)} ferrite and ${pc(1-a)} cementite, about 8 : 1 by weight.</div><p class="note">Finer pearlite (faster cooling, lower transformation temperature) is harder and stronger; spacing is not shown on this diagram.</p>`}}};
+const rD=Diagram($('rFig'),{st:{view:'peri',point:false}});
+seg($('rSel'),Object.entries(RX).map(([k,r])=>[k,r.n]),'peri',rSet);
+function rSet(k){const r=RX[k];rD.st.view=r.view;rD.st.hl={line:r.line,dots:r.dots.filter(d=>d[2])};rD.draw();$('rOut').innerHTML=`<div class="sub">${r.n}</div><div class="big" style="font-size:clamp(20px,2.2vw,26px)">${r.eq}</div>${r.body()}<p class="note">Degrees of freedom on the line: 0. Cooling stalls here until the reaction is complete.</p>`}
+rSet('peri');
+
+/* ---------- 5 critical lines ---------- */
+const HT={anneal:['Full annealing','Hypoeutectoid: Ac₃ + 30–50 °C. Hypereutectoid: Ac₁ + 30–50 °C. Then furnace cool to get coarse pearlite.',C=>C<K.gS?tA3(C):K.TS],norm:['Normalising','Ac₃ (hypo) or Acm (hyper) + 30–50 °C, then air cool. Dissolves the cementite network and refines grain.',C=>C<K.gS?tA3(C):tAcm(C)],hard:['Hardening','Hypoeutectoid: Ac₃ + 30–50 °C. Hypereutectoid: Ac₁ + 30–50 °C, keeping some cementite. Then quench.',C=>C<K.gS?tA3(C):K.TS]};
+let hK='anneal';
+const hD=Diagram($('hFig'),{st:{view:'steel',tie:false},pick:(C,T)=>{hSetC(clamp(C,0.05,2))}});
+seg($('hSel'),Object.entries(HT).map(([k,h])=>[k,h[0]]),'anneal',k=>{hK=k;hSetC(+$('hC').value)});
+function hSetC(C){C=+C;setPair($('hC'),$('hCn'),C,2);const h=HT[hK];const lo=c=>h[2](c)+30,hi=c=>h[2](c)+50;const xs=[];for(let i=0;i<=80;i++)xs.push(0.05+1.95*i/80);xs.push(K.gS-1e-4,K.gS+1e-4);xs.sort((a,b)=>a-b);
+ hD.st.band=[...xs.map(c=>[c,hi(c)]),...xs.slice().reverse().map(c=>[c,lo(c)])];const T=Math.round((lo(C)+hi(C))/2);hD.st.C=C;hD.st.T=T;hD.draw();
+ const up=C<K.gS?['A₃',tA3(C)]:['Acm',tAcm(C)];
+ $('hOut').innerHTML=`<div class="sub">${h[0]} · ${C.toFixed(2)} % C (${alloy(C).toLowerCase()})</div><div class="big">${Math.round(lo(C))}–${Math.round(hi(C))} °C</div><p>${h[1]}</p><table><tbody><tr><td>A₁</td><td class="n">727 °C</td></tr><tr><td>${up[0]}</td><td class="n">${Math.round(up[1])} °C</td></tr><tr><td>Phases in the window</td><td class="n">${FIELD[field(C,T)][0]}</td></tr></tbody></table>`}
+link($('hC'),$('hCn'),()=>hSetC(+$('hC').value));hSetC(0.45);
+
+/* ---------- 6 lever rule ---------- */
+const lD=Diagram($('lFig'),{st:{view:'steel'},pick:(C,T)=>lSet(C,T)});
+const LP=[['0.40 % C at 760 °C',0.4,760,'steel'],['0.40 % C at 726 °C',0.4,726,'steel'],['1.20 % C at 800 °C',1.2,800,'steel'],['Pearlite at 726 °C',0.77,726,'steel'],['3.0 % C at 1200 °C',3.0,1200,'full'],['Ledeburite at 1147 °C',4.3,1147,'full']];
+seg($('lPre'),LP.map((p,i)=>[i,p[0]]),0,i=>{const p=LP[i];lD.st.view=p[3];lSet(p[1],p[2])});
+function lSet(C,T){const p=phases(C,T);if(!(C>=VIEWS[lD.st.view].x0&&C<=VIEWS[lD.st.view].x1&&T>=VIEWS[lD.st.view].y0&&T<=VIEWS[lD.st.view].y1))lD.st.view='full';lD.st.C=C;lD.st.T=T;setPair($('lC'),$('lCn'),C,2);setPair($('lT'),$('lTn'),T);lD.draw();
+ if(!p.t){$('lOut').innerHTML=`<div class="sub">${fC(C)} % C at ${T} °C</div><div class="big">${FIELD[p.k][0]}</div><p>Single-phase field: the alloy is 100 % ${PH[p.list[0][0]]} with the overall composition, ${fC(p.list[0][1])} % C. No tie line, no lever.</p><p class="note">Move the point into a two-phase field (tinted paler on the diagram).</p>`;return}
+ const [[a,ca],[b,cb]]=p.t;const wa=(cb-C)/(cb-ca);const pct=Math.max(0,Math.min(100,(C-ca)/(cb-ca)*100));
+ $('lOut').innerHTML=`<div class="sub">${fC(C)} % C at ${T} °C · ${FIELD[p.k][0]}</div>
+ <svg viewBox="0 0 320 96" style="width:100%;height:auto;display:block;margin:6px 0 10px" role="img" aria-label="Lever balanced at the alloy composition"><line x1="20" x2="300" y1="40" y2="40" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><polygon points="${20+2.8*pct},44 ${10+2.8*pct},70 ${30+2.8*pct},70" fill="var(--hot)"/><rect x="6" y="${36-30*wa}" width="28" height="${30*wa}" rx="3" fill="var(--${a})" stroke="var(--ink)" stroke-opacity=".4"/><rect x="286" y="${36-30*(1-wa)}" width="28" height="${30*(1-wa)}" rx="3" fill="var(--${b})" stroke="var(--ink)" stroke-opacity=".4"/><text x="20" y="90" text-anchor="middle" font-size="13" fill="var(--ink)">${fC(ca)}</text><text x="${20+2.8*pct}" y="90" text-anchor="middle" font-size="13" font-weight="600" fill="var(--hot)">${fC(C)}</text><text x="300" y="90" text-anchor="middle" font-size="13" fill="var(--ink)">${fC(cb)}</text></svg>
+ <table><tbody>
+ <tr><td><span class="sw" style="background:var(--${a})"></span>W<sub>${a==='a'?'α':a==='g'?'γ':a==='d'?'δ':a}</sub> = (C<sub>${b==='F'?'Fe₃C':b==='g'?'γ':'L'}</sub> − C₀) / (C<sub>${b==='F'?'Fe₃C':b==='g'?'γ':'L'}</sub> − C<sub>${a==='a'?'α':a==='g'?'γ':a==='d'?'δ':'L'}</sub>)<br><span class="k">= (${fC(cb)} − ${fC(C)}) / (${fC(cb)} − ${fC(ca)})</span></td><td class="n" style="font-size:20px;font-weight:600">${pc(wa)}</td></tr>
+ <tr><td><span class="sw" style="background:var(--${b})"></span>${PH[b]} = 1 − ${PH[a].split(' ')[0]}</td><td class="n" style="font-size:20px;font-weight:600">${pc(1-wa)}</td></tr></tbody></table>
+ <p class="note" style="margin-top:8px">The fraction of a phase is the arm on the <i>far</i> side of the fulcrum. These are weight fractions; for volume fractions divide each by its density.</p>${T<K.TS&&C>K.aS&&C<K.gE?`<div class="hl">Constituents instead: ${microRT(C).map(([n,f])=>n.toLowerCase()+' '+pc(f)).join(', ')}.</div>`:''}`}
+const lRe=()=>lSet(+$('lC').value,+$('lT').value);link($('lC'),$('lCn'),lRe);link($('lT'),$('lTn'),lRe);lSet(0.4,760);
+
+/* ---------- microstructure renderer ---------- */
+function Micro(cv){let S=0,N=0,d1,bd,gi,ang,sD,sB,plates;
+ function prep(){const w=cv.clientWidth;if(!w)return false;const s2=Math.min(320,Math.round(w));if(s2===S)return true;S=s2;N=S*S;cv.width=S;cv.height=S;
+  let r=11;const rnd=()=>(r=r*16807%2147483647)/2147483647;const g=Math.max(4,Math.round(S/48));const cell=S/g;const seeds=[];for(let i=0;i<g;i++)for(let j=0;j<g;j++)seeds.push([(i+.15+.7*rnd())*cell,(j+.15+.7*rnd())*cell]);ang=seeds.map(()=>rnd()*Math.PI);
+  d1=new Float32Array(N);bd=new Float32Array(N);gi=new Uint16Array(N);
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){let a=1e9,b=1e9,ia=0;for(let k=0;k<seeds.length;k++){const dx=x-seeds[k][0],dy=y-seeds[k][1],d=dx*dx+dy*dy;if(d<a){b=a;a=d;ia=k}else if(d<b)b=d}const i=y*S+x;a=Math.sqrt(a);b=Math.sqrt(b);d1[i]=a/cell;bd[i]=(b-a);gi[i]=ia}
+  sD=Float32Array.from(d1).sort();sB=Float32Array.from(bd).sort();
+  plates=[];for(let k=0;k<7;k++)plates.push([rnd()*S,rnd()*S,rnd()*Math.PI,S*(.45+.4*rnd())]);return true}
+ const qD=f=>f<=0?-1:f>=1?1e9:sD[Math.floor(f*(N-1))],qB=f=>f<=0?-1:f>=1?1e9:sB[Math.floor(f*(N-1))];
+ const C_={L:[246,178,110],d:[236,214,120],g:[236,160,148],gb:[150,90,82],fe:[234,231,224],al:[178,206,233],fb:[120,113,104],cem:[252,251,247],pl:[196,188,178],pd:[78,71,64],ld:[226,224,218]};
+ function draw(C0,T,ctxCols){if(!prep())return;const ctx=cv.getContext('2d');const img=ctx.createImageData(S,S);const D=img.data;const cast=C0>K.gE;const k=field(C0,T);const ph=phases(C0,T);
+  const frac=p=>{const e=ph.list.find(q=>q[0]===p);return e?e[2]:0};
+  const below=T<K.TS;let mode,th=0,pw=0;
+  if(k==='L')mode='L';
+  else if(!cast){
+   if(k==='Ld'||k==='Lg'){mode='blob';th=qD(1-frac('L'))}
+   else if(k==='dg'){mode='rim';th=qB(frac('g'))}
+   else if(k==='d'||k==='g'||k==='a'){mode='single'}
+   else if(k==='ag'){mode='rimA';th=qB(frac('a'))}
+   else if(k==='gF'){mode='rimF';th=qB(frac('F'))}
+   else{ if(C0<=K.aS)mode='single';else if(C0<K.gS){mode='hypoP';th=qB((K.gS-C0)/(K.gS-K.aS))}else{mode='hyperP';th=qB((C0-K.gS)/(K.CF-K.gS))}}
+  }else{
+   if(C0<K.LE){const fg=(K.LE-C0)/(K.LE-K.gE);if(T>K.TE){mode='blob';th=qD(1-frac('L'))}else{mode='castHypo';th=qD(fg)}}
+   else{const fp=(C0-K.LE)/(K.CF-K.LE);if(T>K.TE){mode='plate';pw=frac('F')*S*S/plates.reduce((s,p)=>s+p[3],0)}else{mode='castHyper';pw=fp*S*S/plates.reduce((s,p)=>s+p[3],0)}}
+  }
+  const solidCol=k==='Ld'?C_.d:C_.g;const sp=4.6;
+  const pearl=(x,y,g)=>{const a=ang[g];const u=(x*Math.cos(a)+y*Math.sin(a))/sp;return (u-Math.floor(u))<0.2?C_.pd:C_.pl};
+  const led=(x,y)=>{const cx=6.5,row=Math.floor(y/cx),xx=x+(row%2)*cx/2;const dx=(xx%cx)-cx/2,dy=(y%cx)-cx/2;return dx*dx+dy*dy<(2.6*2.6)?(below?C_.pd:C_.g):C_.ld};
+  const inPlate=(x,y,w)=>{for(const [px,py,a,len] of plates){const dx=x-px,dy=y-py;const u=dx*Math.cos(a)+dy*Math.sin(a),v=-dx*Math.sin(a)+dy*Math.cos(a);if(Math.abs(u)<len/2&&Math.abs(v)<w/2)return true}return false};
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x;let c;const b=bd[i],g=gi[i];
+   switch(mode){
+    case 'L':c=C_.L;break;
+    case 'blob':c=d1[i]<th?solidCol:C_.L;break;
+    case 'single':c=b<1.1?(below||k==='a'?C_.fb:C_.gb):(k==='d'?C_.d:k==='g'?C_.g:below?C_.fe:C_.al);break;
+    case 'rim':c=b<th?C_.g:C_.d;break;
+    case 'rimA':c=b<th?C_.al:(b<1.1?C_.gb:C_.g);break;
+    case 'rimF':c=b<th?C_.cem:(b<1.1?C_.gb:C_.g);break;
+    case 'hypoP':c=b<th?C_.fe:pearl(x,y,g);break;
+    case 'hyperP':c=b<Math.max(th,0.9)?(b<th?C_.cem:C_.pd):pearl(x,y,g);break;
+    case 'castHypo':c=d1[i]<th?(below?pearl(x,y,g):C_.g):led(x,y);break;
+    case 'plate':c=inPlate(x,y,pw)?C_.cem:C_.L;break;
+    case 'castHyper':c=inPlate(x,y,pw)?C_.cem:led(x,y);break}
+   if(mode==='plate'||mode==='castHyper'){if(inPlate(x,y,pw)&&!inPlate(x,y,Math.max(0,pw-2.2)))c=C_.fb}
+   D[i*4]=c[0];D[i*4+1]=c[1];D[i*4+2]=c[2];D[i*4+3]=255}
+  ctx.putImageData(img,0,0)}
+ return{draw}}
+
+/* ---------- 7 cooling ---------- */
+const cD=Diagram($('cFig'),{st:{view:'cool',C:0.4,T:1600,tie:true},pick:(C,T)=>cSet(cC,T)});
+const cM=Micro($('cMic'));let cC=0.4,cT=1600,timer=null;
+const CP=[0.2,0.4,0.77,1.2,3.0,4.3,5.0];
+seg($('cPre'),CP.map(c=>[c,c.toFixed(2)+' % C']),0.4,c=>{stop();cSetC(+c);cSet(+c,1600)});
+function events(C){const e=[];const tl=liqT(C);
+ if(C<K.dP)e.push([tl,'Liquidus: δ-ferrite starts to freeze'],[tSol(C),'Solidus: all δ'],[K.T4+(K.TP-K.T4)*C/K.dP,'δ → γ begins'],[K.T4+(K.TP-K.T4)*C/K.gP,'All austenite']);
+ else if(C<=K.LP){e.push([tl,'Liquidus: δ-ferrite starts to freeze'],[K.TP,'Peritectic: L + δ → γ']);e.push([C<K.gP?K.T4+(K.TP-K.T4)*C/K.gP:tSol(C),C<K.gP?'Leftover δ → γ, all austenite':'Last liquid freezes as γ: all austenite'])}
+ else if(C<=K.gE)e.push([tl,'Liquidus: austenite dendrites form'],[tSol(C),'Solidus: all austenite']);
+ else if(C<K.LE)e.push([tl,'Liquidus: primary austenite dendrites'],[K.TE,'Eutectic: remaining L (4.30 %) → ledeburite'],[K.TE-1,'Primary γ rejects carbon as secondary Fe₃C']);
+ else if(C<=K.LE+0.004)e.push([K.TE,'Eutectic: all liquid → ledeburite']);
+ else e.push([tl,'Liquidus: primary cementite plates'],[K.TE,'Eutectic: remaining L (4.30 %) → ledeburite']);
+ if(C<K.gS-0.004)e.push([tA3(C),'A₃: proeutectoid ferrite at γ grain boundaries'],[K.TS,'A₁: remaining γ (0.77 %) → pearlite']);
+ else if(C<=K.gS+0.004)e.push([K.TS,'A₁: all austenite → pearlite']);
+ else if(C<=K.gE)e.push([tAcm(C),'Acm: proeutectoid cementite network at γ grain boundaries'],[K.TS,'A₁: remaining γ (0.77 %) → pearlite']);
+ else e.push([K.TS,'A₁: all austenite → pearlite (transformed ledeburite)']);
+ return e}
+function cSetC(C){cC=C;cD.st.view=C<=2.2?'cool':'full';cD.st.path=C;setPair($('cC'),$('cCn'),C,2);[...$('cPre').children].forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.k-C)<1e-6))}
+function cSet(C,T){cT=T;cD.st.C=C;cD.st.T=T;$('cT').value=T;cD.draw();cM.draw(C,T);const p=phases(C,T);
+ $('cHead').innerHTML=`<div class="sub">${fC(C)} % C · ${alloy(C)}</div><div class="big"><span class="k">${T} °C</span> · ${FIELD[p.k][0]}</div>`;
+ $('cBar').innerHTML=`<div style="display:flex;height:26px;border-radius:6px;overflow:hidden;border:1px solid var(--rule)">${p.list.map(([q,,w])=>`<div style="width:${(w*100).toFixed(2)}%;background:var(--${q})"></div>`).join('')}</div><div class="note" style="margin-top:4px">${p.list.map(([q,c,w])=>`${PH[q]} ${pc(w)} (${fC(c)} % C)`).join(' · ')}</div>${T<K.TS?`<div class="note">Constituents: ${microRT(C).map(([n,f])=>n.toLowerCase()+' '+pc(f)).join(', ')}</div>`:''}`;
+ $('cLog').innerHTML=events(C).map(([t,l])=>`<li style="${T<=t?'':'color:var(--mute)'}"><b class="k">${Math.round(t)} °C</b> ${l}</li>`).join('')}
+function stop(){if(timer){clearInterval(timer);timer=null;$('cPlay').textContent='Play'}}
+$('cPlay').addEventListener('click',()=>{if(timer){stop();return}if(cT<=30)cT=1600;$('cPlay').textContent='Pause';timer=setInterval(()=>{const n=Math.max(25,cT-(cT>800?6:4));cSet(cC,n);if(n<=25)stop()},40)});
+$('cT').addEventListener('input',()=>{stop();cSet(cC,+$('cT').value)});
+link($('cC'),$('cCn'),()=>{stop();cSetC(+$('cC').value);cSet(cC,cT)});
+cSetC(0.4);cSet(0.4,760);
+
+/* ---------- 8 constituents chart ---------- */
+const KC={pa:['Proeutectoid ferrite (α)','var(--a)'],P:['Pearlite','#6E625A'],c2:['Proeutectoid / secondary Fe₃C','var(--F)'],Ld:['Transformed ledeburite','var(--L)'],c1:['Primary cementite','#A9AAB2']};
+const kM=Micro($('kMic'));let kC=0.4;
+{const fig=$('kFig');const sv=document.createElementNS(NS,'svg');sv.setAttribute('role','img');sv.setAttribute('aria-label','Stacked fractions of microconstituents against carbon content');fig.append(sv);sv.style.touchAction='none';sv.style.cursor='crosshair';
+ let X,iX;
+ const draw=()=>{const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;const m={l:48,r:16,t:16,b:44};const pw=W-m.l-m.r,ph=H-m.t-m.b;X=c=>m.l+c/K.CF*pw;iX=x=>(x-m.l)/pw*K.CF;const Y=f=>m.t+(1-f)*ph;
+  const n=400,keys=Object.keys(KC);const rows=[];for(let i=0;i<=n;i++){const c=K.CF*i/n;const r={c};keys.forEach(k=>r[k]=0);for(const [,f,k] of microRT(c))r[k]+=f;rows.push(r)}
+  for(const c of [K.aRT,K.aS,K.gS,K.gE,K.LE]){for(const e of [-1e-6,1e-6]){const cc=c+e;const r={c:cc};keys.forEach(k=>r[k]=0);for(const [,f,k] of microRT(cc))r[k]+=f;rows.push(r)}}rows.sort((a,b)=>a.c-b.c);
+  let s='';for(const t of [0,.25,.5,.75,1])s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text class="m" x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${t*100}%</text>`;
+  let base=rows.map(()=>0);for(const k of keys){const top=rows.map((r,i)=>base[i]+r[k]);s+=`<polygon fill="${KC[k][1]}" stroke="var(--panel)" stroke-width=".6" points="${rows.map((r,i)=>X(r.c)+','+Y(top[i])).join(' ')} ${rows.map((r,i)=>X(r.c)+','+Y(base[i])).reverse().join(' ')}"/>`;base=top}
+  const fe=rows.map(r=>[r.c,r.c<=K.aRT?0:(r.c-K.aRT)/(K.CF-K.aRT)]);s+=`<polyline points="${fe.map(([c,f])=>X(c)+','+Y(f)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/><text x="${X(5.2)}" y="${Y(0.78)-8}" text-anchor="middle">total Fe₃C phase</text>`;
+  for(const [c,l] of [[K.gS,'0.77'],[K.gE,'2.11'],[K.LE,'4.30'],[K.CF,'6.67']])s+=`<line x1="${X(c)}" x2="${X(c)}" y1="${m.t}" y2="${H-m.b+4}" stroke="var(--ink)" stroke-opacity=".5"/><text class="h" x="${X(c)}" y="${H-m.b+18}" text-anchor="middle">${l}</text>`;
+  s+=`<text class="m" x="${m.l+pw/2}" y="${H-8}" text-anchor="middle">Carbon, wt%  ·  steels left of 2.11, white cast irons right</text>`;
+  s+=`<line x1="${X(kC)}" x2="${X(kC)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--hot)" stroke-width="3"/><circle cx="${X(kC)}" cy="${m.t+6}" r="6" fill="var(--hot)"/>`;
+  if(W>520)for(const [l,c,f,a] of [['proeutectoid α',0.03,.08,'start'],['pearlite',1.1,.45,'middle'],['secondary Fe₃C',2.6,.69,'middle'],['transformed ledeburite',4.3,.45,'middle'],['primary Fe₃C',6.6,.86,'end']])s+=`<text class="f" x="${X(c)}" y="${Y(f)+4}" text-anchor="${a}">${l}</text>`;
+  sv.innerHTML=s};
+ const mv=e=>{const r=sv.getBoundingClientRect();kSet(clamp(+iX(e.clientX-r.left).toFixed(2),0,K.CF))};sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))mv(e)});
+ const ro=new ResizeObserver(draw);ro.observe(fig);DIAG.push({draw,reset(){}});
+ window.__kDraw=draw}
+function kSet(C){kC=C;setPair($('kC'),$('kCn'),C,2);window.__kDraw();const mic=microRT(C);const fe=C<=K.aRT?0:(C-K.aRT)/(K.CF-K.aRT);
+ $('kOut').innerHTML=`<div class="sub">${C.toFixed(2)} % C · ${alloy(C)}</div><table><thead><tr><th>Constituent</th><th class="n">wt%</th></tr></thead><tbody>${mic.map(([n,f,k])=>`<tr><td><span class="sw" style="background:${KC[k][1]}"></span>${n}</td><td class="n">${pc(f)}</td></tr>`).join('')}</tbody></table><p class="note" style="margin-top:8px">As phases: ferrite ${pc(1-fe)}, cementite ${pc(fe)}. Hardness rises and ductility falls steadily with the cementite share.</p>`;
+ kM.draw(C,25)}
+link($('kC'),$('kCn'),()=>kSet(+$('kC').value));
+$('kFig').insertAdjacentHTML('afterend',`<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px">${Object.values(KC).map(([n,c])=>`<span><span class="sw" style="background:${c}"></span>${n}</span>`).join('')}</div>`);
+kSet(0.4);
+
+/* ---------- 9 numbers ---------- */
+const NUM=[['727 °C','Eutectoid temperature, A₁'],['0.77 %','Eutectoid carbon (pearlite)'],['0.022 %','Max. C in α, at 727 °C'],['0.008 %','C in α at room temperature'],['1148 °C','Eutectic temperature'],['4.30 %','Eutectic carbon (ledeburite)'],['2.11 %','Max. C in γ; steel / cast iron split'],['6.67 %','Carbon in Fe₃C'],['1495 °C','Peritectic; δ 0.09, γ 0.17, L 0.53 %'],['912 °C','A₃ of pure iron, γ ⇌ α'],['1394 °C','A₄ of pure iron, δ ⇌ γ'],['770 °C','Curie point of ferrite, A₂']];
+$('nums').innerHTML=NUM.map(([v,l])=>`<div class="card"><div class="big" style="font-size:30px">${v}</div><div class="note" style="color:var(--ink)">${l}</div></div>`).join('');
+$('t1a').textContent=pc((K.gS-0.4)/(K.gS-K.aS));$('t1b').textContent=pc((K.CF-0.4)/(K.CF-K.aS));
+
+/* ---------- 10 quiz ---------- */
+const r1=x=>(Math.round(x*10)/10).toFixed(1);
+const Q=[
+ ['A 0.45 % C steel is slowly cooled. Proeutectoid ferrite just below 727 °C, in wt%, is closest to:',[r1(100*(K.gS-0.45)/(K.gS-K.aS)),r1(100*(0.45-K.aS)/(K.gS-K.aS)),r1(100*(K.CF-0.45)/(K.CF-K.aS)),'6.4'],0,`Lever between α (0.022) and γ (0.77): (0.77 − 0.45)/(0.77 − 0.022). The third option is total ferrite (a phase), not the proeutectoid constituent.`],
+ ['The weight fraction of cementite in pearlite just below 727 °C is about:',[r1(100*(K.gS-K.aS)/(K.CF-K.aS))+' %',r1(100*(K.CF-K.gS)/(K.CF-K.aS))+' %','6.7 %','22.7 %'],0,'(0.77 − 0.022)/(6.67 − 0.022). The rest, about 88.7 %, is ferrite.'],
+ ['A slowly cooled hypereutectoid steel contains 6 % proeutectoid cementite. Its carbon content is about:',[(K.gS+0.06*(K.CF-K.gS)).toFixed(2)+' %','0.84 %','1.40 %','0.95 %'],0,'0.06 = (C₀ − 0.77)/(6.67 − 0.77), so C₀ = 0.77 + 0.06 × 5.90.'],
+ ['Which is NOT a phase?',['Pearlite','Austenite','Cementite','δ-ferrite'],0,'Pearlite is a lamellar mixture of two phases, α and Fe₃C. So is ledeburite.'],
+ ['The eutectoid reaction in Fe–Fe₃C is:',['γ → α + Fe₃C at 727 °C','L → γ + Fe₃C at 1148 °C','L + δ → γ at 1495 °C','γ → α at 912 °C'],0,'Eutectoid: one solid to two solids. The second is the eutectic, the third the peritectic.'],
+ ['A 1.2 % C tool steel is hardened from:',['Ac₁ + 30–50 °C','Acm + 30–50 °C','Ac₃ + 30–50 °C','Just above 1148 °C'],0,'Keeping some undissolved cementite helps wear resistance and avoids grain growth and retained austenite.'],
+ ['Austenite in ledeburite just below 1148 °C, in wt%, is about:',[r1(100*(K.CF-K.LE)/(K.CF-K.gE))+' %','47.4 %','35.0 %','64.1 %'],0,'(6.67 − 4.30)/(6.67 − 2.11).'],
+ ['What happens to ferrite at 770 °C on cooling?',['It becomes ferromagnetic; structure stays BCC','It changes from FCC to BCC','It rejects cementite','Pearlite forms'],0,'A₂, the Curie point, is a magnetic transition, not a phase change.'],
+ ['Degrees of freedom at the eutectoid point (pressure fixed):',['0','1','2','3'],0,'F = C − P + 1 = 2 − 3 + 1 = 0.'],
+ ['Why does γ dissolve far more carbon than α?',['Its octahedral hole is much larger','It is less densely packed','It is ferromagnetic','It has more interstitial holes per atom'],0,'FCC is denser (APF 0.74) but its octahedral hole, ≈0.414 R, is far larger than any hole in BCC.'],
+ ['Total cementite phase in a 3.0 % C white cast iron at room temperature is about:',[r1(100*(3-K.aRT)/(K.CF-K.aRT))+' %','33.2 %','52.0 %','22.7 %'],0,'Lever from α (0.008) to Fe₃C (6.67): (3.0 − 0.008)/(6.67 − 0.008).'],
+ ['A hypoeutectoid steel is fully austenitic only above:',['A₃','A₁','Acm','A₂'],0,'Between A₁ and A₃ it is α + γ.']];
+const order=Q.map(q=>{const idx=q[1].map((_,i)=>i);let s=q[0].length;for(let i=idx.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx});
+let done={};
+function qRender(){$('qs').innerHTML=Q.map((q,n)=>`<div class="card"><p style="font-weight:600">${n+1}. ${q[0]}</p><div style="display:grid;gap:6px">${order[n].map(i=>{const d=done[n];const sel=d!=null&&d===i,cor=i===q[2];const st=d==null?'':cor?'border-color:var(--ok);color:var(--ok);font-weight:600':sel?'border-color:var(--bad);color:var(--bad)':'opacity:.6';return `<button data-q="${n}" data-i="${i}" ${d!=null?'disabled':''} style="text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 12px;min-height:44px;cursor:pointer;${st}">${q[1][i]}</button>`}).join('')}</div>${done[n]!=null?`<p class="note" style="margin:8px 0 0;color:var(--ink)"><b style="color:${done[n]===q[2]?'var(--ok)':'var(--bad)'}">${done[n]===q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`).join('');
+ const n=Object.keys(done).length,c=Object.entries(done).filter(([k,v])=>Q[k][2]===v).length;$('qScore').textContent=n?`Score: ${c} / ${n} answered (${Q.length} questions).`:'Answer each question; the explanation appears after your choice.'}
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;done[+b.dataset.q]=+b.dataset.i;qRender()});
+$('qReset').addEventListener('click',()=>{done={};qRender()});qRender();
+
+/* ---------- deck navigation ---------- */
+const deck=$('deck'),slides=[...deck.children];let cur=0;
+$('tabs').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}">${s.dataset.t}</button>`).join('');
+const tabs=[...$('tabs').children];
+function mark(i){cur=i;tabs.forEach((t,j)=>t.setAttribute('aria-current',j===i));tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});$('count').textContent=`${i+1} / ${slides.length}`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}}
+function go(i,smooth=true){i=clamp(i,0,slides.length-1);deck.scrollTo({left:i*deck.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+let sT;deck.addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,select,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false)};
+window.addEventListener('hashchange',fromHash);
+const ro2=new ResizeObserver(()=>deck.scrollTo({left:cur*deck.clientWidth}));ro2.observe(deck);
+mark(0);requestAnimationFrame(fromHash);
+/* theme changes */
+const retheme=()=>{readCols();DIAG.forEach(d=>{d.reset();d.draw()});cSet(cC,cT);kSet(kC)};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+}
+</script>
+</body>
+</html>
